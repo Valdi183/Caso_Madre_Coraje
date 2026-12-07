@@ -1,0 +1,6 @@
+parametro,actual,ruptura,lectura
+precio instalación sensor (€),165.0,-33.47,"por debajo, compensa sensorizar los 90 frente a no sensorizar ninguno"
+precio instalación sensor (€) — parcial,165.0,187.82,"por debajo, compensa sensorizar los 8 elegidos frente a ninguno"
+precio instalación sensor (€) — de parcial a todos,165.0,-55.06,"por debajo, compensa sensorizar también el resto"
+cuota mensual sensor (€/mes),1.8,-1.508,"por debajo, compensa sensorizar los 90"
+"coste de desborde (×, textil 30 € / aceite 20 €)",1.0,4.248,"por encima (textil 127.4 €, aceite 85.0 €) compensa sensorizar los 90"

@@ -1,0 +1,44 @@
+fase 1 lista: semilla 2026
+fase 1 lista: semilla 1
+fase 1 lista: semilla 2
+fase 1 lista: semilla 3
+fase 1 lista: semilla 4
+elegidos (8): ['TEX-001', 'TEX-002', 'TEX-004', 'TEX-005', 'TEX-011', 'TEX-027', 'TEX-042', 'TEX-060']
+fase 2 lista: semilla 2026
+fase 2 lista: semilla 1
+fase 2 lista: semilla 2
+fase 2 lista: semilla 3
+fase 2 lista: semilla 4
+
+== Media de 5 semillas ==
+                  visitas      km  coste_rutas  desbordes  coste_desbordes  coste_sensores  coste_total  coste_total_sd  desbordes_sd
+politica   tipo                                                                                                                      
+estimacion ACE      372.4  1470.8       2571.8       11.6            232.0             0.0       2803.8            36.8           1.1
+           TEX     1822.8  4234.5      10723.0       48.8           1464.0             0.0      12187.0           177.2          21.0
+           TOTAL   2195.2  5705.3      13294.8       60.4           1696.0             0.0      14990.8           202.8          21.4
+fija       ACE      390.0  1150.7       2229.6       69.0           1380.0             0.0       3609.6            64.1           3.1
+           TEX     1560.0  3302.2       9010.4      278.8           8364.0             0.0      17374.4           251.8           7.5
+           TOTAL   1950.0  4452.9      11240.0      347.8           9744.0             0.0      20984.0           278.4           9.4
+parcial    ACE      372.0  1479.7       2599.9       11.2            224.0             0.0       2823.9            35.8           1.8
+           TEX     1779.0  4348.1      10859.5       27.8            834.0           436.8      12130.3           165.9           5.6
+           TOTAL   2151.0  5827.8      13459.5       39.0           1058.0           436.8      14954.3           160.9           4.8
+sensores   ACE      346.0  1506.6       2589.0        1.6             32.0          1638.0       4259.0            27.1           0.5
+           TEX     1493.0  4442.2      10464.3       18.8            564.0          3276.0      14304.3           158.7           2.6
+           TOTAL   1839.0  5948.9      13053.3       20.4            596.0          4914.0      18563.3           150.9           2.7
+
+Coste total menos 'estimacion' por semilla:
+ politica  estimacion    fija  parcial  sensores
+semilla                                        
+1                0.0  5522.0   -403.0    3210.0
+2                0.0  6560.0    108.0    3697.0
+3                0.0  5862.0   -173.0    3522.0
+4                0.0  6238.0    237.0    3838.0
+2026             0.0  5784.0     48.0    3595.0
+
+== Sensibilidad (media) ==
+                                         parametro  actual  ruptura                                                               lectura
+                     precio instalación sensor (€)   165.0  -33.470 por debajo, compensa sensorizar los 90 frente a no sensorizar ninguno
+           precio instalación sensor (€) — parcial   165.0  187.820       por debajo, compensa sensorizar los 8 elegidos frente a ninguno
+precio instalación sensor (€) — de parcial a todos   165.0  -55.060                      por debajo, compensa sensorizar también el resto
+                      cuota mensual sensor (€/mes)     1.8   -1.508                                por debajo, compensa sensorizar los 90
+  coste de desborde (×, textil 30 € / aceite 20 €)     1.0    4.248 por encima (textil 127.4 €, aceite 85.0 €) compensa sensorizar los 90

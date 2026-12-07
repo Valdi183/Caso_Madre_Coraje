@@ -38,4 +38,4 @@ Registro vivo de los supuestos que tomamos. Cada uno debe aparecer en el README 
 - **Política con sensores**: conoce el ritmo esperado real (los sensores lo revelan) y mide el nivel con ±4 pp; es una cota optimista a favor de los sensores.
 - **Coste del sensor**: 165 €/5 años + 1,80 €/mes = 54,6 € por sensor y año (sin valor residual ni coste de capital).
 - **Desborde**: se cuenta uno por ciclo entre vaciados; el material excedente se pierde.
-- **Limitación**: una sola semilla. El ahorro individual por contenedor es ruidoso, porque los desbordes son eventos discretos.
+- **Robustez**: 5 semillas (`multisemilla.py`). La selección parcial usa el ahorro medio por contenedor entre semillas; las diferencias entre políticas se comparan de forma pareada (misma semilla).
