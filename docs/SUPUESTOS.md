@@ -30,3 +30,12 @@ Registro vivo de los supuestos que tomamos. Cada uno debe aparecer en el README 
 - **Fin de semana**: no es identificable con el histórico (los intervalos son semanas completas); se asume un reparto uniforme dentro de la semana.
 - **Inicio del acumulado**: el día de la última recogida a las 12:00.
 - **Riesgo máximo aceptado (α)**: se elige minimizando en la validación el coste de desbordes no anticipados (C) más el de falsas alarmas (coste marginal de una visita, medido en 3,4 € en textil y 1,9 € en aceite como diferencia de coste de la ruta con y sin el contenedor). Sale α = 0,20 en textil y 0,15 en aceite; el óptimo teórico α* = c/C ≈ 0,10–0,11 está en el mismo orden.
+
+## Comparación económica (simulación anual)
+- **Año simulado**: 52 semanas desde el 05-01-2026, sin festivos ni cancelaciones, con 4 semanas de calentamiento que no se contabilizan.
+- **Llenado "real"**: modelo del escenario 2 × perfil semanal de los sensores × ruido diario Gamma (CV calibrado con la σ del modelo), con el ritmo de cada contenedor perturbado según su error de estimación. Todas las políticas ven los mismos depósitos (números aleatorios comunes).
+- **Validación del simulador**: la política fija simulada da un 17,8 % de desbordes en textil y un 16,7 % en aceite (19,6 % y 17,8 % reales en 2025).
+- **Política con sensores**: conoce el ritmo esperado real (los sensores lo revelan) y mide el nivel con ±4 pp; es una cota optimista a favor de los sensores.
+- **Coste del sensor**: 165 €/5 años + 1,80 €/mes = 54,6 € por sensor y año (sin valor residual ni coste de capital).
+- **Desborde**: se cuenta uno por ciclo entre vaciados; el material excedente se pierde.
+- **Limitación**: una sola semilla. El ahorro individual por contenedor es ruidoso, porque los desbordes son eventos discretos.

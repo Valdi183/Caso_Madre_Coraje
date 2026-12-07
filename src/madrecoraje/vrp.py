@@ -128,12 +128,14 @@ def resolver(
     tiempo_limite_s: float | None = None,
     max_viajes: int | None = None,
     overrides: dict | None = None,
+    urgencias: dict[str, float] | None = None,
 ) -> Solucion:
     """Resuelve la ruta del día.
 
     demandas: id -> kg esperados a recoger.
     penalizaciones: id -> € por no recogerlo. None (o id ausente) = obligatorio.
     overrides: valores que sustituyen a los del residuo (p.ej. capacidad_vehiculo_kg) para sensibilidad.
+    urgencias: id -> P(desborde) de los obligatorios; si no caben todos se aplazan los menos urgentes.
     """
     params = params or data_io.params()
     dist = dist if dist is not None else data_io.distancias()
@@ -197,7 +199,8 @@ def resolver(
         if restringido.get(cid, False):
             tiempo.CumulVar(manager.NodeToIndex(idx)).SetRange(c0 * 60, int(fin_ventana * 60))
         pen = penalizaciones.get(cid)
-        pen_eur = BIG_PENALTY_EUR + demandas[cid] if pen is None else pen
+        urg = (urgencias or {}).get(cid)
+        pen_eur = pen if pen is not None else BIG_PENALTY_EUR * (1 + (urg if urg is not None else demandas[cid] / 1000))
         routing.AddDisjunction([manager.NodeToIndex(idx)], int(round(pen_eur * MILLI)))
 
     sp = pywrapcp.DefaultRoutingSearchParameters()
@@ -205,6 +208,10 @@ def resolver(
     sp.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
     sp.time_limit.FromMilliseconds(int(tiempo_limite_s * 1000))
     sol = routing.SolveWithParameters(sp)
+    if sol is None:   # sin primera solución en el tiempo dado: otra estrategia y más tiempo
+        sp.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
+        sp.time_limit.FromMilliseconds(int(max(5.0, 3 * tiempo_limite_s) * 1000))
+        sol = routing.SolveWithParameters(sp)
 
     if sol is None:
         return Solucion(tipo, [], ids, 0, 0, 0, 0, 0, factible=False)

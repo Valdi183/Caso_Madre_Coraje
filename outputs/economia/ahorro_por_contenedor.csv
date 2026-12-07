@@ -1,0 +1,91 @@
+id,tipo,visitas_est,visitas_sen,desbordes_est,desbordes_sen,coste_est,coste_sen,ahorro_sensor,ritmo_base_kg_dia,se_log_ritmo,barrio,ubicacion,dias_hasta_lleno,sensorizar
+TEX-002,TEX,36.0,29.0,4.0,0.0,242.4,98.6,143.8,12.02,0.034,Centro,supermercado,18.303,True
+TEX-011,TEX,66.0,54.0,3.0,1.0,314.4,213.6,100.8,19.1,0.04,Santiago,calle,11.518,True
+TEX-032,TEX,16.0,16.0,3.0,0.0,144.4,54.4,90.0,6.32,0.067,Hijuela de Lérida,calle,34.81,True
+TEX-034,TEX,35.0,29.0,2.0,0.0,179.0,98.6,80.4,11.51,0.032,Chapín,calle,19.114,True
+TEX-042,TEX,98.0,77.0,1.0,1.0,363.2,291.8,71.4,24.72,0.043,La Granja,punto limpio,8.9,True
+TEX-005,TEX,75.0,63.0,1.0,0.0,285.0,214.2,70.8,20.95,0.041,Centro,punto limpio,10.501,True
+TEX-019,TEX,16.0,13.0,2.0,0.0,114.4,44.2,70.2,6.05,0.032,San Benito,punto limpio,36.364,True
+TEX-050,TEX,17.0,14.0,2.0,0.0,117.8,47.6,70.2,6.71,0.032,Montealto,parroquia,32.787,True
+TEX-026,TEX,19.0,17.0,3.0,1.0,154.6,87.8,66.8,7.24,0.032,Picadueñas,supermercado,30.387,True
+TEX-027,TEX,32.0,31.0,2.0,0.0,168.8,105.4,63.4,11.11,0.033,Picadueñas,supermercado,19.802,True
+TEX-001,TEX,112.0,86.0,2.0,3.0,440.8,382.4,58.4,26.81,0.044,Centro,calle,8.206,True
+TEX-007,TEX,51.0,43.0,2.0,1.0,233.4,176.2,57.2,15.47,0.039,San Miguel,punto limpio,14.221,True
+TEX-020,TEX,33.0,25.0,1.0,0.0,142.2,85.0,57.2,11.44,0.033,La Plata,calle,19.231,True
+TEX-060,TEX,50.0,34.0,0.0,0.0,170.0,115.6,54.4,14.98,0.151,Guadalcacín,parroquia,14.686,False
+TEX-008,TEX,39.0,32.0,1.0,0.0,162.6,108.8,53.8,12.71,0.035,San Miguel,supermercado,17.309,False
+TEX-025,TEX,33.0,27.0,1.0,0.0,142.2,91.8,50.4,11.44,0.033,Picadueñas,punto limpio,19.231,False
+TEX-030,TEX,26.0,21.0,1.0,0.0,118.4,71.4,47.0,9.36,0.032,Hijuela de Lérida,calle,23.504,False
+TEX-049,TEX,35.0,30.0,1.0,0.0,149.0,102.0,47.0,11.58,0.034,Zona Norte,calle,18.998,False
+TEX-028,TEX,115.0,103.0,2.0,2.0,451.0,410.2,40.8,29.38,0.045,Picadueñas,supermercado,7.488,False
+TEX-003,TEX,12.0,9.0,1.0,0.0,70.8,30.6,40.2,4.35,0.031,Centro,colegio,50.575,False
+TEX-031,TEX,28.0,25.0,1.0,0.0,125.2,85.0,40.2,10.25,0.032,Hijuela de Lérida,supermercado,21.463,False
+TEX-051,TEX,24.0,21.0,1.0,0.0,111.6,71.4,40.2,9.13,0.032,Montealto,supermercado,24.096,False
+TEX-040,TEX,35.0,24.0,0.0,0.0,119.0,81.6,37.4,11.77,0.035,La Granja,calle,18.692,False
+TEX-029,TEX,10.0,8.0,1.0,0.0,64.0,27.2,36.8,3.7,0.032,Hijuela de Lérida,calle,59.459,False
+TEX-037,TEX,12.0,10.0,1.0,0.0,70.8,34.0,36.8,4.69,0.032,El Pelirón,calle,46.908,False
+TEX-021,TEX,6.0,5.0,1.0,0.0,50.4,17.0,33.4,2.27,0.09,La Plata,calle,96.916,False
+TEX-046,TEX,61.0,52.0,0.0,0.0,207.4,176.8,30.6,18.53,0.04,Zona Norte,parroquia,11.873,False
+TEX-043,TEX,30.0,21.0,0.0,0.0,102.0,71.4,30.6,9.9,0.033,La Granja,punto limpio,22.222,False
+TEX-012,TEX,39.0,30.0,0.0,0.0,132.6,102.0,30.6,12.48,0.034,Santiago,parroquia,17.628,False
+TEX-059,TEX,58.0,42.0,0.0,1.0,197.2,172.8,24.4,16.98,0.039,Guadalcacín,calle,12.956,False
+TEX-036,TEX,27.0,20.0,0.0,0.0,91.8,68.0,23.8,9.49,0.033,Chapín,calle,23.182,False
+ACE-024,ACE,8.0,7.0,1.0,0.0,35.2,13.3,21.9,2.1,0.02,La Granja,calle,61.905,False
+ACE-026,ACE,5.0,4.0,1.0,0.0,29.5,7.6,21.9,1.32,0.02,Zona Norte,supermercado,98.485,False
+ACE-023,ACE,5.0,4.0,1.0,0.0,29.5,7.6,21.9,1.31,0.02,La Granja,calle,99.237,False
+ACE-027,ACE,9.0,8.0,1.0,0.0,37.1,15.2,21.9,2.32,0.02,Montealto,supermercado,56.034,False
+TEX-054,TEX,27.0,21.0,0.0,0.0,91.8,71.4,20.4,9.53,0.033,Estancia Barrera,supermercado,23.085,False
+TEX-057,TEX,22.0,16.0,0.0,0.0,74.8,54.4,20.4,8.06,0.032,Estancia Barrera,calle,27.295,False
+ACE-025,ACE,5.0,5.0,1.0,0.0,29.5,9.5,20.0,1.34,0.02,Zona Norte,colegio,97.015,False
+ACE-022,ACE,18.0,18.0,1.0,0.0,54.2,34.2,20.0,3.92,0.021,La Granja,supermercado,33.163,False
+ACE-021,ACE,7.0,7.0,1.0,0.0,33.3,13.3,20.0,1.91,0.02,El Pelirón,supermercado,68.063,False
+ACE-030,ACE,11.0,11.0,1.0,0.0,40.9,20.9,20.0,2.84,0.021,Guadalcacín,calle,45.775,False
+ACE-028,ACE,5.0,5.0,1.0,0.0,29.5,9.5,20.0,1.43,0.02,Montealto,calle,90.909,False
+ACE-017,ACE,48.0,49.0,2.0,1.0,131.2,113.1,18.1,9.31,0.027,Hijuela de Lérida,zona de bares,13.963,False
+ACE-008,ACE,14.0,15.0,1.0,0.0,46.6,28.5,18.1,3.6,0.021,Santiago,calle,36.111,False
+TEX-056,TEX,20.0,15.0,0.0,0.0,68.0,51.0,17.0,7.38,0.032,Estancia Barrera,calle,29.81,False
+TEX-018,TEX,20.0,15.0,0.0,0.0,68.0,51.0,17.0,7.51,0.033,San Benito,calle,29.294,False
+TEX-052,TEX,22.0,17.0,0.0,0.0,74.8,57.8,17.0,7.99,0.032,Montealto,calle,27.534,False
+TEX-048,TEX,16.0,11.0,0.0,0.0,54.4,37.4,17.0,5.77,0.032,Zona Norte,calle,38.128,False
+TEX-039,TEX,16.0,11.0,0.0,0.0,54.4,37.4,17.0,5.97,0.033,El Pelirón,calle,36.851,False
+TEX-006,TEX,21.0,16.0,0.0,0.0,71.4,54.4,17.0,7.72,0.032,Centro,calle,28.497,False
+TEX-016,TEX,23.0,19.0,0.0,0.0,78.2,64.6,13.6,8.31,0.033,San Benito,calle,26.474,False
+TEX-009,TEX,14.0,10.0,0.0,0.0,47.6,34.0,13.6,5.1,0.033,San Miguel,calle,43.137,False
+TEX-045,TEX,13.0,9.0,0.0,0.0,44.2,30.6,13.6,4.74,0.032,Zona Norte,calle,46.414,False
+TEX-055,TEX,21.0,17.0,0.0,0.0,71.4,57.8,13.6,7.76,0.033,Estancia Barrera,calle,28.351,False
+TEX-038,TEX,19.0,15.0,0.0,0.0,64.6,51.0,13.6,7.24,0.032,El Pelirón,calle,30.387,False
+TEX-010,TEX,18.0,14.0,0.0,0.0,61.2,47.6,13.6,6.67,0.033,San Miguel,parroquia,32.984,False
+TEX-013,TEX,15.0,12.0,0.0,0.0,51.0,40.8,10.2,5.28,0.031,Santiago,colegio,41.667,False
+TEX-058,TEX,14.0,11.0,0.0,0.0,47.6,37.4,10.2,5.13,0.032,Guadalcacín,calle,42.885,False
+TEX-041,TEX,15.0,12.0,0.0,0.0,51.0,40.8,10.2,5.47,0.033,La Granja,parroquia,40.219,False
+TEX-035,TEX,11.0,8.0,0.0,0.0,37.4,27.2,10.2,4.02,0.031,Chapín,calle,54.726,False
+TEX-017,TEX,12.0,9.0,0.0,0.0,40.8,30.6,10.2,4.36,0.033,San Benito,calle,50.459,False
+TEX-015,TEX,12.0,9.0,0.0,0.0,40.8,30.6,10.2,4.67,0.033,San Benito,calle,47.109,False
+TEX-044,TEX,48.0,37.0,0.0,1.0,163.2,155.8,7.4,15.32,0.039,La Granja,supermercado,14.36,False
+TEX-022,TEX,13.0,11.0,0.0,0.0,44.2,37.4,6.8,4.7,0.032,La Plata,calle,46.809,False
+ACE-007,ACE,20.0,17.0,0.0,0.0,38.0,32.3,5.7,4.58,0.023,San Miguel,supermercado,28.384,False
+ACE-016,ACE,28.0,25.0,0.0,0.0,53.2,47.5,5.7,5.62,0.027,Hijuela de Lérida,supermercado,23.132,False
+ACE-019,ACE,19.0,17.0,0.0,0.0,36.1,32.3,3.8,4.25,0.022,Chapín,supermercado,30.588,False
+ACE-001,ACE,10.0,8.0,0.0,0.0,19.0,15.2,3.8,2.31,0.02,Centro,mercado,56.277,False
+ACE-010,ACE,11.0,9.0,0.0,0.0,20.9,17.1,3.8,2.57,0.019,San Benito,calle,50.584,False
+ACE-013,ACE,10.0,8.0,0.0,0.0,19.0,15.2,3.8,2.38,0.021,La Plata,supermercado,54.622,False
+ACE-009,ACE,13.0,11.0,0.0,0.0,24.7,20.9,3.8,3.0,0.02,Santiago,calle,43.333,False
+ACE-029,ACE,13.0,12.0,0.0,0.0,24.7,22.8,1.9,3.2,0.021,Estancia Barrera,calle,40.625,False
+ACE-004,ACE,13.0,12.0,0.0,0.0,24.7,22.8,1.9,3.21,0.02,Centro,calle,40.498,False
+ACE-014,ACE,15.0,14.0,0.0,0.0,28.5,26.6,1.9,3.85,0.022,Picadueñas,calle,33.766,False
+ACE-015,ACE,5.0,4.0,0.0,0.0,9.5,7.6,1.9,1.42,0.021,Picadueñas,calle,91.549,False
+ACE-003,ACE,5.0,4.0,0.0,0.0,9.5,7.6,1.9,1.3,0.02,Centro,calle,100.0,False
+ACE-020,ACE,9.0,8.0,0.0,0.0,17.1,15.2,1.9,2.32,0.02,El Pelirón,calle,56.034,False
+ACE-011,ACE,9.0,8.0,0.0,0.0,17.1,15.2,1.9,2.33,0.02,San Benito,calle,55.794,False
+ACE-006,ACE,6.0,5.0,0.0,0.0,11.4,9.5,1.9,1.56,0.019,San Miguel,calle,83.333,False
+ACE-012,ACE,8.0,8.0,0.0,0.0,15.2,15.2,0.0,2.12,0.021,La Plata,calle,61.321,False
+ACE-002,ACE,5.0,5.0,0.0,0.0,9.5,9.5,0.0,1.44,0.02,Centro,calle,90.278,False
+ACE-005,ACE,19.0,19.0,0.0,0.0,36.1,36.1,0.0,4.4,0.023,Centro,mercado,29.545,False
+ACE-018,ACE,21.0,21.0,1.0,1.0,59.9,59.9,0.0,4.85,0.024,Chapín,supermercado,26.804,False
+TEX-004,TEX,80.0,73.0,1.0,2.0,302.0,308.2,-6.2,22.08,0.043,Centro,supermercado,9.964,False
+TEX-024,TEX,28.0,21.0,0.0,1.0,95.2,101.4,-6.2,9.69,0.032,La Plata,supermercado,22.704,False
+TEX-033,TEX,30.0,24.0,0.0,1.0,102.0,111.6,-9.6,10.24,0.032,Chapín,calle,21.484,False
+TEX-053,TEX,23.0,18.0,0.0,1.0,78.2,91.2,-13.0,8.34,0.032,Montealto,supermercado,26.379,False
+TEX-047,TEX,20.0,15.0,1.0,2.0,98.0,111.0,-13.0,7.39,0.031,Zona Norte,calle,29.77,False
+TEX-023,TEX,27.0,23.0,0.0,1.0,91.8,108.2,-16.4,9.4,0.032,La Plata,calle,23.404,False
+TEX-014,TEX,10.0,7.0,0.0,1.0,34.0,53.8,-19.8,3.66,0.031,Santiago,calle,60.109,False

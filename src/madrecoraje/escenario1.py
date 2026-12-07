@@ -198,7 +198,8 @@ def planificar(estado: pd.DataFrame, tipo: str, params: dict | None = None,
     demandas = dict(zip(d["id"], d["kg_esperados"]))
     pen = {r.id: (None if r.decision == "obligatorio" else r.p_desborde * c_des) for r in d.itertuples()}
     # Los obligatorios se ordenan por urgencia: si no caben, sale antes el menos urgente.
-    sol = vrp.resolver(tipo, demandas, pen, params=params, overrides=overrides, **kw)
+    urg = dict(zip(d["id"], d["p_desborde"]))
+    sol = vrp.resolver(tipo, demandas, pen, params=params, overrides=overrides, urgencias=urg, **kw)
     est = estado[estado.tipo == tipo].copy()
     visit = {p.id: (v.numero, p.llegada_min) for v in sol.viajes for p in v.paradas}
     est["recogido"] = est["id"].isin(visit)

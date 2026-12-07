@@ -43,7 +43,7 @@ from scipy.stats import norm
 from . import data_io
 
 INICIO = pd.Timestamp("2024-11-01")
-FIN = pd.Timestamp("2026-12-31")
+FIN = pd.Timestamp("2027-12-31")
 FECHA_CORTE_VALIDACION = pd.Timestamp("2026-08-31")
 TIPOS = ["TEX", "ACE"]
 GRUPOS = {"colegio": "colegio", "zona de bares": "hosteleria", "mercado": "hosteleria"}

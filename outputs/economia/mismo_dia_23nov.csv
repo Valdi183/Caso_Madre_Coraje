@@ -1,0 +1,5 @@
+tipo,escenario,contenedores,viajes,kg_plan,km,hora_fin,coste_ruta,desbordes_esperados_reales,coste_desbordes,coste_total
+TEX,1 sensores,11,2,2204.2,32.89,11:05,78.54,0.04,1.27,79.81
+TEX,2 estimación,11,2,1950.7,31.04,11:00,76.21,1.31,39.16,115.37
+ACE,1 sensores,6,1,580.5,22.44,09:33,38.33,0.06,1.14,39.47
+ACE,2 estimación,6,1,548.3,21.37,09:30,37.16,0.2,3.98,41.14
