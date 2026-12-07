@@ -1,0 +1,7 @@
+pandas>=2.0
+numpy>=1.26
+scipy>=1.11
+pyyaml>=6.0
+ortools>=9.10
+matplotlib>=3.8
+statsmodels>=0.14
