@@ -1,0 +1,8 @@
+orden,viaje,id,barrio,hora_llegada,kg_esperados,carga_acumulada
+1.0,1,ACE-029,Estancia Barrera,08:12,90.5,90.5
+2.0,1,ACE-014,Picadueñas,08:22,108.9,199.4
+3.0,1,ACE-016,Hijuela de Lérida,08:33,129.9,329.3
+4.0,1,ACE-017,Hijuela de Lérida,08:39,49.6,378.9
+5.0,1,ACE-019,Chapín,08:54,88.1,467.0
+6.0,1,ACE-022,La Granja,09:02,81.3,548.3
+,1,BASE (descarga),,09:15,,548.3

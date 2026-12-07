@@ -1,0 +1,14 @@
+orden,viaje,id,barrio,hora_llegada,kg_esperados,carga_acumulada
+1.0,1,TEX-059,Guadalcacín,08:01,188.0,188.0
+2.0,1,TEX-040,La Granja,08:16,185.1,373.1
+3.0,1,TEX-044,La Granja,08:23,210.8,583.9
+4.0,1,TEX-042,La Granja,08:31,142.2,726.1
+,1,BASE (descarga),,08:47,,726.1
+5.0,2,TEX-046,Zona Norte,09:19,149.2,149.2
+6.0,2,TEX-005,Centro,09:32,120.9,270.1
+7.0,2,TEX-007,San Miguel,09:42,211.4,481.5
+8.0,2,TEX-008,San Miguel,09:48,194.4,675.9
+9.0,2,TEX-020,La Plata,09:58,159.0,834.9
+10.0,2,TEX-028,Picadueñas,10:08,219.4,1054.3
+11.0,2,TEX-060,Guadalcacín,10:33,170.3,1224.6
+,2,BASE (descarga),,10:40,,1224.6

@@ -22,3 +22,11 @@ Registro vivo de los supuestos que tomamos. Cada uno debe aparecer en el README 
 - **Error de proyección**: σ(h) empírico, a partir de un backtest de 21 días sobre las series de sensores (incluye el ±4 pp del sensor y la variabilidad diaria). Normal.
 - **α = 5 %**: el riesgo máximo de desborde que se tolera sin recoger (se estudia en la sensibilidad).
 - **Validación del solver**: en las instancias del 23-nov, el MILP exacto (SCIP, 300 s) encuentra la misma solución que OR-Tools (10 s), pero no cierra el gap. Justifica usar la heurística.
+
+## Escenario 2
+- **Modelo**: depósito diario = ritmo del contenedor × estacionalidad quincenal del residuo (más una desviación para colegios y hostelería, es decir, bares y mercados) × tendencia anual. Ruido lognormal sobre lo acumulado entre visitas.
+- **Censura**: las visitas "desbordado" solo informan de que lo depositado ≥ capacidad (verosimilitud Tobit). Los pesos ausentes se tratan como un intervalo según el estado observado (casi vacío < 25 %, medio 25–75 %, lleno ≥ 75 %).
+- **Poca historia**: el ritmo de cada contenedor se contrae hacia la media de su tipo de ubicación (jerárquico, τ estimado por empirical Bayes). Un contenedor sin visitas usa la media de su grupo, con más incertidumbre.
+- **Fin de semana**: no es identificable con el histórico (los intervalos son semanas completas); se asume un reparto uniforme dentro de la semana.
+- **Inicio del acumulado**: el día de la última recogida a las 12:00.
+- **Riesgo máximo aceptado (α)**: se elige minimizando en la validación el coste de desbordes no anticipados (C) más el de falsas alarmas (coste marginal de una visita, medido en 3,4 € en textil y 1,9 € en aceite como diferencia de coste de la ruta con y sin el contenedor). Sale α = 0,20 en textil y 0,15 en aceite; el óptimo teórico α* = c/C ≈ 0,10–0,11 está en el mismo orden.

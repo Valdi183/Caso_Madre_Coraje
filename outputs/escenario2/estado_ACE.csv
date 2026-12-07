@@ -1,0 +1,31 @@
+id,tipo,barrio,ubicacion,lat,lon,zona_restringida,ultima_recogida,nivel_pct,nivel_mediana_pct,p_lleno_ya,nivel_proyectado_pct,sigma_log,p_desborde,kg_esperados,decision,recogido,viaje,aplazado,desborde_esperado
+ACE-001,ACE,Centro,mercado,36.68875,-6.13795,True,2026-11-11,22.8,22.7,0.0,36.7,0.103,0.0,30.2,no,False,,False,0.0
+ACE-002,ACE,Centro,calle,36.68561,-6.14066,True,2026-11-11,14.3,14.2,0.0,23.2,0.103,0.0,18.9,no,False,,False,0.0
+ACE-003,ACE,Centro,calle,36.68702,-6.13456,True,2026-11-11,12.9,12.9,0.0,21.0,0.103,0.0,17.1,no,False,,False,0.0
+ACE-004,ACE,Centro,calle,36.68785,-6.13318,True,2026-11-11,31.9,31.7,0.0,51.8,0.103,0.0,42.2,no,False,,False,0.0
+ACE-005,ACE,Centro,mercado,36.68696,-6.13685,True,2026-11-11,43.5,43.2,0.0,69.9,0.103,0.0003,57.5,no,False,,False,0.0003
+ACE-006,ACE,San Miguel,calle,36.68031,-6.13174,False,2026-11-18,6.3,6.3,0.0,16.0,0.103,0.0,8.6,no,False,,False,0.0
+ACE-007,ACE,San Miguel,supermercado,36.67987,-6.13041,False,2026-11-18,18.5,18.4,0.0,47.1,0.103,0.0,25.1,no,False,,False,0.0
+ACE-008,ACE,Santiago,calle,36.68909,-6.14221,False,2026-11-04,56.8,56.5,0.0,79.0,0.103,0.011,74.6,opcional,False,,False,0.011
+ACE-009,ACE,Santiago,calle,36.69155,-6.14063,False,2026-11-04,47.3,47.1,0.0,65.8,0.103,0.0,62.2,no,False,,False,0.0
+ACE-010,ACE,San Benito,calle,36.6738,-6.14364,False,2026-11-18,10.4,10.3,0.0,26.4,0.103,0.0,14.1,no,False,,False,0.0
+ACE-011,ACE,San Benito,calle,36.67746,-6.14109,False,2026-11-18,9.4,9.4,0.0,23.9,0.103,0.0,12.8,no,False,,False,0.0
+ACE-012,ACE,La Plata,calle,36.67067,-6.12568,False,2026-10-28,45.7,45.5,0.0,58.7,0.103,0.0,59.9,no,False,,False,0.0
+ACE-013,ACE,La Plata,supermercado,36.67519,-6.12758,False,2026-10-28,51.5,51.3,0.0,66.2,0.103,0.0,67.5,no,False,,False,0.0
+ACE-014,ACE,Picadueñas,calle,36.67231,-6.11021,False,2026-10-28,83.1,82.8,0.0341,106.9,0.103,0.7415,108.9,obligatorio,True,1.0,False,0.0
+ACE-015,ACE,Picadueñas,calle,36.67051,-6.11715,False,2026-10-28,30.8,30.6,0.0,39.5,0.103,0.0,40.3,no,False,,False,0.0
+ACE-016,ACE,Hijuela de Lérida,supermercado,36.66737,-6.13281,False,2026-10-28,99.9,100.0,0.9655,156.0,0.104,1.0,129.9,obligatorio,True,1.0,False,0.0
+ACE-017,ACE,Hijuela de Lérida,zona de bares,36.66695,-6.14001,False,2026-11-18,36.6,36.4,0.0,92.9,0.105,0.2403,49.6,obligatorio,True,1.0,False,0.0
+ACE-018,ACE,Chapín,supermercado,36.69045,-6.13018,False,2026-11-11,48.2,47.9,0.0,78.2,0.104,0.0089,63.7,opcional,False,,False,0.0089
+ACE-019,ACE,Chapín,supermercado,36.69609,-6.12817,False,2026-11-04,67.0,66.7,0.0,93.2,0.103,0.2478,88.1,obligatorio,True,1.0,False,0.0
+ACE-020,ACE,El Pelirón,calle,36.69346,-6.11962,False,2026-11-18,9.4,9.3,0.0,23.8,0.103,0.0,12.7,no,False,,False,0.0
+ACE-021,ACE,El Pelirón,supermercado,36.69427,-6.12139,False,2026-11-18,7.7,7.7,0.0,19.6,0.103,0.0,10.5,no,False,,False,0.0
+ACE-022,ACE,La Granja,supermercado,36.70224,-6.11721,False,2026-11-04,61.8,61.5,0.0,86.0,0.103,0.0719,81.3,opcional,True,1.0,False,0.0
+ACE-023,ACE,La Granja,calle,36.69488,-6.11709,False,2026-11-18,5.3,5.3,0.0,13.5,0.103,0.0,7.2,no,False,,False,0.0
+ACE-024,ACE,La Granja,calle,36.70015,-6.11795,False,2026-11-11,20.9,20.8,0.0,33.9,0.103,0.0,27.6,no,False,,False,0.0
+ACE-025,ACE,Zona Norte,colegio,36.70427,-6.12131,False,2026-11-04,20.6,20.4,0.0,29.2,0.103,0.0,27.0,no,False,,False,0.0
+ACE-026,ACE,Zona Norte,supermercado,36.70465,-6.13181,False,2026-11-04,20.8,20.7,0.0,28.9,0.103,0.0,27.3,no,False,,False,0.0
+ACE-027,ACE,Montealto,supermercado,36.7101,-6.13443,False,2026-11-04,36.6,36.4,0.0,50.9,0.103,0.0,48.1,no,False,,False,0.0
+ACE-028,ACE,Montealto,calle,36.70568,-6.1351,False,2026-11-04,22.6,22.5,0.0,31.5,0.103,0.0,29.8,no,False,,False,0.0
+ACE-029,ACE,Estancia Barrera,calle,36.68949,-6.1067,False,2026-10-28,69.1,68.7,0.0001,88.7,0.103,0.1215,90.5,opcional,True,1.0,False,0.0
+ACE-030,ACE,Guadalcacín,calle,36.71675,-6.08677,False,2026-10-28,61.4,61.1,0.0,78.9,0.103,0.0106,80.5,opcional,False,,False,0.0106

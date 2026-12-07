@@ -1,0 +1,3 @@
+tipo,visitas_validacion,con_peso,MAE_kg,MAE_kg_no_censurados,sesgo_kg,MAE_kg_ingenuo,desbordes_reales,P_media_en_desbordes,P_media_en_no_desbordes,desbordes_esperados_modelo
+ACE,90,87,5.538,5.646,0.427,8.756,10,0.717,0.039,10.249
+TEX,337,323,17.929,20.159,2.246,25.416,81,0.797,0.085,86.323

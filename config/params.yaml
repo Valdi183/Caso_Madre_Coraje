@@ -12,6 +12,7 @@ residuos:
     tiempo_vaciado_min: 6
     tiempo_descarga_min: 20   # en la base, al final de cada viaje
     coste_desborde: 30        # €
+    coste_marginal_visita: 3.4  # € medidos: coste de ruta con y sin el contenedor (23-nov)
     dias_recogida: [0, 2, 4]  # lunes, miércoles, viernes (dinámico)
     siguiente_oportunidad: "2026-11-25"
   ACE:
@@ -22,6 +23,7 @@ residuos:
     tiempo_vaciado_min: 4
     tiempo_descarga_min: 15
     coste_desborde: 20
+    coste_marginal_visita: 1.9
     dias_recogida: [0]        # lunes (dinámico)
     siguiente_oportunidad: "2026-11-30"
 
@@ -54,3 +56,5 @@ seleccion:
   # Escenario 1: se recoge obligatoriamente si P(desborde antes de la siguiente
   # oportunidad) >= alfa. El resto entra al VRP con premio P·coste_desborde.
   alfa_escenario1: 0.05
+  # Escenario 2: riesgo máximo aceptado por residuo (calibrado en la validación)
+  alfa_escenario2: {TEX: 0.20, ACE: 0.15}
