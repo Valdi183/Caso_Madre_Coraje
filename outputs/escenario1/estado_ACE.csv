@@ -1,0 +1,31 @@
+id,tipo,barrio,ubicacion,lat,lon,zona_restringida,nivel_pct,nivel_imputado,ritmo_pct_dia,nivel_proyectado_pct,sigma_pct,p_desborde,kg_esperados,decision,recogido,viaje,aplazado,desborde_esperado
+ACE-001,ACE,Centro,mercado,36.68875,-6.13795,True,26.7,False,1.87,40.6,7.7,0.0,35.3,no,False,,False,0.0
+ACE-002,ACE,Centro,calle,36.68561,-6.14066,True,13.7,False,1.26,23.1,7.7,0.0,18.2,no,False,,False,0.0
+ACE-003,ACE,Centro,calle,36.68702,-6.13456,True,10.0,False,0.95,17.0,7.7,0.0,13.3,no,False,,False,0.0
+ACE-004,ACE,Centro,calle,36.68785,-6.13318,True,32.2,False,2.55,51.2,7.7,0.0,42.7,no,False,,False,0.0
+ACE-005,ACE,Centro,mercado,36.68696,-6.13685,True,41.2,False,3.35,66.1,7.7,0.0,54.6,no,False,,False,0.0
+ACE-006,ACE,San Miguel,calle,36.68031,-6.13174,False,11.4,False,1.49,22.5,7.7,0.0,15.3,no,False,,False,0.0
+ACE-007,ACE,San Miguel,supermercado,36.67987,-6.13041,False,24.3,False,3.34,49.2,7.7,0.0,32.7,no,False,,False,0.0
+ACE-008,ACE,Santiago,calle,36.68909,-6.14221,False,65.8,False,3.1,88.9,7.7,0.0756,86.6,obligatorio,True,1.0,False,0.0
+ACE-009,ACE,Santiago,calle,36.69155,-6.14063,False,54.6,False,2.82,75.6,7.7,0.0008,71.9,no,False,,False,0.0008
+ACE-010,ACE,San Benito,calle,36.6738,-6.14364,False,8.4,False,2.19,24.7,7.7,0.0,11.6,no,False,,False,0.0
+ACE-011,ACE,San Benito,calle,36.67746,-6.14109,False,13.7,False,2.02,28.8,7.7,0.0,18.5,no,False,,False,0.0
+ACE-012,ACE,La Plata,calle,36.67067,-6.12568,False,54.7,True,2.08,70.3,9.7,0.0011,71.8,opcional,False,,False,0.0011
+ACE-013,ACE,La Plata,supermercado,36.67519,-6.12758,False,64.8,True,2.11,80.6,9.7,0.023,85.0,opcional,False,,False,0.023
+ACE-014,ACE,Picadueñas,calle,36.67231,-6.11021,False,90.6,False,3.59,117.3,7.7,0.9877,118.9,obligatorio,True,1.0,False,0.0
+ACE-015,ACE,Picadueñas,calle,36.67051,-6.11715,False,41.4,False,1.47,52.3,7.7,0.0,54.3,no,False,,False,0.0
+ACE-016,ACE,Hijuela de Lérida,supermercado,36.66737,-6.13281,False,100.0,False,4.67,134.8,7.7,1.0,130.0,obligatorio,True,1.0,False,0.0
+ACE-017,ACE,Hijuela de Lérida,zona de bares,36.66695,-6.14001,False,43.7,False,7.62,100.4,7.7,0.5228,59.3,obligatorio,True,1.0,False,0.0
+ACE-018,ACE,Chapín,supermercado,36.69045,-6.13018,False,51.1,False,3.89,80.0,7.7,0.0049,67.7,opcional,False,,False,0.0049
+ACE-019,ACE,Chapín,supermercado,36.69609,-6.12817,False,71.9,False,3.67,99.2,7.7,0.4592,94.7,obligatorio,True,1.0,False,0.0
+ACE-020,ACE,El Pelirón,calle,36.69346,-6.11962,False,2.9,False,1.52,14.2,7.7,0.0,4.3,no,False,,False,0.0
+ACE-021,ACE,El Pelirón,supermercado,36.69427,-6.12139,False,3.7,False,1.65,16.0,7.7,0.0,5.3,no,False,,False,0.0
+ACE-022,ACE,La Granja,supermercado,36.70224,-6.11721,False,55.8,False,2.71,76.0,7.7,0.0009,73.4,no,False,,False,0.0009
+ACE-023,ACE,La Granja,calle,36.69488,-6.11709,False,4.2,False,1.19,13.0,7.7,0.0,5.8,no,False,,False,0.0
+ACE-024,ACE,La Granja,calle,36.70015,-6.11795,False,20.1,False,1.79,33.5,7.7,0.0,26.7,no,False,,False,0.0
+ACE-025,ACE,Zona Norte,colegio,36.70427,-6.12131,False,15.1,False,1.05,22.9,7.7,0.0,20.0,no,False,,False,0.0
+ACE-026,ACE,Zona Norte,supermercado,36.70465,-6.13181,False,18.9,False,1.03,26.6,7.7,0.0,24.9,no,False,,False,0.0
+ACE-027,ACE,Montealto,supermercado,36.7101,-6.13443,False,41.8,False,2.08,57.3,7.7,0.0,55.0,no,False,,False,0.0
+ACE-028,ACE,Montealto,calle,36.70568,-6.1351,False,22.8,False,1.12,31.2,7.7,0.0,30.0,no,False,,False,0.0
+ACE-029,ACE,Estancia Barrera,calle,36.68949,-6.1067,False,64.7,False,2.73,85.1,7.7,0.0265,85.0,opcional,False,,False,0.0265
+ACE-030,ACE,Guadalcacín,calle,36.71675,-6.08677,False,69.3,False,2.75,89.8,7.7,0.0934,91.0,obligatorio,True,1.0,False,0.0

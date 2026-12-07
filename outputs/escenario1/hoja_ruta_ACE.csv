@@ -1,0 +1,8 @@
+orden,viaje,id,barrio,hora_llegada,kg_esperados,carga_acumulada
+1.0,1,ACE-019,Chapín,08:14,94.7,94.7
+2.0,1,ACE-008,Santiago,08:22,86.6,181.3
+3.0,1,ACE-017,Hijuela de Lérida,08:34,59.3,240.6
+4.0,1,ACE-016,Hijuela de Lérida,08:40,130.0,370.6
+5.0,1,ACE-014,Picadueñas,08:51,118.9,489.5
+6.0,1,ACE-030,Guadalcacín,09:13,91.0,580.5
+,1,BASE (descarga),,09:18,,580.5
