@@ -120,6 +120,26 @@ const EconomicsService = (() => {
             .replace(/'/g, "&#39;");
     }
 
+    /* Variabilidad de la simulación: desviación típica del coste anual
+       entre semillas. Una diferencia de coste menor que esta no permite
+       afirmar que una política sea más barata que otra (empate técnico). */
+
+    function costNoise(policy, waste = "TOTAL") {
+        const row = data.multiseed.find(item =>
+            item.politica === policy &&
+            item.tipo === waste
+        );
+
+        return num(row?.coste_total_sd) ?? 0;
+    }
+
+    function costTolerance(policyA, policyB, waste = "TOTAL") {
+        return Math.max(
+            costNoise(policyA, waste),
+            costNoise(policyB, waste)
+        );
+    }
+
     function metric(row, field) {
         const value = num(row?.[field]);
 
@@ -1248,6 +1268,12 @@ const EconomicsService = (() => {
 
         const best = rows[0];
 
+        const tied = rows.filter(row =>
+            metric(row, "coste_total") -
+            metric(best, "coste_total") <=
+            costTolerance(best.politica, row.politica, waste)
+        );
+
         const fixed = rows.find(
             row => row.politica === "fija"
         );
@@ -1280,13 +1306,22 @@ const EconomicsService = (() => {
             card(
                 "Política de menor coste",
 
-                LABELS[best.politica],
+                tied.length > 1
 
-                mean
+                    ? "Empate técnico"
 
-                    ? "Según la media multisemilla"
+                    : LABELS[best.politica],
 
-                    : "Según la simulación individual",
+                tied.length > 1
+
+                    ? tied.map(row => SHORT_LABELS[row.politica]).join(" ≈ ") +
+                      " · diferencia menor que la variabilidad"
+
+                    : mean
+
+                        ? "Según la media multisemilla"
+
+                        : "Según la simulación individual",
 
                 "target"
             ) +
@@ -1342,7 +1377,24 @@ const EconomicsService = (() => {
 
         let costDescription;
 
-        if (Math.abs(difference) < 0.005) {
+        const tolerance = costTolerance("parcial", "estimacion", waste);
+
+        if (metric(partial, "coste_sensores") === 0) {
+
+            costDescription =
+                "En este residuo la política parcial no instala " +
+                "ningún sensor: es la misma política que la estimación " +
+                "sin sensores y su coste coincide.";
+
+        } else if (Math.abs(difference) <= tolerance) {
+
+            costDescription =
+                `La diferencia entre la política parcial y la ` +
+                `estimación sin sensores (${money(Math.abs(difference))} ` +
+                `al año) es menor que la variabilidad de la simulación ` +
+                `(±${money(tolerance)}): ambas son equivalentes en coste.`;
+
+        } else if (Math.abs(difference) < 0.005) {
 
             costDescription =
                 "La política parcial y la estimación sin sensores " +
@@ -1506,6 +1558,19 @@ const EconomicsService = (() => {
                 : "Simulación individual · Ordenados por coste"
         );
 
+        // Políticas cuyo coste no se distingue del mínimo (empate técnico).
+        const cheapestRow = rows.find(item =>
+            metric(item, "coste_total") === minCost
+        );
+
+        const tiedCount = rows.filter(item =>
+            metric(item, "coste_total") - minCost <=
+            Math.max(
+                0.005,
+                costTolerance(cheapestRow.politica, item.politica, item.tipo)
+            )
+        ).length;
+
         html(
             "policy-comparison-cards",
 
@@ -1540,8 +1605,16 @@ const EconomicsService = (() => {
                     Math.min(100, decrease ?? 0)
                 );
 
+                const cheapest = rows.find(item =>
+                    metric(item, "coste_total") === minCost
+                );
+
                 const best =
-                    Math.abs(cost - minCost) < 0.005;
+                    cost - minCost <=
+                    Math.max(
+                        0.005,
+                        costTolerance(cheapest.politica, policy, row.tipo)
+                    );
 
                 const bestOverflows =
                     Math.abs(overflows - minOverflows) < 0.005;
@@ -1556,9 +1629,11 @@ const EconomicsService = (() => {
                             <i data-lucide="check-circle"></i>
 
                             ${
-                                mean
-                                    ? "Menor coste medio"
-                                    : "Menor coste"
+                                tiedCount > 1
+                                    ? "Empate en coste"
+                                    : mean
+                                        ? "Menor coste medio"
+                                        : "Menor coste"
                             }
 
                         </span>
@@ -2194,9 +2269,27 @@ const EconomicsService = (() => {
 
         const variable = rows[rows.length - 1];
 
-        const cheapest = [...rows].sort(
+        const byCost = [...rows].sort(
             (a, b) => a.mean - b.mean
-        )[0];
+        );
+
+        const cheapest = byCost[0];
+
+        const cheapestTied = byCost.filter(row =>
+            row.mean - cheapest.mean <=
+            Math.max(row.sd, cheapest.sd)
+        );
+
+        const cheapestText = cheapestTied.length > 1
+
+            ? `Las políticas de menor coste medio (${
+                  new Intl.ListFormat("es", { type: "conjunction" })
+                      .format(cheapestTied.map(row => LABELS[row.policy]))
+              }) están empatadas: su diferencia es menor que la ` +
+              "desviación típica entre semillas. "
+
+            : `La política de menor coste medio es ` +
+              `${LABELS[cheapest.policy]}. `;
 
         html(
             "variation-insight",
@@ -2212,9 +2305,7 @@ const EconomicsService = (() => {
 
                 `presenta la mayor (${fmt(variable.cv, 2)} %). ` +
 
-                `La política de menor coste medio es ` +
-
-                `${LABELS[cheapest.policy]}. ` +
+                cheapestText +
 
                 "Una política más estable no tiene por qué " +
 
@@ -2913,7 +3004,8 @@ const EconomicsService = (() => {
         const tied = rows.filter(
 
             row =>
-                Math.abs(row.total - best.total) < 0.005
+                Math.abs(row.total - best.total) <=
+                Math.max(0.005, costTolerance(best.policy, row.policy))
         );
 
         html(
@@ -2924,7 +3016,7 @@ const EconomicsService = (() => {
 
                 tied.length > 1
 
-                    ? "Empate económico"
+                    ? "Empate técnico"
 
                     : LABELS[best.policy],
 
@@ -3061,7 +3153,7 @@ const EconomicsService = (() => {
 
                 tied.length > 1
 
-                    ? "Varias políticas tienen el mismo coste"
+                    ? "Varias políticas empatan dentro de la variabilidad de la simulación"
 
                     : changed
 
