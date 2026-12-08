@@ -2366,3 +2366,1077 @@ h4 {
         break-inside: avoid;
     }
 }
+
+
+
+/* ==========================================================
+   26. MEJORAS DE USABILIDAD Y PLANIFICACIÓN
+========================================================== */
+
+/* Resumen de la jornada */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: -12px;
+}
+
+.section-heading h2 {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.section-heading p {
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: var(--primary);
+    background: var(--primary-light);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.section-tag svg {
+    width: 14px;
+    height: 14px;
+}
+
+
+/* Indicadores diarios compactos */
+
+#view-dashboard .kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#view-dashboard .kpi-card {
+    min-height: 122px;
+    padding: 14px;
+}
+
+#view-dashboard .kpi-icon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+#view-dashboard .kpi-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+#view-dashboard .kpi-value {
+    font-size: clamp(18px, 1.65vw, 29px);
+    letter-spacing: -0.8px;
+}
+
+#view-dashboard .kpi-detail {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.page-heading {
+    margin-bottom: 20px;
+}
+
+.filter-panel {
+    margin-bottom: 20px;
+    padding: 15px 20px;
+}
+
+.view.active {
+    gap: 20px;
+}
+
+
+/* Selector contextual de viajes */
+
+.trip-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.trip-toolbar-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.trip-toolbar-heading > span {
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.trip-toolbar-heading small {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.trip-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-muted);
+}
+
+.trip-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.trip-filter:hover:not(:disabled) {
+    background: #e9f1eb;
+    color: var(--primary-dark);
+}
+
+.trip-filter.active {
+    color: var(--primary-dark);
+    background: #ffffff;
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+.trip-filter:disabled {
+    opacity: 0.6;
+}
+
+.trip-filter .trip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+
+/* Resumen visible encima del mapa */
+
+.trip-overview {
+    padding: 15px;
+    margin-bottom: 16px;
+    border: 1px solid #dce8df;
+    background: #f5f9f6;
+    border-radius: 11px;
+}
+
+.trip-overview:empty {
+    display: none;
+}
+
+.trip-overview-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.trip-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.trip-overview-stat {
+    min-width: 0;
+}
+
+.trip-overview-stat span {
+    display: block;
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.trip-overview-stat strong {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 800;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.trip-overview-capacity {
+    margin-top: 13px;
+}
+
+
+/* Mapa geográfico */
+
+.map-container {
+    height: clamp(420px, 56vh, 690px);
+}
+
+.operations-grid {
+    grid-template-columns: minmax(0, 2.5fr) minmax(260px, 1fr);
+}
+
+.leaflet-container {
+    background: #e8eee8;
+}
+
+.leaflet-div-icon.custom-base-icon {
+    background: transparent;
+    border: none;
+}
+
+.base-marker {
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.leaflet-tooltip.stop-number {
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid #cbd9d0;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 5px;
+}
+
+.map-reset-button {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #12372d;
+    font-size: 19px;
+    box-shadow: var(--shadow-md);
+}
+
+.map-reset-button:hover {
+    background: var(--primary-light);
+}
+
+.map-warning {
+    max-width: 230px;
+    padding: 8px 12px;
+    background: #fff6dc;
+    color: #795a19;
+    border: 1px solid #ecd8a5;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.legend-dot.unknown {
+    background: #94a39c;
+}
+
+.map-legend,
+.route-legend {
+    row-gap: 9px;
+}
+
+.legend-dot.selected {
+    width: 13px;
+    height: 13px;
+    background: #e9bf36;
+    border: 3px solid #263d34;
+}
+
+.legend-dot.estimated {
+    width: 13px;
+    height: 13px;
+    border: 2px dashed #263d34;
+    background: #e9bf36;
+}
+
+.legend-base {
+    width: 12px;
+    height: 12px;
+    background: var(--sidebar-bg);
+    border-radius: 3px;
+}
+
+
+/* Gráfico de llenado */
+
+#view-dashboard .chart-container {
+    height: 190px;
+}
+
+.fill-row strong {
+    white-space: nowrap;
+}
+
+.fill-row {
+    padding: 2px 0;
+}
+
+
+/* Estados de las tablas */
+
+.route-container-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.route-container-info small {
+    font-size: 10px;
+    color: #987016;
+}
+
+
+/* Adaptación a pantallas */
+
+@media (max-width: 1250px) {
+
+    #view-dashboard .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #view-dashboard .kpi-value {
+        font-size: 25px;
+    }
+
+    .trip-overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1050px) {
+
+    .operations-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .map-container {
+        height: 450px;
+    }
+}
+
+@media (max-width: 560px) {
+
+    #view-dashboard .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #view-dashboard .kpi-card {
+        min-height: 115px;
+        padding: 12px;
+    }
+
+    #view-dashboard .kpi-value {
+        font-size: 23px;
+    }
+
+    .trip-buttons {
+        width: 100%;
+    }
+
+    .trip-filter {
+        flex: 1;
+    }
+
+    .trip-overview-stat strong {
+        font-size: 17px;
+    }
+
+    .map-container,
+    #driver-map {
+        height: 400px;
+    }
+}
+
+
+/* ==========================================================
+   27. DIFERENCIACIÓN DE PERFILES
+========================================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* Selector de perfil de la barra superior */
+
+.profile-switch {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 7px 12px 7px 8px;
+
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    transition: var(--transition);
+}
+
+.profile-switch:hover {
+    border-color: var(--border-strong);
+    background: var(--primary-light);
+}
+
+.profile-switch-icon {
+    display: grid;
+    place-items: center;
+
+    width: 37px;
+    height: 37px;
+
+    background: var(--primary-light);
+    color: var(--primary-dark);
+
+    border: 1px solid #d5e9dd;
+    border-radius: 10px;
+}
+
+.profile-switch-icon svg {
+    width: 19px;
+    height: 19px;
+}
+
+.profile-switch-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 100px;
+}
+
+.profile-switch-content label {
+    font-size: 9px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.profile-switch-content select {
+    padding: 0 17px 0 0;
+
+    background: transparent;
+    color: var(--text);
+
+    border: none;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+/* Perfil activo del menú lateral */
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    margin: -13px 0 28px;
+    padding: 14px 12px;
+
+    background: rgba(141, 213, 173, 0.075);
+
+    border: 1px solid rgba(141, 213, 173, 0.15);
+    border-radius: 11px;
+}
+
+.sidebar-profile-icon {
+    display: grid;
+    place-items: center;
+
+    width: 38px;
+    height: 38px;
+
+    color: #a4d5b7;
+    background: rgba(141, 213, 173, 0.13);
+
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.sidebar-profile-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.sidebar-profile-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-profile-text small {
+    color: #9ab7a8;
+    font-size: 9px;
+}
+
+.sidebar-profile-text strong {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.sidebar-profile-text span {
+    color: #a7c7b5;
+    font-size: 10px;
+}
+
+.navigation > .nav-label:first-child {
+    margin-top: 0;
+}
+
+
+/* Botones de cabecera */
+
+.heading-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.heading-actions .secondary-button {
+    min-height: 44px;
+}
+
+.heading-actions svg {
+    width: 17px;
+    height: 17px;
+}
+
+.full-width {
+    width: 100%;
+}
+
+
+/* Nota de simulación para el conductor */
+
+.simulation-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin: -9px 0 18px;
+    padding: 8px 11px;
+
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.simulation-note svg {
+    color: var(--primary);
+    width: 15px;
+    height: 15px;
+}
+
+
+/* ==========================================================
+   28. PANEL PERSONAL DEL CONDUCTOR
+========================================================== */
+
+.driver-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 22px;
+
+    padding: 25px 28px;
+
+    color: #ffffff;
+
+    background: linear-gradient(
+        115deg,
+        #153e31,
+        #255c45,
+        #367b57
+    );
+
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-md);
+}
+
+.driver-hero-main {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.driver-vehicle-icon {
+    display: grid;
+    place-items: center;
+
+    width: 64px;
+    height: 64px;
+
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.13);
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+}
+
+.driver-vehicle-icon svg {
+    width: 33px;
+    height: 33px;
+}
+
+.driver-hero-eyebrow {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #b7d9c6;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.driver-hero h2 {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.driver-hero p {
+    color: #c5dfce;
+    font-size: 12px;
+}
+
+.driver-plan-label {
+    display: inline-block;
+
+    margin-top: 8px;
+    padding: 4px 8px;
+
+    color: #e2f5e8;
+    background: rgba(255, 255, 255, 0.10);
+
+    border-radius: 5px;
+    font-size: 10px;
+}
+
+.driver-plan-label:empty {
+    display: none;
+}
+
+.driver-shift {
+    display: flex;
+    align-items: center;
+    gap: 23px;
+
+    padding: 17px 22px;
+
+    background: rgba(255, 255, 255, 0.075);
+
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 12px;
+}
+
+.driver-shift small {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #bedac8;
+    font-size: 10px;
+}
+
+.driver-shift strong {
+    display: block;
+
+    color: #ffffff;
+
+    font-family: var(--font-heading);
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.driver-shift > svg {
+    width: 19px;
+    height: 19px;
+    color: #a9d2b6;
+}
+
+
+/* Indicadores del conductor */
+
+.driver-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.driver-kpi-grid .kpi-card {
+    min-height: 130px;
+    padding: 16px;
+}
+
+.driver-kpi-grid .kpi-value {
+    font-size: clamp(20px, 2vw, 29px);
+}
+
+.driver-kpi-grid .kpi-icon {
+    margin-bottom: 8px;
+}
+
+.driver-operations-grid {
+    grid-template-columns: minmax(0, 2.5fr) minmax(250px, 1fr);
+}
+
+.driver-document-description {
+    margin-bottom: 17px;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#driver-alerts {
+    max-height: 480px;
+}
+
+
+/* ==========================================================
+   29. HOJA DE RUTA
+========================================================== */
+
+.route-document {
+    min-width: 0;
+}
+
+.sheet-instructions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin-bottom: 18px;
+}
+
+.sheet-instructions:empty {
+    display: none;
+}
+
+.print-brand {
+    display: none;
+}
+
+#view-sheet .data-table th,
+#view-sheet .data-table td {
+    padding: 15px;
+}
+
+#view-sheet .data-table td:nth-child(6),
+#view-sheet .data-table td:nth-child(7) {
+    font-variant-numeric: tabular-nums;
+}
+
+#sheet-trip-overview {
+    margin-bottom: 20px;
+}
+
+#view-sheet .table-wrapper {
+    margin-top: 15px;
+}
+
+
+/* ==========================================================
+   30. SUPERVISIÓN DE RIESGOS
+========================================================== */
+
+.risk-value {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.risk-value.high {
+    color: #b93e3e;
+}
+
+.risk-value.medium {
+    color: #b46922;
+}
+
+.risk-value.low {
+    color: var(--primary-dark);
+}
+
+.risk-level-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.risk-table-note {
+    padding: 10px 0 0;
+
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+#risk-table-body .empty-state {
+    color: var(--text-secondary);
+}
+
+
+/* ==========================================================
+   31. FUNCIONALIDADES EN DESARROLLO
+========================================================== */
+
+.feature-pending {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    padding: 18px;
+
+    color: var(--text-secondary);
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.feature-pending > svg {
+    width: 23px;
+    height: 23px;
+    color: var(--primary);
+}
+
+.feature-pending strong {
+    color: var(--text);
+    font-size: 13px;
+}
+
+.feature-pending p {
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+
+/* ==========================================================
+   32. MEJORAS RESPONSIVE DE LOS PERFILES
+========================================================== */
+
+.sidebar-collapsed .sidebar-profile {
+    display: none;
+}
+
+@media (max-width: 1250px) {
+
+    .driver-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .driver-hero {
+        padding: 22px;
+    }
+
+    .driver-shift {
+        gap: 16px;
+    }
+}
+
+@media (max-width: 1050px) {
+
+    .driver-operations-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .driver-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+
+    .sidebar .sidebar-profile {
+        display: none;
+    }
+
+    .profile-switch {
+        gap: 7px;
+        padding: 5px 8px;
+    }
+
+    .profile-switch-icon {
+        width: 31px;
+        height: 31px;
+    }
+
+    .profile-switch-content {
+        min-width: 80px;
+    }
+
+    .driver-hero h2 {
+        font-size: 21px;
+    }
+
+    .driver-shift {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 560px) {
+
+    .app-layout.mobile-menu-open .sidebar-profile {
+        display: flex;
+    }
+
+    .breadcrumb {
+        display: none;
+    }
+
+    .profile-switch-content label {
+        font-size: 8px;
+    }
+
+    .driver-hero {
+        padding: 19px;
+    }
+
+    .driver-vehicle-icon {
+        width: 49px;
+        height: 49px;
+    }
+
+    .driver-shift strong {
+        font-size: 23px;
+    }
+
+    .driver-kpi-grid .kpi-card {
+        min-height: 120px;
+    }
+
+    .heading-actions {
+        width: 100%;
+    }
+
+    .heading-actions .primary-button,
+    .heading-actions .secondary-button {
+        flex: 1;
+    }
+
+    .heading-actions .primary-button {
+        width: auto;
+    }
+}
+
+
+/* ==========================================================
+   33. IMPRESIÓN EXCLUSIVA DE LA HOJA DE RUTA
+========================================================== */
+
+@media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    body {
+        background: #ffffff;
+        color: #000000;
+    }
+
+    .sidebar,
+    .topbar,
+    .page-heading,
+    .filter-panel,
+    .simulation-note,
+    .main-footer,
+    .trip-toolbar,
+    .heading-actions,
+    .map-container,
+    .primary-button,
+    .secondary-button {
+        display: none !important;
+    }
+
+    body.printing-route .view {
+        display: none !important;
+    }
+
+    body.printing-route #view-sheet {
+        display: block !important;
+    }
+
+    .print-brand {
+        display: block;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #12372d;
+
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .page-content {
+        padding: 0;
+        max-width: none;
+    }
+
+    .panel {
+        padding: 0;
+        margin-bottom: 20px;
+        border: none;
+        box-shadow: none;
+    }
+
+    .trip-overview,
+    .sheet-instructions {
+        break-inside: avoid;
+    }
+
+    .data-table {
+        font-size: 10px;
+    }
+
+    #view-sheet .data-table td,
+    #view-sheet .data-table th {
+        padding: 8px;
+        white-space: normal;
+    }
+
+    .data-table tr {
+        break-inside: avoid;
+    }
+
+    .table-wrapper {
+        overflow: visible;
+    }
+
+    * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
+

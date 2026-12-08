@@ -8,12 +8,12 @@
 
     <title>Madre Coraje | Gestión Logística</title>
 
-    <!-- Tipografía -->
+    <!-- Tipografías -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Leaflet: mapas interactivos -->
+    <!-- Leaflet -->
     <link rel="stylesheet"
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
@@ -21,12 +21,12 @@
     <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<body data-profile="delegada">
 
     <div class="app-layout">
 
         <!-- =========================================
-             MENÚ LATERAL
+             01. MENÚ LATERAL
         ========================================== -->
 
         <aside class="sidebar" id="sidebar">
@@ -50,74 +50,83 @@
                 </div>
             </div>
 
-            <span class="nav-label">OPERACIONES</span>
+            <!-- Perfil activo -->
 
-            <nav class="navigation">
+            <div class="sidebar-profile">
+                <div class="sidebar-profile-icon" id="sidebar-profile-icon">
+                    <i data-lucide="user-round"></i>
+                </div>
 
-                <button class="nav-item active"
-                        data-view="dashboard">
-                    <i data-lucide="layout-dashboard"></i>
-                    <span>Panel de control</span>
-                </button>
+                <div class="sidebar-profile-text">
+                    <small>Perfil activo</small>
+                    <strong id="sidebar-profile-name">Delegada</strong>
+                    <span id="sidebar-profile-description">
+                        Gestión y supervisión
+                    </span>
+                </div>
+            </div>
 
-                <button class="nav-item"
-                        data-view="routes">
-                    <i data-lucide="route"></i>
-                    <span>Planificación de rutas</span>
-                </button>
+            <!--
+                El menú se genera dinámicamente
+                según el perfil seleccionado.
+            -->
 
-                <span class="nav-label">GESTIÓN</span>
-
-                <button class="nav-item"
-                        data-view="economics">
-                    <i data-lucide="chart-no-axes-combined"></i>
-                    <span>Análisis económico</span>
-                </button>
-
-                <button class="nav-item"
-                        data-view="scalability">
-                    <i data-lucide="network"></i>
-                    <span>Escalabilidad</span>
-                </button>
-
+            <nav class="navigation"
+                 id="profile-navigation"
+                 aria-label="Navegación principal">
             </nav>
 
             <div class="sidebar-footer">
+
                 <div class="project-status">
                     <span class="status-dot"></span>
                     Caso de simulación
                 </div>
+
                 <span>Madre Coraje · 2026</span>
-                <small>Optimización de la recogida de residuos</small>
+
+                <small>
+                    Optimización de la recogida de residuos
+                </small>
+
             </div>
 
         </aside>
 
 
         <!-- =========================================
-             CONTENIDO PRINCIPAL
+             02. CONTENIDO PRINCIPAL
         ========================================== -->
 
         <main class="main-content">
 
-            <!-- Cabecera superior -->
+            <!-- Barra superior -->
 
             <header class="topbar">
 
                 <div class="topbar-left">
-                    <button class="icon-button"
+
+                    <button type="button"
+                            class="icon-button"
                             id="toggle-sidebar"
                             aria-label="Abrir o cerrar menú">
                         <i data-lucide="menu"></i>
                     </button>
 
                     <span class="breadcrumb">
-                        Operaciones
+
+                        <span id="breadcrumb-profile">
+                            Delegada
+                        </span>
+
                         <i data-lucide="chevron-right"></i>
+
                         <strong id="breadcrumb-current">
-                            Panel de control
+                            Supervisión operativa
                         </strong>
+
                     </span>
+
                 </div>
 
                 <div class="topbar-right">
@@ -127,8 +136,32 @@
                         23 noviembre 2026
                     </div>
 
-                    <div class="user-avatar">
-                        <i data-lucide="user-round"></i>
+                    <!-- Selector de perfil -->
+
+                    <div class="profile-switch">
+
+                        <div class="profile-switch-icon"
+                             id="topbar-profile-icon">
+                            <i data-lucide="user-round"></i>
+                        </div>
+
+                        <div class="profile-switch-content">
+
+                            <label for="profile-select">
+                                Visualizar como
+                            </label>
+
+                            <select id="profile-select">
+                                <option value="delegada">
+                                    Delegada
+                                </option>
+                                <option value="conductor">
+                                    Conductor
+                                </option>
+                            </select>
+
+                        </div>
+
                     </div>
 
                 </div>
@@ -138,42 +171,60 @@
 
             <div class="page-content">
 
-                <!-- Título de página -->
+                <!-- Cabecera dinámica -->
 
                 <section class="page-heading">
 
                     <div>
-                        <span class="eyebrow">
-                            CENTRO DE OPERACIONES
+
+                        <span class="eyebrow" id="page-eyebrow">
+                            GESTIÓN Y SUPERVISIÓN
                         </span>
 
                         <h1 id="page-title">
-                            Panel de control
+                            Supervisión operativa
                         </h1>
 
                         <p id="page-description">
-                            Supervisión y planificación inteligente
-                            de la recogida de residuos.
+                            Estado de la red y planificación diaria.
                         </p>
+
                     </div>
 
-                    <button class="primary-button"
-                            id="download-route"
-                            disabled>
-                        <i data-lucide="download"></i>
-                        Descargar hoja de ruta
-                    </button>
+                    <div class="heading-actions">
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="print-route"
+                                hidden
+                                disabled>
+                            <i data-lucide="printer"></i>
+                            Imprimir
+                        </button>
+
+                        <button type="button"
+                                class="primary-button"
+                                id="download-route"
+                                hidden
+                                disabled>
+                            <i data-lucide="download"></i>
+                            Descargar hoja de ruta
+                        </button>
+
+                    </div>
 
                 </section>
 
 
                 <!-- =====================================
-                     FILTROS GLOBALES
+                     03. FILTROS DE SIMULACIÓN
                 ====================================== -->
 
-                <section class="filter-panel">
+                <section class="filter-panel"
+                         id="global-filters">
 
-                    <div class="filter-group">
+                    <div class="filter-group"
+                         id="scenario-filter">
 
                         <label for="scenario-select">
                             <i data-lucide="layers"></i>
@@ -191,9 +242,11 @@
 
                     </div>
 
-                    <div class="filter-group">
+                    <div class="filter-group"
+                         id="waste-filter">
 
-                        <label for="waste-select">
+                        <label for="waste-select"
+                               id="waste-label">
                             <i data-lucide="recycle"></i>
                             Tipo de residuo
                         </label>
@@ -205,38 +258,57 @@
 
                     </div>
 
-                    <div class="filter-group">
-
-                        <label for="trip-select">
-                            <i data-lucide="truck"></i>
-                            Viaje
-                        </label>
-
-                        <select id="trip-select">
-                            <option value="all">
-                                Todos los viajes
-                            </option>
-                        </select>
-
-                    </div>
-
                     <div class="filter-status"
-                         id="data-status">
+                         id="data-status"
+                         role="status">
+
                         <span class="status-dot"></span>
                         Pendiente de cargar datos
+
                     </div>
 
                 </section>
 
+                <div class="simulation-note"
+                     id="simulation-note"
+                     hidden>
+
+                    <i data-lucide="info"></i>
+
+                    <span>
+                        Los selectores permiten demostrar los distintos
+                        planes de recogida calculados para esta jornada.
+                    </span>
+
+                </div>
+
 
                 <!-- =====================================
-                     VISTA 1: PANEL DE CONTROL
+                     04. DELEGADA
+                     SUPERVISIÓN OPERATIVA
                 ====================================== -->
 
                 <section class="view active"
                          id="view-dashboard">
 
-                    <!-- Indicadores diarios -->
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Resumen de la jornada</h2>
+                            <p>
+                                Indicadores globales del escenario
+                                y residuo seleccionados
+                            </p>
+                        </div>
+
+                        <span class="section-tag">
+                            <i data-lucide="calendar-check"></i>
+                            Jornada completa
+                        </span>
+
+                    </div>
+
+                    <!-- Indicadores obligatorios -->
 
                     <div class="kpi-grid">
 
@@ -244,12 +316,11 @@
                             <div class="kpi-icon green">
                                 <i data-lucide="container"></i>
                             </div>
-                            <span class="kpi-label">
-                                Contenedores
-                            </span>
+                            <span class="kpi-label">Contenedores</span>
                             <strong class="kpi-value"
                                     id="kpi-containers">—</strong>
-                            <span class="kpi-detail">
+                            <span class="kpi-detail"
+                                  id="kpi-containers-detail">
                                 Seleccionados para recogida
                             </span>
                         </article>
@@ -258,13 +329,11 @@
                             <div class="kpi-icon blue">
                                 <i data-lucide="weight"></i>
                             </div>
-                            <span class="kpi-label">
-                                Kg previstos
-                            </span>
+                            <span class="kpi-label">Kg previstos</span>
                             <strong class="kpi-value"
                                     id="kpi-kg">—</strong>
                             <span class="kpi-detail">
-                                Residuos recuperados
+                                Residuos previstos
                             </span>
                         </article>
 
@@ -272,9 +341,7 @@
                             <div class="kpi-icon purple">
                                 <i data-lucide="route"></i>
                             </div>
-                            <span class="kpi-label">
-                                Distancia
-                            </span>
+                            <span class="kpi-label">Distancia</span>
                             <strong class="kpi-value"
                                     id="kpi-km">—</strong>
                             <span class="kpi-detail">
@@ -286,9 +353,7 @@
                             <div class="kpi-icon cyan">
                                 <i data-lucide="clock"></i>
                             </div>
-                            <span class="kpi-label">
-                                Hora de fin
-                            </span>
+                            <span class="kpi-label">Hora de fin</span>
                             <strong class="kpi-value"
                                     id="kpi-time">—</strong>
                             <span class="kpi-detail">
@@ -300,9 +365,7 @@
                             <div class="kpi-icon green">
                                 <i data-lucide="euro"></i>
                             </div>
-                            <span class="kpi-label">
-                                Coste de ruta
-                            </span>
+                            <span class="kpi-label">Coste de ruta</span>
                             <strong class="kpi-value"
                                     id="kpi-cost">—</strong>
                             <span class="kpi-detail">
@@ -326,29 +389,52 @@
 
                     </div>
 
-
-                    <!-- Mapa y estado operativo -->
+                    <!-- Mapa de toda la red -->
 
                     <div class="operations-grid">
 
                         <article class="panel map-panel">
 
                             <div class="panel-header">
+
                                 <div>
                                     <h2>Mapa de operaciones</h2>
                                     <p>
-                                        Estado de llenado y rutas
-                                        planificadas.
+                                        Estado de toda la red de
+                                        contenedores y rutas planificadas.
                                     </p>
                                 </div>
+
                                 <span class="panel-tag">
                                     <i data-lucide="map-pin"></i>
                                     Jerez
                                 </span>
+
+                            </div>
+
+                            <div class="trip-toolbar">
+
+                                <div class="trip-toolbar-heading">
+                                    <span>Recorrido visible</span>
+                                    <small id="vehicle-info"></small>
+                                </div>
+
+                                <div id="trip-buttons"
+                                     class="trip-buttons"
+                                     role="group"
+                                     aria-label="Seleccionar viaje">
+                                </div>
+
+                            </div>
+
+                            <div id="trip-overview"
+                                 class="trip-overview"
+                                 aria-live="polite">
                             </div>
 
                             <div id="map"
-                                 class="map-container">
+                                 class="map-container"
+                                 aria-label="Mapa de operaciones de Jerez">
                             </div>
 
                             <div class="map-legend">
@@ -360,12 +446,12 @@
 
                                 <span>
                                     <i class="legend-dot medium"></i>
-                                    50–75 %
+                                    50–&lt;75 %
                                 </span>
 
                                 <span>
                                     <i class="legend-dot high"></i>
-                                    75–90 %
+                                    75–&lt;90 %
                                 </span>
 
                                 <span>
@@ -380,9 +466,14 @@
                             </div>
 
                             <p class="map-note">
-                                Las líneas representan la secuencia
-                                optimizada de visitas, no la
-                                navegación por la red viaria.
+
+                                <i data-lucide="info"></i>
+
+                                Cartografía de Jerez con ubicaciones
+                                del caso de simulación. Las líneas
+                                representan el orden de las visitas,
+                                no itinerarios por carretera.
+
                             </p>
 
                         </article>
@@ -395,12 +486,18 @@
                                 <div class="panel-header">
                                     <div>
                                         <h2>Niveles de llenado</h2>
-                                        <p>Distribución de contenedores</p>
+                                        <p>
+                                            Distribución de todos los
+                                            contenedores del residuo.
+                                        </p>
                                     </div>
                                 </div>
 
                                 <div class="chart-container">
-                                    <canvas id="fill-chart"></canvas>
+                                    <canvas id="fill-chart"
+                                            role="img"
+                                            aria-label="Distribución de llenado">
+                                    </canvas>
                                 </div>
 
                                 <div id="fill-summary"></div>
@@ -410,15 +507,18 @@
                             <article class="panel">
 
                                 <div class="panel-header">
-                                    <h2>Avisos operativos</h2>
+                                    <div>
+                                        <h2>Avisos de supervisión</h2>
+                                        <p>
+                                            Riesgos, restricciones
+                                            e incidencias.
+                                        </p>
+                                    </div>
                                     <i data-lucide="bell"></i>
                                 </div>
 
                                 <div id="operational-alerts"
                                      class="alerts-list">
-                                    <p class="empty-state">
-                                        Pendiente de cargar datos.
-                                    </p>
                                 </div>
 
                             </article>
@@ -427,62 +527,22 @@
 
                     </div>
 
-
-                    <!-- Resumen de viajes -->
+                    <!-- Riesgos de la red -->
 
                     <article class="panel">
 
                         <div class="panel-header">
+
                             <div>
-                                <h2>Viajes planificados</h2>
+                                <h2>Contenedores pendientes de recogida</h2>
                                 <p>
-                                    Distribución de las recogidas
-                                    durante la jornada.
+                                    Ordenados por probabilidad de desbordar
+                                    antes de la siguiente oportunidad.
                                 </p>
                             </div>
-                            <i data-lucide="truck"></i>
-                        </div>
 
-                        <div id="trips-summary"
-                             class="trips-grid">
-                        </div>
+                            <i data-lucide="triangle-alert"></i>
 
-                    </article>
-
-                </section>
-
-
-                <!-- =====================================
-                     VISTA 2: CONDUCTOR
-                ====================================== -->
-
-                <section class="view" id="view-routes">
-
-                    <article class="panel">
-
-                        <div class="panel-header">
-                            <div>
-                                <h2>Ruta del conductor</h2>
-                                <p>Secuencia de recogida del día.</p>
-                            </div>
-                            <i data-lucide="navigation"></i>
-                        </div>
-
-                        <div id="driver-map"
-                             class="map-container">
-                        </div>
-
-                    </article>
-
-                    <article class="panel">
-
-                        <div class="panel-header">
-                            <div>
-                                <h2>Hoja de ruta</h2>
-                                <p>
-                                    Visitas, horarios y cargas previstas.
-                                </p>
-                            </div>
                         </div>
 
                         <div class="table-wrapper">
@@ -491,18 +551,16 @@
 
                                 <thead>
                                     <tr>
-                                        <th>Viaje</th>
-                                        <th>Orden</th>
                                         <th>Contenedor</th>
                                         <th>Barrio</th>
-                                        <th>Hora de llegada</th>
-                                        <th>Kg esperados</th>
-                                        <th>Carga acumulada</th>
+                                        <th>Nivel actual</th>
+                                        <th>Nivel proyectado</th>
+                                        <th>Riesgo</th>
+                                        <th>Decisión</th>
                                     </tr>
                                 </thead>
 
-                                <tbody id="route-table-body">
-                                </tbody>
+                                <tbody id="risk-table-body"></tbody>
 
                             </table>
 
@@ -513,7 +571,377 @@
                     <article class="panel">
 
                         <div class="panel-header">
-                            <h2>Contenedores aplazados</h2>
+                            <div>
+                                <h2>Recogidas obligatorias aplazadas</h2>
+                                <p>
+                                    Incidencias de capacidad
+                                    o planificación.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div id="delegate-postponed"></div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- =====================================
+                     05. CONDUCTOR
+                     MI JORNADA
+                ====================================== -->
+
+                <section class="view"
+                         id="view-routes">
+
+                    <!-- Vehículo y planificación asignada -->
+
+                    <article class="driver-hero">
+
+                        <div class="driver-hero-main">
+
+                            <div class="driver-vehicle-icon">
+                                <i data-lucide="truck"></i>
+                            </div>
+
+                            <div>
+
+                                <span class="driver-hero-eyebrow">
+                                    VEHÍCULO ASIGNADO
+                                </span>
+
+                                <h2 id="driver-vehicle">
+                                    —
+                                </h2>
+
+                                <p id="driver-vehicle-capacity">
+                                    —
+                                </p>
+
+                                <span id="driver-plan-label"
+                                      class="driver-plan-label">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="driver-shift">
+
+                            <div>
+                                <small>Inicio de jornada</small>
+                                <strong>08:00</strong>
+                            </div>
+
+                            <i data-lucide="arrow-right"></i>
+
+                            <div>
+                                <small>Fin previsto</small>
+                                <strong id="driver-shift-end">—</strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- Indicadores exclusivamente operativos -->
+
+                    <div class="kpi-grid driver-kpi-grid">
+
+                        <article class="kpi-card">
+                            <div class="kpi-icon green">
+                                <i data-lucide="container"></i>
+                            </div>
+                            <span class="kpi-label">Recogidas asignadas</span>
+                            <strong class="kpi-value"
+                                    id="driver-kpi-containers">—</strong>
+                            <span class="kpi-detail">Jornada completa</span>
+                        </article>
+
+                        <article class="kpi-card">
+                            <div class="kpi-icon blue">
+                                <i data-lucide="weight"></i>
+                            </div>
+                            <span class="kpi-label">Carga prevista</span>
+                            <strong class="kpi-value"
+                                    id="driver-kpi-kg">—</strong>
+                            <span class="kpi-detail">Kilogramos totales</span>
+                        </article>
+
+                        <article class="kpi-card">
+                            <div class="kpi-icon purple">
+                                <i data-lucide="route"></i>
+                            </div>
+                            <span class="kpi-label">Distancia</span>
+                            <strong class="kpi-value"
+                                    id="driver-kpi-km">—</strong>
+                            <span class="kpi-detail">Recorrido estimado</span>
+                        </article>
+
+                        <article class="kpi-card">
+                            <div class="kpi-icon cyan">
+                                <i data-lucide="truck"></i>
+                            </div>
+                            <span class="kpi-label">Viajes</span>
+                            <strong class="kpi-value"
+                                    id="driver-kpi-trips">—</strong>
+                            <span class="kpi-detail">Con regreso a base</span>
+                        </article>
+
+                    </div>
+
+
+                    <!-- Mapa y avisos del conductor -->
+
+                    <div class="operations-grid driver-operations-grid">
+
+                        <article class="panel map-panel">
+
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Mi recorrido</h2>
+                                    <p>
+                                        Paradas asignadas y secuencia
+                                        de recogida.
+                                    </p>
+                                </div>
+                                <i data-lucide="navigation"></i>
+                            </div>
+
+                            <div class="trip-toolbar">
+
+                                <div class="trip-toolbar-heading">
+                                    <span>Seleccionar recorrido</span>
+                                    <small>
+                                        Viajes de la jornada
+                                    </small>
+                                </div>
+
+                                <div id="driver-trip-buttons"
+                                     class="trip-buttons"
+                                     role="group"
+                                     aria-label="Seleccionar recorrido">
+                                </div>
+
+                            </div>
+
+                            <div id="driver-trip-overview"
+                                 class="trip-overview"
+                                 aria-live="polite">
+                            </div>
+
+                            <div id="driver-map"
+                                 class="map-container"
+                                 aria-label="Mapa de la ruta del conductor">
+                            </div>
+
+                            <div class="map-legend">
+
+                                <span>
+                                    <i class="legend-dot low"></i>
+                                    &lt; 50 %
+                                </span>
+
+                                <span>
+                                    <i class="legend-dot medium"></i>
+                                    50–&lt;75 %
+                                </span>
+
+                                <span>
+                                    <i class="legend-dot high"></i>
+                                    75–&lt;90 %
+                                </span>
+
+                                <span>
+                                    <i class="legend-dot critical"></i>
+                                    ≥ 90 %
+                                </span>
+
+                                <span>
+                                    <i class="legend-base"></i>
+                                    Base logística
+                                </span>
+
+                                <span>
+                                    <i class="legend-dot estimated"></i>
+                                    Nivel estimado
+                                </span>
+
+                            </div>
+
+                            <div class="route-legend"
+                                 id="driver-route-legend">
+                            </div>
+
+                            <p class="map-note">
+                                <i data-lucide="info"></i>
+                                Los números indican el orden de visita.
+                                Las líneas son esquemáticas y no
+                                constituyen instrucciones de navegación.
+                            </p>
+
+                        </article>
+
+
+                        <div class="operations-side">
+
+                            <article class="panel">
+
+                                <div class="panel-header">
+                                    <div>
+                                        <h2>Avisos de mi jornada</h2>
+                                        <p>
+                                            Instrucciones operativas.
+                                        </p>
+                                    </div>
+                                    <i data-lucide="bell"></i>
+                                </div>
+
+                                <div id="driver-alerts"
+                                     class="alerts-list">
+                                </div>
+
+                            </article>
+
+                            <article class="panel">
+
+                                <div class="panel-header">
+                                    <h2>Mi planificación</h2>
+                                    <i data-lucide="clipboard-list"></i>
+                                </div>
+
+                                <p class="driver-document-description">
+                                    Consulta todas las paradas,
+                                    horarios y cargas acumuladas
+                                    de tu recorrido.
+                                </p>
+
+                                <button type="button"
+                                        class="primary-button full-width"
+                                        id="open-route-sheet">
+
+                                    <i data-lucide="clipboard-list"></i>
+                                    Ver hoja de ruta
+
+                                </button>
+
+                            </article>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =====================================
+                     06. CONDUCTOR
+                     HOJA DE RUTA
+                ====================================== -->
+
+                <section class="view"
+                         id="view-sheet">
+
+                    <!-- Cabecera del documento -->
+
+                    <article class="panel route-document"
+                             id="route-document">
+
+                        <div class="print-brand">
+                            Madre Coraje · Hoja de ruta
+                        </div>
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h2>Hoja de ruta del conductor</h2>
+                                <p id="sheet-context">
+                                    Planificación de la jornada.
+                                </p>
+                            </div>
+
+                            <i data-lucide="clipboard-list"></i>
+
+                        </div>
+
+                        <div class="trip-toolbar">
+
+                            <div class="trip-toolbar-heading">
+                                <span>Recorrido seleccionado</span>
+                            </div>
+
+                            <div id="sheet-trip-buttons"
+                                 class="trip-buttons"
+                                 role="group"
+                                 aria-label="Filtrar hoja de ruta">
+                            </div>
+
+                        </div>
+
+                        <div id="sheet-trip-overview"
+                             class="trip-overview">
+                        </div>
+
+                        <div id="sheet-instructions"
+                             class="sheet-instructions">
+                        </div>
+
+                        <!-- Tabla de visitas -->
+
+                        <div class="table-wrapper">
+
+                            <table class="data-table"
+                                   aria-label="Hoja de ruta del conductor">
+
+                                <thead>
+
+                                    <tr>
+                                        <th scope="col">Viaje</th>
+                                        <th scope="col">Orden</th>
+                                        <th scope="col">Contenedor</th>
+                                        <th scope="col">Barrio</th>
+                                        <th scope="col">Hora de llegada</th>
+                                        <th scope="col">Kg esperados</th>
+                                        <th scope="col">Carga acumulada</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="route-table-body"></tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="map-note">
+                            <i data-lucide="warehouse"></i>
+
+                            Cada viaje comienza y termina en la base.
+                            Las filas de descarga indican el regreso
+                            del vehículo. La hora de fin de jornada
+                            incluye la descarga final.
+
+                        </p>
+
+                    </article>
+
+                    <article class="panel"
+                             id="postponed-panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h2>Contenedores aplazados</h2>
+                                <p>
+                                    Recogidas obligatorias no incluidas.
+                                    No forman parte de la ruta asignada.
+                                </p>
+                            </div>
+
+                            <i data-lucide="triangle-alert"></i>
+
                         </div>
 
                         <div id="postponed-containers"></div>
@@ -524,10 +952,36 @@
 
 
                 <!-- =====================================
-                     VISTA 3: DELEGADA
+                     07. DELEGADA
+                     ANÁLISIS ECONÓMICO
                 ====================================== -->
 
-                <section class="view" id="view-economics">
+                <section class="view"
+                         id="view-economics">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Evaluación de alternativas</h2>
+                            <p>
+                                Comparación económica de las
+                                políticas de recogida.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="feature-pending"
+                         id="economics-pending">
+                        <i data-lucide="chart-no-axes-combined"></i>
+                        <div>
+                            <strong>Comparativa económica</strong>
+                            <p>
+                                Módulo pendiente de integración
+                                con los resultados de la simulación.
+                            </p>
+                        </div>
+                    </div>
 
                     <div id="economic-kpis"
                          class="kpi-grid">
@@ -542,9 +996,10 @@
                                     <h2>Comparación diaria</h2>
                                     <p>
                                         Escenarios evaluados con
-                                        las lecturas reales.
+                                        las lecturas de los sensores.
                                     </p>
                                 </div>
+                                <i data-lucide="chart-column"></i>
                             </div>
 
                             <div class="chart-container large">
@@ -559,10 +1014,11 @@
                                 <div>
                                     <h2>Coste anual por política</h2>
                                     <p>
-                                        Comparativa de las alternativas
-                                        de recogida.
+                                        Alternativas de planificación
+                                        y recogida.
                                     </p>
                                 </div>
+                                <i data-lucide="chart-no-axes-combined"></i>
                             </div>
 
                             <div class="chart-container large">
@@ -576,7 +1032,14 @@
                     <article class="panel">
 
                         <div class="panel-header">
-                            <h2>Resultados económicos</h2>
+                            <div>
+                                <h2>Resultados económicos</h2>
+                                <p>
+                                    Costes operativos y costes
+                                    esperados de desbordamiento.
+                                </p>
+                            </div>
+                            <i data-lucide="euro"></i>
                         </div>
 
                         <div id="economic-table"
@@ -589,25 +1052,58 @@
 
 
                 <!-- =====================================
-                     VISTA 4: ESCALABILIDAD
+                     08. DELEGADA
+                     ESCALABILIDAD
                 ====================================== -->
 
-                <section class="view" id="view-scalability">
+                <section class="view"
+                         id="view-scalability">
 
                     <article class="panel">
 
                         <div class="panel-header">
+
                             <div>
                                 <h2>Implantación a escala real</h2>
                                 <p>
-                                    Evolución del caso de estudio
-                                    hacia la red logística completa.
+                                    Evolución hacia la red logística
+                                    completa de Madre Coraje.
                                 </p>
                             </div>
+
                             <i data-lucide="network"></i>
+
                         </div>
 
                         <div id="scalability-content">
+
+                            <div class="scale-grid">
+
+                                <article class="scale-card">
+                                    <i data-lucide="warehouse"></i>
+                                    <span class="scale-value">20</span>
+                                    <h3>Naves logísticas</h3>
+                                </article>
+
+                                <article class="scale-card">
+                                    <i data-lucide="container"></i>
+                                    <span class="scale-value">1.512</span>
+                                    <h3>Contenedores reales</h3>
+                                </article>
+
+                                <article class="scale-card">
+                                    <i data-lucide="network"></i>
+                                    <span class="scale-value">Multi</span>
+                                    <h3>Modelo multibase</h3>
+                                </article>
+
+                            </div>
+
+                            <p class="empty-state">
+                                Propuesta detallada de implantación
+                                pendiente de desarrollar.
+                            </p>
+
                         </div>
 
                     </article>
@@ -618,12 +1114,15 @@
                 <!-- Pie de página -->
 
                 <footer class="main-footer">
+
                     <span>
                         Madre Coraje · Sistema de apoyo a la decisión
                     </span>
+
                     <span>
                         Proyecto académico de simulación y optimización
                     </span>
+
                 </footer>
 
             </div>
@@ -634,24 +1133,24 @@
 
 
     <!-- =========================================
-         LIBRERÍAS EXTERNAS
+         09. LIBRERÍAS EXTERNAS
     ========================================== -->
 
-    <!-- Iconos -->
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
-    <!-- Mapas -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- Lectura de CSV -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 
-    <!-- Gráficos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
+    <!-- Generación de documentos PDF -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 
     <!-- =========================================
-         MÓDULOS PROPIOS
+         10. MÓDULOS PROPIOS
     ========================================== -->
 
     <script src="js/data.js"></script>
@@ -659,12 +1158,6 @@
     <script src="js/charts.js"></script>
     <script src="js/export.js"></script>
     <script src="js/app.js"></script>
-
-    <script>
-        if (window.lucide) {
-            lucide.createIcons();
-        }
-    </script>
 
 </body>
 
