@@ -53,8 +53,6 @@ const App = (() => {
 
                 "economics",
 
-                "scalability"
-
             ],
 
             navigation: [
@@ -66,7 +64,7 @@ const App = (() => {
 
                 {
                     label: "GESTIÓN Y ESTRATEGIA",
-                    items: ["economics", "scalability"]
+                    items: ["economics"]
                 }
 
             ]
@@ -157,17 +155,6 @@ const App = (() => {
 
         },
 
-        scalability: {
-
-            title: "Escalabilidad",
-
-            icon: "network",
-
-            description:
-                "Propuesta de implantación del sistema " +
-                "en la red logística real de Madre Coraje."
-
-        }
 
     };
 
@@ -476,8 +463,6 @@ const App = (() => {
         // donde tienen un efecto real.
 
         $("global-filters").hidden =
-
-            view === "scalability" ||
 
             view === "economics";
 
