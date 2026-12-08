@@ -5870,3 +5870,11 @@ h4 {
     }
 
 }
+/* Mapa sin conexión: fondo neutro en lugar de las teselas de OpenStreetMap */
+.leaflet-container.map-offline {
+    background: #eef3ef;
+    background-image:
+        linear-gradient(#dfe8e2 1px, transparent 1px),
+        linear-gradient(90deg, #dfe8e2 1px, transparent 1px);
+    background-size: 40px 40px;
+}

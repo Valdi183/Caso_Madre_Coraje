@@ -12,13 +12,11 @@
       href="assets/logo-madre-coraje.png">
 
     <!-- Tipografías -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Copia local: la app funciona sin conexión -->
+    <link rel="stylesheet" href="vendor/fonts/fonts.css">
 
     <!-- Leaflet -->
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 
     <!-- Estilos propios -->
     <link rel="stylesheet" href="css/styles.css">
@@ -1327,30 +1325,49 @@
 
 
     <!-- =========================================
-         10. LIBRERÍAS EXTERNAS
+         10. LIBRERÍAS EXTERNAS (copia local en vendor/)
     ========================================== -->
+
+    <!-- Aviso si se abre con doble clic: el navegador bloquea la lectura
+         de los CSV desde file://, hay que servirla con  python run.py -->
+    <script>
+        if (location.protocol === "file:") {
+            const aviso = document.createElement("div");
+            aviso.setAttribute("role", "alert");
+            aviso.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;" +
+                "align-items:center;justify-content:center;background:rgba(15,40,30,.92);" +
+                "color:#fff;font:16px/1.6 system-ui,sans-serif;padding:24px;text-align:center";
+            aviso.innerHTML = "<div style='max-width:560px'><h2 style='margin:0 0 12px'>" +
+                "Abre la aplicación desde el servidor local</h2><p>El navegador no deja leer " +
+                "los datos de <code>outputs/</code> si la página se abre con doble clic.</p>" +
+                "<p>Desde la carpeta del proyecto ejecuta:</p><p><code style='background:#0006;" +
+                "padding:6px 12px;border-radius:6px'>python run.py</code></p>" +
+                "<p>y se abrirá en <code>http://localhost:8000/frontend/</code>.</p></div>";
+            document.body.appendChild(aviso);
+        }
+    </script>
 
     <!-- Iconos Lucide -->
 
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="vendor/lucide.min.js"></script>
 
     <!-- Mapas interactivos Leaflet -->
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="vendor/leaflet/leaflet.js"></script>
 
     <!-- Lectura de archivos CSV -->
 
-    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="vendor/papaparse.min.js"></script>
 
     <!-- Gráficos interactivos Chart.js -->
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="vendor/chart.umd.min.js"></script>
 
     <!-- Generación de documentos PDF -->
 
-    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="vendor/jspdf.umd.min.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="vendor/jspdf.plugin.autotable.min.js"></script>
 
 
     <!-- =========================================
