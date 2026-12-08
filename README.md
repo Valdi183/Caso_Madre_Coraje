@@ -37,6 +37,7 @@ python run.py
 | `outputs/` | Resultados en CSV y figuras, por pregunta |
 | `frontend/` | Aplicación web (P5): mapa, rutas por viaje, indicadores, hojas de ruta en PDF y análisis económico |
 | `data/raw/` | Datos originales del caso, sin modificar |
+| `presentacion/` | Diapositivas de la exposición (HTML autocontenido; también en `/presentacion/presentacion.html` de la web) |
 | `docs/` | `assignment/ENUNCIADO.pdf` (enunciado), `SUPUESTOS.md` (supuestos del modelo), `formulacion.md` (modelo matemático), `FRONT.md` (datos de la aplicación) |
 
 ## El caso
