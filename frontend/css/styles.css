@@ -4954,3 +4954,100 @@ h4 {
     }
 
 }
+
+
+
+/* ==========================================================
+   46. VALIDACIÓN VISUAL DE LOS MAPAS
+========================================================== */
+
+
+/* Marcador compacto de la base logística */
+
+.base-marker.compact-base-marker {
+
+    width: 28px;
+
+    height: 28px;
+
+    min-width: 28px;
+
+    min-height: 28px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #193b30;
+
+    color: #ffffff;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    line-height: 1;
+
+    border: 2px solid #ffffff;
+
+    border-radius: 8px;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.20);
+
+}
+
+
+/* Contenedor transparente de los números de parada */
+
+.custom-stop-label {
+
+    background: transparent !important;
+
+    border: none !important;
+
+    pointer-events: none !important;
+
+}
+
+
+/* Etiqueta independiente de la parada */
+
+.map-stop-number {
+
+    width: 100%;
+
+    height: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #ffffff;
+
+    color: #243f36;
+
+    border: 1px solid #d5dfd9;
+
+    border-radius: 7px;
+
+    font-family: var(--font-body, sans-serif);
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    line-height: 1;
+
+    white-space: nowrap;
+
+    box-shadow: 0 2px 5px rgba(25, 59, 48, 0.12);
+
+    pointer-events: none;
+
+    user-select: none;
+
+}
