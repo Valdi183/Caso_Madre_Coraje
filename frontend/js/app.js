@@ -476,7 +476,10 @@ const App = (() => {
         // donde tienen un efecto real.
 
         $("global-filters").hidden =
-            view === "scalability";
+
+            view === "scalability" ||
+
+            view === "economics";
 
         // En economía se compararán ambos escenarios.
         // No tiene sentido seleccionar solo uno.
@@ -509,6 +512,15 @@ const App = (() => {
         }
 
         updateActionButtons();
+
+        // Cargar los resultados económicos exclusivamente
+        // al acceder al módulo de gestión.
+
+        if (view === "economics") {
+
+            EconomicsService.open(state.waste);
+
+        }
 
         window.scrollTo({
 
