@@ -8,6 +8,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Madre Coraje | Gestión Logística</title>
+    <link rel="icon" type="image/png"
+      href="assets/logo-madre-coraje.png">
 
     <!-- Tipografías -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +38,11 @@
             <div class="brand">
 
                 <div class="brand-icon">
-                    <i data-lucide="leaf"></i>
+                    <img
+                        src="assets/logo-madre-coraje.png"
+                        alt="Madre Coraje"
+                        class="brand-logo"
+                    >
                 </div>
 
                 <div class="brand-text">
@@ -1194,25 +1200,9 @@
 
                             </div>
 
-                            <div class="filter-group">
-
-                                <label for="economic-method">
-                                    Resultados de simulación
-                                </label>
-
-                                <select id="economic-method">
-
-                                    <option value="multiseed">
-                                        Media multisemilla
-                                    </option>
-
-                                    <option value="annual">
-                                        Simulación individual
-                                    </option>
-
-                                </select>
-
-                            </div>
+                            <span class="economic-source">
+                                Resultados medios de simulación
+                            </span>
 
                         </div>
 
@@ -1277,78 +1267,6 @@
                     </article>
 
 
-                    <!-- ROBUSTEZ MULTISEMILLA -->
-
-                    <article class="panel">
-
-                        <div class="panel-header">
-
-                            <div>
-                                <h2>Robustez de los resultados</h2>
-                                <p>
-                                    Diferencias de coste frente a la
-                                    estimación sin sensores.
-                                </p>
-                            </div>
-
-                            <i data-lucide="activity"></i>
-
-                        </div>
-
-                        <div class="chart-container large">
-
-                            <canvas id="robustness-chart"
-                                    role="img"
-                                    aria-label="Diferencias económicas por semilla">
-                            </canvas>
-
-                        </div>
-
-                        <div id="robustness-insight"
-                             class="analysis-insight">
-                        </div>
-
-                        <p class="economic-footnote">
-                            Valores negativos: política más económica que
-                            la estimación sin sensores.
-                            Valores positivos: política más costosa.
-                            Comparación conjunta de textil y aceite.
-                        </p>
-
-                    </article>
-
-
-                    <!-- CALIDAD DE LAS ESTIMACIONES -->
-
-                    <article class="panel">
-
-                        <div class="panel-header">
-
-                            <div>
-                                <h2>Calidad del modelo sin sensores</h2>
-                                <p>
-                                    Error de estimación frente a las
-                                    lecturas disponibles del 23 de noviembre.
-                                </p>
-                            </div>
-
-                            <i data-lucide="calculator"></i>
-
-                        </div>
-
-                        <div id="estimation-table"
-                             class="table-wrapper">
-                        </div>
-
-                        <p class="economic-footnote">
-                            MAE: error absoluto medio.
-                            PP: puntos porcentuales.
-                            Un sesgo negativo indica una tendencia
-                            a infraestimar el llenado.
-                        </p>
-
-                    </article>
-
 
                     <!-- ANÁLISIS DE SENSIBILIDAD -->
 
@@ -1373,7 +1291,7 @@
                         </div>
 
                         <p class="economic-footnote">
-                            Umbrales calculados por el modelo multisemilla.
+                            Umbrales calculados con los parámetros económicos originales.
                             Un precio de ruptura negativo implica que
                             reducir el precio hasta cero no sería suficiente
                             bajo los restantes supuestos del análisis.

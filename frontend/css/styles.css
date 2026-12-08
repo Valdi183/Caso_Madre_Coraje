@@ -5051,3 +5051,822 @@ h4 {
     user-select: none;
 
 }
+
+
+/* ==========================================================
+   47. IDENTIDAD CORPORATIVA DE MADRE CORAJE
+========================================================== */
+
+/* Paleta corporativa */
+
+:root {
+    --primary: #104780;
+    --primary-dark: #10365f;
+    --primary-light: #eaf1f8;
+
+    --sidebar-bg: #102c50;
+    --sidebar-hover: #1e3d62;
+    --sidebar-active: #2d5687;
+
+    --background: #f4f6f9;
+    --surface: #ffffff;
+    --surface-muted: #f8fafc;
+
+    --text: #192c43;
+    --text-secondary: #596a7d;
+    --text-muted: #8493a4;
+
+    --border: #e0e7ef;
+    --border-strong: #cbd7e5;
+
+    --shadow-sm: 0 2px 6px rgba(16, 44, 80, 0.035);
+    --shadow-md: 0 5px 22px rgba(16, 44, 80, 0.065);
+    --shadow-lg: 0 12px 35px rgba(16, 44, 80, 0.12);
+}
+
+
+/* ==========================================================
+   MENÚ LATERAL
+========================================================== */
+
+.sidebar {
+    background: linear-gradient(
+        175deg,
+        #183c66 0%,
+        #102c50 55%,
+        #0b213e 100%
+    );
+}
+
+.sidebar .nav-item {
+    color: #d3e2f2;
+}
+
+.sidebar .nav-item:hover {
+    background: #1e3d62;
+    color: #ffffff;
+}
+
+.sidebar .nav-item.active {
+    background: #2d5687;
+    color: #ffffff;
+}
+
+.sidebar .nav-item.active::before {
+    background: #9bc9fa;
+}
+
+.sidebar .nav-label {
+    color: #9fb9d7;
+}
+
+.sidebar .workspace {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar .sidebar-profile {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar .sidebar-profile-icon {
+    background: rgba(255, 255, 255, 0.09);
+    color: #d3e4f6;
+}
+
+.sidebar .workspace svg {
+    color: #b9cfe5;
+}
+
+.sidebar .workspace small,
+.sidebar .sidebar-profile-text small,
+.sidebar .sidebar-profile-text span,
+.sidebar .sidebar-footer,
+.sidebar .sidebar-footer small {
+    color: #b9cfe5;
+}
+
+
+/* ==========================================================
+   LOGOTIPO CORPORATIVO
+========================================================== */
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+    padding: 4px 6px 26px;
+
+    white-space: normal;
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: auto;
+    min-height: 100px;
+
+    padding: 14px;
+
+    background: #ffffff;
+    border: 1px solid #e0e7ef;
+    border-radius: 12px;
+
+    position: relative;
+    overflow: hidden;
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
+}
+
+.brand-logo {
+    display: block;
+
+    width: 100%;
+    max-width: 185px;
+    height: auto;
+
+    object-fit: contain;
+}
+
+.brand-text {
+    width: 100%;
+    text-align: center;
+}
+
+.brand-text h2 {
+    display: none;
+}
+
+.brand-text span {
+    display: block;
+
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+
+    color: #c4d8ee;
+}
+
+
+/* ==========================================================
+   LOGOTIPO CON MENÚ PLEGADO
+========================================================== */
+
+.sidebar-collapsed .brand {
+    padding: 4px 0 30px;
+}
+
+.sidebar-collapsed .brand-icon {
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+
+    padding: 0;
+    border-radius: 12px;
+}
+
+.sidebar-collapsed .brand-logo {
+    position: absolute;
+
+    width: 148px;
+    max-width: none;
+    height: auto;
+
+    left: 50%;
+    top: 5px;
+
+    transform: translateX(-50%);
+}
+
+.sidebar-collapsed .brand-text {
+    display: none;
+}
+
+
+/* ==========================================================
+   CABECERAS CORPORATIVAS
+========================================================== */
+
+.driver-hero,
+.economic-hero {
+    background: linear-gradient(
+        115deg,
+        #102c50,
+        #235589,
+        #3976ad
+    );
+
+    color: #ffffff;
+}
+
+.driver-hero-eyebrow,
+.economic-eyebrow {
+    color: #c2dbf4;
+}
+
+.driver-hero p,
+.economic-hero p {
+    color: #d3e4f6;
+}
+
+
+/* ==========================================================
+   PESTAÑAS DEL ANÁLISIS ECONÓMICO
+========================================================== */
+
+.economic-tab-button {
+    color: #596a7d;
+}
+
+.economic-tab-button:hover {
+    color: #104780;
+    background: #eaf1f8;
+}
+
+.economic-tab-button.active,
+.economic-tab-button[aria-selected="true"] {
+    background: #104780;
+    border-color: #104780;
+    color: #ffffff;
+
+    box-shadow: 0 3px 8px rgba(16, 71, 128, 0.14);
+}
+
+.economic-tab-button:focus-visible {
+    outline-color: #3976ad;
+}
+
+
+/* ==========================================================
+   INFORMACIÓN Y RECOMENDACIONES
+========================================================== */
+
+.analysis-insight {
+    background: #eef4fa;
+    border-color: #d5e2ef;
+}
+
+.insight-icon {
+    color: #104780;
+    background: #dce9f7;
+}
+
+.analysis-insight h3 {
+    color: #104780;
+}
+
+.analysis-insight p {
+    color: #596a7d;
+}
+
+
+/* ==========================================================
+   SIMULADOR ECONÓMICO
+========================================================== */
+
+.simulator-controls {
+    background: #f4f7fb;
+    border-color: #e0e7ef;
+}
+
+.simulator-controls > h3 {
+    color: #104780;
+}
+
+.sim-control-heading label {
+    color: #344a63;
+}
+
+.sim-control-heading output {
+    background: #e3edf8;
+    color: #104780;
+    border-color: #d5e1ef;
+}
+
+.sim-control input[type="range"] {
+    background: #dce6f1;
+}
+
+.sim-control input[type="range"]::-webkit-slider-thumb {
+    background: #3976ad;
+    box-shadow: 0 0 0 1px #3976ad;
+}
+
+.sim-control input[type="range"]::-moz-range-thumb {
+    background: #3976ad;
+}
+
+.sim-control input[type="range"]:focus-visible {
+    outline-color: #3976ad;
+}
+
+.sim-range-labels {
+    color: #6c7d90;
+}
+
+.sim-annual-sensor {
+    background: #104780;
+    color: #ffffff;
+}
+
+.sim-annual-sensor span {
+    color: #c9ddf3;
+}
+
+
+/* ==========================================================
+   ESCALABILIDAD
+========================================================== */
+
+.scale-value {
+    color: #104780;
+}
+
+.architecture-icon,
+.implementation-icon {
+    color: #104780;
+    background: #eaf1f8;
+}
+
+.architecture-arrow {
+    color: #3976ad;
+}
+
+.architecture-feedback {
+    background: #eef4fa;
+    border-color: #cbdced;
+    color: #104780;
+}
+
+.implementation-category {
+    color: #3976ad;
+}
+
+.rollout-number {
+    background: #104780;
+    color: #ffffff;
+}
+
+
+/* ==========================================================
+   CARTOGRAFÍA
+========================================================== */
+
+.base-marker,
+.base-marker.compact-base-marker {
+    background: #102c50;
+    color: #ffffff;
+}
+
+.map-stop-number {
+    color: #18324e;
+    border-color: #d5dfeb;
+}
+
+
+/* ==========================================================
+   CONSERVACIÓN DE COLORES OPERATIVOS
+========================================================== */
+
+.alert-item.success .alert-icon {
+    color: #24744d;
+}
+
+.success-state {
+    color: #24744d;
+    background: #edf7f0;
+}
+
+.risk-value.low {
+    color: #24744d;
+}
+
+.positive {
+    color: #24744d !important;
+}
+
+
+/* ==========================================================
+   ADAPTACIÓN DEL LOGOTIPO A PANTALLAS REDUCIDAS
+========================================================== */
+
+@media (max-width: 800px) {
+
+    .sidebar .brand-icon {
+        width: 46px;
+        height: 46px;
+        min-height: 46px;
+        padding: 0;
+        align-self: center;
+    }
+
+    .sidebar .brand-logo {
+        position: absolute;
+
+        width: 148px;
+        max-width: none;
+
+        top: 5px;
+        left: 50%;
+
+        transform: translateX(-50%);
+    }
+
+}
+
+@media (max-width: 560px) {
+
+    .app-layout.mobile-menu-open .sidebar .brand-icon {
+        width: 100%;
+        height: auto;
+        min-height: 92px;
+
+        padding: 12px;
+    }
+
+    .app-layout.mobile-menu-open .sidebar .brand-logo {
+        position: static;
+
+        width: 100%;
+        max-width: 185px;
+
+        transform: none;
+    }
+
+}
+
+
+/* ==========================================================
+   48. COMPARACIÓN VISUAL DE POLÍTICAS DE RECOGIDA
+========================================================== */
+
+.policy-comparison-panel {
+    min-width: 0;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.policy-comparison-panel > h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.policy-comparison-panel > p {
+    margin-top: 5px;
+    margin-bottom: 20px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+/* Distribución de las cuatro políticas */
+
+.policy-comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+}
+
+/* Tarjeta individual */
+
+.policy-card {
+    --policy-color: #104780;
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+
+    min-width: 0;
+    padding: 17px;
+
+    background: var(--surface-muted);
+
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--policy-color);
+    border-radius: 12px;
+
+    transition:
+        transform var(--transition),
+        box-shadow var(--transition),
+        border-color var(--transition);
+}
+
+.policy-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Colores identificativos de las políticas */
+
+.policy-card[data-policy="parcial"] {
+    --policy-color: #104780;
+}
+
+.policy-card[data-policy="estimacion"] {
+    --policy-color: #5985b5;
+}
+
+.policy-card[data-policy="sensores"] {
+    --policy-color: #8273b5;
+}
+
+.policy-card[data-policy="fija"] {
+    --policy-color: #8d99a5;
+}
+
+/* Destacar la política de menor coste */
+
+.policy-card.is-best {
+    background: #f0f5fb;
+    border-color: #b8cde4;
+    border-top-color: var(--policy-color);
+}
+
+/* Nombre e identificación */
+
+.policy-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.policy-card-dot {
+    display: inline-block;
+
+    width: 10px;
+    height: 10px;
+
+    margin-top: 5px;
+
+    background: var(--policy-color);
+    border-radius: 50%;
+
+    flex-shrink: 0;
+}
+
+.policy-card-title {
+    min-width: 0;
+    flex: 1;
+}
+
+.policy-card-title h4 {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.policy-card-title p {
+    margin-top: 4px;
+
+    color: var(--text-secondary);
+
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* Etiqueta de menor coste */
+
+.policy-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    align-self: flex-start;
+
+    padding: 4px 8px;
+
+    color: #104780;
+    background: #e3edf8;
+
+    border-radius: 5px;
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.policy-card-badge svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* Indicador principal: coste anual */
+
+.policy-card-cost {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    padding-bottom: 13px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.policy-card-cost strong {
+    color: var(--policy-color);
+
+    font-family: var(--font-heading);
+    font-size: clamp(18px, 1.6vw, 25px);
+    font-weight: 800;
+
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.policy-card-cost span {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+/* Indicadores económicos y operativos */
+
+.policy-card-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.policy-card-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.policy-card-metric > span {
+    color: var(--text-secondary);
+    font-size: 10px;
+}
+
+.policy-card-metric > strong {
+    color: var(--text);
+
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 800;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.policy-card-metric > strong.saving {
+    color: #24744d;
+}
+
+.policy-card-metric > strong.extra-cost {
+    color: var(--danger);
+}
+
+/* Reducción de desbordamientos */
+
+.policy-card-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.policy-progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px;
+
+    color: var(--text-secondary);
+    font-size: 10px;
+}
+
+.policy-progress-heading strong {
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.policy-progress-track {
+    width: 100%;
+    height: 7px;
+
+    background: #e3e9f0;
+
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.policy-progress-fill {
+    height: 100%;
+    background: var(--policy-color);
+    border-radius: 20px;
+
+    transition: width 350ms ease;
+}
+
+/* Nota explicativa de la comparación */
+
+.policy-comparison-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    margin-top: 16px;
+    padding-top: 13px;
+
+    border-top: 1px solid var(--border);
+
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.policy-comparison-note svg {
+    width: 15px;
+    height: 15px;
+
+    color: var(--primary);
+
+    flex-shrink: 0;
+}
+
+/* Distribución del análisis anual */
+
+#econ-tab-annual .economic-charts {
+    grid-template-columns:
+        minmax(0, 1.15fr)
+        minmax(0, 1fr);
+
+    align-items: stretch;
+    gap: 18px;
+}
+
+/* Gráfica de composición del coste */
+
+#econ-tab-annual
+.economic-charts
+.economic-chart-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+#econ-tab-annual
+.economic-charts
+.chart-container.large {
+    flex: 1;
+    min-height: 340px;
+}
+
+/* Adaptación a ventanas reducidas */
+
+@media (max-width: 1400px) {
+
+    #econ-tab-annual .economic-charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .policy-comparison-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 1150px) {
+
+    .policy-comparison-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 560px) {
+
+    .policy-comparison-panel {
+        padding: 13px;
+    }
+
+    .policy-comparison-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .policy-card {
+        padding: 15px;
+    }
+
+    .policy-card-cost strong {
+        font-size: 23px;
+    }
+
+}

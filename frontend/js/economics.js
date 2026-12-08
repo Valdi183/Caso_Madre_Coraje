@@ -1,4 +1,3 @@
-
 /* ==========================================================
    MADRE CORAJE | GESTIÓN LOGÍSTICA INTELIGENTE
    economics.js
@@ -10,7 +9,6 @@
 const EconomicsService = (() => {
 
     const $ = id => document.getElementById(id);
-
     const BASE_PATH = "../outputs/economia/";
     const charts = new Map();
 
@@ -42,15 +40,16 @@ const EconomicsService = (() => {
 
     const COLORS = {
         green: "#598b75",
+        route: "#527fae",
         gold: "#d6a652",
-        blue: "#778bc0",
-        dark: "#244e3d",
-        muted: "#718078",
-        grid: "#e7ede9",
-        fija: "#94a39c",
-        sensores: "#8062bf",
-        estimacion: "#3978c6",
-        parcial: "#287a5a"
+        blue: "#8273b5",
+        dark: "#10365f",
+        muted: "#596a7d",
+        grid: "#e0e7ef",
+        fija: "#8d99a5",
+        sensores: "#8273b5",
+        estimacion: "#5985b5",
+        parcial: "#104780"
     };
 
     const DEFAULTS = {
@@ -101,12 +100,15 @@ const EconomicsService = (() => {
     function signed(value, decimals = 2) {
         const n = num(value);
 
-        return n === null
-            ? "—"
-            : `${n > 0 ? "+" : ""}${fmt(
-                Math.abs(n) < 0.0000001 ? 0 : n,
-                decimals
-            )}`;
+        if (n === null) return "—";
+
+        const normalized =
+            Math.abs(n) < 0.0000001 ? 0 : n;
+
+        return `${normalized > 0 ? "+" : ""}${fmt(
+            normalized,
+            decimals
+        )}`;
     }
 
     function escape(value) {
@@ -167,13 +169,17 @@ const EconomicsService = (() => {
     function card(label, value, detail, icon) {
         return `
             <article class="economic-metric">
+
                 <div class="economic-metric-icon">
                     <i data-lucide="${icon}"></i>
                 </div>
 
                 <span>${escape(label)}</span>
+
                 <strong>${escape(value)}</strong>
+
                 <small>${escape(detail)}</small>
+
             </article>
         `;
     }
@@ -194,6 +200,7 @@ const EconomicsService = (() => {
     function table(headers, rows) {
         return `
             <table class="data-table economic-data-table">
+
                 <thead>
                     <tr>
                         ${headers.map(header => `
@@ -219,16 +226,18 @@ const EconomicsService = (() => {
                         </tr>
                     `).join("")}
                 </tbody>
+
             </table>
         `;
     }
 
 
     /* ======================================================
-       02. LECTURA DE DATOS REALES
+       02. LECTURA DE ARCHIVOS CSV
     ====================================================== */
 
     async function readCSV(path, required = []) {
+
         const response = await fetch(BASE_PATH + path);
 
         if (!response.ok) {
@@ -243,6 +252,7 @@ const EconomicsService = (() => {
             header: true,
             skipEmptyLines: "greedy",
             dynamicTyping: false,
+
             transformHeader: value =>
                 value.replace(/^\uFEFF/, "").trim()
         });
@@ -267,7 +277,9 @@ const EconomicsService = (() => {
     }
 
     async function load() {
+
         if (data) return data;
+
         if (loadingPromise) return loadingPromise;
 
         loadingPromise = (async () => {
@@ -357,17 +369,12 @@ const EconomicsService = (() => {
         {
             id: "annual",
             label: "Análisis anual",
-            icon: "chart-scatter"
+            icon: "chart-column"
         },
         {
             id: "daily",
             label: "Comparación diaria",
             icon: "calendar-days"
-        },
-        {
-            id: "robust",
-            label: "Robustez y precisión",
-            icon: "activity"
         },
         {
             id: "sensitivity",
@@ -377,6 +384,7 @@ const EconomicsService = (() => {
     ];
 
     function makeTab(id) {
+
         const element = document.createElement("div");
 
         element.id = `econ-tab-${id}`;
@@ -394,6 +402,7 @@ const EconomicsService = (() => {
     }
 
     function wrapTable(id, label) {
+
         const element = $(id);
 
         if (!element) return;
@@ -403,32 +412,42 @@ const EconomicsService = (() => {
         }
 
         const details = document.createElement("details");
+
         details.className = "economic-details";
 
         const summary = document.createElement("summary");
+
         summary.textContent = label;
 
         element.before(details);
+
         details.append(summary, element);
     }
 
     function chartPanel(title, description, id, height = "") {
         return `
             <article class="economic-chart-panel">
+
                 <h3>${escape(title)}</h3>
+
                 <p>${escape(description)}</p>
 
                 <div class="chart-container large ${height}">
-                    <canvas id="${id}"
-                            role="img"
-                            aria-label="${escape(title)}">
+
+                    <canvas
+                        id="${id}"
+                        role="img"
+                        aria-label="${escape(title)}">
                     </canvas>
+
                 </div>
+
             </article>
         `;
     }
 
     function setupLayout() {
+
         if (initialized) return;
 
         const root = $("view-economics");
@@ -439,11 +458,7 @@ const EconomicsService = (() => {
         const annualPanel =
             $("annual-cost-chart").closest("article.panel");
 
-        const robustPanel =
-            $("robustness-chart").closest("article.panel");
 
-        const estimationPanel =
-            $("estimation-table").closest("article.panel");
 
         const sensitivityPanel =
             $("sensitivity-table").closest("article.panel");
@@ -463,15 +478,17 @@ const EconomicsService = (() => {
         );
 
         tabBar.innerHTML = TABS.map(tab => `
-            <button type="button"
-                    class="economic-tab-button"
-                    id="econ-button-${tab.id}"
-                    data-economic-tab="${tab.id}"
-                    role="tab"
-                    aria-controls="econ-tab-${tab.id}"
-                    aria-selected="${tab.id === activeTab}">
+            <button
+                type="button"
+                class="economic-tab-button"
+                id="econ-button-${tab.id}"
+                data-economic-tab="${tab.id}"
+                role="tab"
+                aria-controls="econ-tab-${tab.id}"
+                aria-selected="${tab.id === activeTab}">
 
                 <i data-lucide="${tab.icon}"></i>
+
                 <span>${tab.label}</span>
 
             </button>
@@ -481,194 +498,86 @@ const EconomicsService = (() => {
 
         const annualTab = makeTab("annual");
         const dailyTab = makeTab("daily");
-        const robustTab = makeTab("robust");
         const sensitivityTab = makeTab("sensitivity");
 
         root.append(
             annualTab,
             dailyTab,
-            robustTab,
             sensitivityTab
         );
 
         annualTab.append(annualPanel);
+
         dailyTab.append(dailyPanel);
-        robustTab.append(robustPanel, estimationPanel);
+
         sensitivityTab.append(sensitivityPanel);
 
-
-        /* Gráfico de Pareto */
-
-        const overflowPanel =
-            $("annual-overflow-chart")
-                .closest(".economic-chart-panel");
-
-        overflowPanel.innerHTML = `
-            <h3>Eficiencia económica y operativa</h3>
-
-            <p>
-                Menor coste y menos desbordamientos.
-                Alternativas no dominadas.
-            </p>
-
-            <div class="chart-container large">
-                <canvas id="pareto-chart"
-                        role="img"
-                        aria-label="Frontera de Pareto">
-                </canvas>
-            </div>
-        `;
+        /* ==================================================
+           TARJETAS COMPARATIVAS DE POLÍTICAS
+        ================================================== */
 
         const annualCharts =
             $("annual-cost-chart").closest(".economic-charts");
 
-        annualCharts.prepend(overflowPanel);
+        const oldOverflowCanvas =
+            $("annual-overflow-chart") ||
+            $("pareto-chart");
 
-        const paretoNote = document.createElement("div");
+        if (oldOverflowCanvas) {
 
-        paretoNote.id = "pareto-insight";
-        paretoNote.className = "analysis-insight";
+            const existingChart =
+                Chart.getChart(oldOverflowCanvas);
 
-        annualCharts.after(paretoNote);
+            if (existingChart) {
+                existingChart.destroy();
+            }
 
+            const oldPanel =
+                oldOverflowCanvas.closest(".economic-chart-panel");
 
-        /* Coeficiente de variación */
+            if (oldPanel) {
+                oldPanel.remove();
+            }
+        }
 
-        const variationPanel = document.createElement("article");
+        const oldInsight = $("pareto-insight");
 
-        variationPanel.className = "panel";
+        if (oldInsight) {
+            oldInsight.remove();
+        }
 
-        variationPanel.innerHTML = `
-            <div class="panel-header">
-                <div>
-                    <h2>Estabilidad económica por política</h2>
+        const policyPanel = document.createElement("article");
 
-                    <p>
-                        Variabilidad relativa del coste anual
-                        entre semillas.
-                    </p>
-                </div>
+        policyPanel.className =
+            "economic-chart-panel policy-comparison-panel";
 
-                <i data-lucide="activity"></i>
-            </div>
+        policyPanel.innerHTML = `
+            <h3>Comparación de políticas de recogida</h3>
 
-            <div class="chart-container large">
-                <canvas id="variation-chart"
-                        role="img"
-                        aria-label="Coeficiente de variación por política">
-                </canvas>
-            </div>
-
-            <div id="variation-insight"
-                 class="analysis-insight">
-            </div>
-
-            <details class="economic-details">
-                <summary>
-                    Consultar medias y desviaciones típicas
-                </summary>
-
-                <div id="variation-table"
-                     class="table-wrapper">
-                </div>
-            </details>
-
-            <p class="economic-footnote">
-                CV = desviación típica / coste medio × 100.
-                Un valor menor indica menor dispersión relativa,
-                no necesariamente menor coste.
-                Resultados conjuntos de textil y aceite.
+            <p id="policy-comparison-subtitle">
+                Evaluación económica y operativa.
             </p>
-        `;
 
-        robustPanel.after(variationPanel);
+            <div
+                id="policy-comparison-cards"
+                class="policy-comparison-grid">
+            </div>
 
+            <div class="policy-comparison-note">
 
-        /* Explicación de las semillas */
+                <i data-lucide="info"></i>
 
-        const seedExplanation = document.createElement("details");
-
-        seedExplanation.className =
-            "economic-details seed-explanation";
-
-        seedExplanation.innerHTML = `
-            <summary>
-                ¿Qué es una semilla de simulación?
-            </summary>
-
-            <div class="seed-explanation-content">
-
-                <p>
-                    Una semilla determina la secuencia de números
-                    pseudoaleatorios de una simulación.
-                    Cambiarla permite generar un año simulado
-                    diferente, manteniendo el modelo matemático.
-                </p>
-
-                <div id="seed-list"
-                     class="seed-list">
-                </div>
-
-                <p>
-                    Las políticas se comparan bajo las mismas
-                    condiciones aleatorias dentro de cada semilla.
-                    Así podemos estudiar si las conclusiones cambian
-                    entre ejecuciones.
-                </p>
-
-                <p class="economic-footnote"
-                   id="seed-note">
-                </p>
+                <span>
+                    El ahorro y la reducción de desbordamientos
+                    se calculan respecto a la política de rutas fijas.
+                </span>
 
             </div>
         `;
 
-        $("robustness-chart")
-            .closest(".chart-container")
-            .before(seedExplanation);
+        annualCharts.prepend(policyPanel);
 
 
-        /* Indicadores de robustez */
-
-        const robustnessCards = document.createElement("div");
-
-        robustnessCards.id = "robustness-kpis";
-        robustnessCards.className = "economic-card-grid";
-
-        $("robustness-chart")
-            .closest(".chart-container")
-            .before(robustnessCards);
-
-
-        /* Gráficos de precisión */
-
-        const estimationCharts = document.createElement("div");
-
-        estimationCharts.className =
-            "comparison-grid economic-charts";
-
-        estimationCharts.innerHTML =
-
-            chartPanel(
-                "Error medio de llenado",
-                "Error absoluto medio, en puntos porcentuales.",
-                "mae-chart"
-            ) +
-
-            chartPanel(
-                "Errores elevados",
-                "Porcentaje de errores superiores a 15 pp.",
-                "high-error-chart"
-            );
-
-        $("estimation-table").before(estimationCharts);
-
-        const estimationInsight = document.createElement("div");
-
-        estimationInsight.id = "estimation-insight";
-        estimationInsight.className = "analysis-insight";
-
-        estimationCharts.after(estimationInsight);
 
 
         /* Simulador económico */
@@ -676,12 +585,13 @@ const EconomicsService = (() => {
         const simulator = document.createElement("article");
 
         simulator.className = "panel";
+
         simulator.innerHTML = createSimulatorHTML();
 
         sensitivityTab.prepend(simulator);
 
 
-        /* Diferenciar umbrales originales y dinámicos */
+        /* Umbrales originales del modelo */
 
         const sensitivityTitle =
             sensitivityPanel.querySelector(".panel-header h2");
@@ -693,16 +603,19 @@ const EconomicsService = (() => {
             sensitivityPanel.querySelector(".economic-footnote");
 
         if (sensitivityTitle) {
+
             sensitivityTitle.textContent =
                 "Umbrales del modelo original";
         }
 
         if (sensitivityDescription) {
+
             sensitivityDescription.textContent =
                 "Resultados de referencia con los parámetros económicos originales.";
         }
 
         if (sensitivityNote) {
+
             sensitivityNote.textContent =
                 "Fuente: outputs/economia/multisemilla/sensibilidad.csv. " +
                 "Estos umbrales no cambian con los controles. " +
@@ -749,6 +662,7 @@ const EconomicsService = (() => {
     ====================================================== */
 
     function selectTab(tab) {
+
         if (!TABS.some(item => item.id === tab)) {
             return;
         }
@@ -756,6 +670,7 @@ const EconomicsService = (() => {
         activeTab = tab;
 
         TABS.forEach(item => {
+
             const selected = item.id === tab;
 
             $(`econ-tab-${item.id}`).hidden = !selected;
@@ -779,8 +694,12 @@ const EconomicsService = (() => {
     ====================================================== */
 
     function createChart(id, config) {
+
         if (typeof Chart === "undefined") {
-            throw new Error("Chart.js no está disponible.");
+
+            throw new Error(
+                "Chart.js no está disponible."
+            );
         }
 
         const canvas = $(id);
@@ -809,11 +728,15 @@ const EconomicsService = (() => {
     } = {}) {
 
         const axis = horizontal ? "x" : "y";
+
         const category = horizontal ? "y" : "x";
 
         return {
+
             responsive: true,
+
             maintainAspectRatio: false,
+
             indexAxis: horizontal ? "y" : "x",
 
             animation: {
@@ -827,12 +750,17 @@ const EconomicsService = (() => {
             plugins: {
 
                 legend: {
+
                     display: legend,
+
                     position: "bottom",
 
                     labels: {
+
                         usePointStyle: true,
+
                         boxWidth: 9,
+
                         padding: 16,
 
                         font: {
@@ -843,11 +771,15 @@ const EconomicsService = (() => {
                 },
 
                 tooltip: {
+
                     backgroundColor: COLORS.dark,
+
                     padding: 12,
 
                     callbacks: {
+
                         label(context) {
+
                             const value = context.parsed[axis];
 
                             const output = currency
@@ -865,6 +797,7 @@ const EconomicsService = (() => {
             scales: {
 
                 [category]: {
+
                     stacked,
 
                     grid: {
@@ -872,6 +805,7 @@ const EconomicsService = (() => {
                     },
 
                     ticks: {
+
                         color: COLORS.muted,
 
                         font: {
@@ -882,8 +816,11 @@ const EconomicsService = (() => {
                 },
 
                 [axis]: {
+
                     stacked,
+
                     beginAtZero: true,
+
                     grace: "15%",
 
                     grid: {
@@ -891,9 +828,11 @@ const EconomicsService = (() => {
                     },
 
                     ticks: {
+
                         color: COLORS.muted,
 
                         callback(value) {
+
                             return currency
                                 ? `${fmt(value)} €`
                                 : `${fmt(value, 1)}${suffix}`;
@@ -905,7 +844,7 @@ const EconomicsService = (() => {
     }
 
 
-    /* Etiquetas sobre las barras */
+    /* Etiquetas de valores */
 
     function valueLabels({
         stacked = false,
@@ -914,14 +853,17 @@ const EconomicsService = (() => {
     } = {}) {
 
         return {
+
             id: "economicValueLabels",
 
             afterDatasetsDraw(chart) {
+
                 const { ctx } = chart;
 
                 ctx.save();
 
                 ctx.font = "600 11px DM Sans, sans-serif";
+
                 ctx.fillStyle = COLORS.dark;
 
                 const visible = chart.data.datasets
@@ -931,24 +873,29 @@ const EconomicsService = (() => {
                     );
 
                 if (!visible.length) {
+
                     ctx.restore();
+
                     return;
                 }
 
                 if (stacked) {
 
                     const last = visible[visible.length - 1];
+
                     const meta = chart.getDatasetMeta(last);
 
                     meta.data.forEach((element, index) => {
 
                         const total = visible.reduce(
                             (sum, datasetIndex) =>
+
                                 sum + Number(
                                     chart.data.datasets[
                                         datasetIndex
                                     ].data[index] || 0
                                 ),
+
                             0
                         );
 
@@ -966,6 +913,7 @@ const EconomicsService = (() => {
 
                             drawLabel(
                                 element,
+
                                 Number(
                                     chart.data.datasets[
                                         datasetIndex
@@ -977,9 +925,11 @@ const EconomicsService = (() => {
                 }
 
                 function drawLabel(element, value) {
+
                     if (!Number.isFinite(value)) return;
 
                     if (horizontal) {
+
                         ctx.textAlign =
                             value < 0 ? "right" : "left";
 
@@ -992,6 +942,7 @@ const EconomicsService = (() => {
                         );
 
                     } else {
+
                         ctx.textAlign = "center";
 
                         ctx.textBaseline =
@@ -1016,6 +967,7 @@ const EconomicsService = (() => {
     ====================================================== */
 
     function renderDaily() {
+
         const waste = $("economic-daily-waste").value;
 
         const rows = data.daily.filter(
@@ -1031,12 +983,16 @@ const EconomicsService = (() => {
         );
 
         if (!sensors || !estimation) {
-            throw new Error("Faltan datos diarios.");
+
+            throw new Error(
+                "Faltan datos diarios."
+            );
         }
 
         const selected = [sensors, estimation];
 
         const a = metric(sensors, "coste_total");
+
         const b = metric(estimation, "coste_total");
 
         const difference = b - a;
@@ -1067,15 +1023,18 @@ const EconomicsService = (() => {
         );
 
         createChart("daily-cost-chart", {
+
             type: "bar",
 
             data: {
+
                 labels: [
                     "Con sensores",
                     "Sin sensores"
                 ],
 
                 datasets: [
+
                     {
                         label: "Coste de ruta",
 
@@ -1083,8 +1042,10 @@ const EconomicsService = (() => {
                             metric(row, "coste_ruta")
                         ),
 
-                        backgroundColor: COLORS.green,
+                        backgroundColor: COLORS.route,
+
                         borderRadius: 4,
+
                         maxBarThickness: 85
                     },
 
@@ -1096,7 +1057,9 @@ const EconomicsService = (() => {
                         ),
 
                         backgroundColor: COLORS.gold,
+
                         borderRadius: 4,
+
                         maxBarThickness: 85
                     }
                 ]
@@ -1107,6 +1070,7 @@ const EconomicsService = (() => {
             }),
 
             plugins: [
+
                 valueLabels({
                     stacked: true
                 })
@@ -1115,17 +1079,24 @@ const EconomicsService = (() => {
 
         const best =
             difference > 0
+
                 ? "Con sensores"
+
                 : difference < 0
+
                     ? "Sin sensores"
+
                     : "Mismo coste";
 
         html(
             "daily-economic-insight",
 
             insight(
+
                 difference === 0
+
                     ? best
+
                     : `${best}: menor coste diario`,
 
                 `La diferencia asciende a ${
@@ -1144,6 +1115,7 @@ const EconomicsService = (() => {
             "daily-economic-table",
 
             table(
+
                 [
                     "Indicador",
                     "Con sensores",
@@ -1153,38 +1125,50 @@ const EconomicsService = (() => {
                 [
                     [
                         "Contenedores",
+
                         ...selected.map(r =>
                             fmt(r.contenedores)
                         )
                     ],
+
                     [
                         "Viajes",
+
                         ...selected.map(r =>
                             fmt(r.viajes)
                         )
                     ],
+
                     [
                         "Kg planificados",
+
                         ...selected.map(r =>
                             fmt(r.kg_plan, 1)
                         )
                     ],
+
                     [
                         "Distancia",
+
                         ...selected.map(r =>
                             `${fmt(r.km, 2)} km`
                         )
                     ],
+
                     [
                         "Hora de fin",
+
                         ...selected.map(r => r.hora_fin)
                     ],
+
                     [
                         "Coste de ruta",
+
                         ...selected.map(r =>
                             money(r.coste_ruta)
                         )
                     ],
+
                     [
                         "Desbordes esperados evaluados",
 
@@ -1192,14 +1176,18 @@ const EconomicsService = (() => {
                             fmt(r.desbordes_esperados_reales, 2)
                         )
                     ],
+
                     [
                         "Coste esperado de desbordes",
+
                         ...selected.map(r =>
                             money(r.coste_desbordes)
                         )
                     ],
+
                     [
                         "Coste total diario",
+
                         ...selected.map(r =>
                             money(r.coste_total)
                         )
@@ -1215,18 +1203,24 @@ const EconomicsService = (() => {
     ====================================================== */
 
     function getAnnualRows(waste, method) {
+
         const source = method === "annual"
+
             ? data.annual
+
             : data.multiseed;
 
         return POLICIES.map(policy => {
 
             const row = source.find(item =>
+
                 item.politica === policy &&
+
                 item.tipo === waste
             );
 
             if (!row) {
+
                 throw new Error(
                     `Falta la política ${policy} para ${waste}.`
                 );
@@ -1235,16 +1229,20 @@ const EconomicsService = (() => {
             return row;
 
         }).sort((a, b) =>
+
             metric(a, "coste_total") -
+
             metric(b, "coste_total")
         );
     }
 
     function renderAnnual() {
-        const waste = $("economic-annual-waste").value;
-        const method = $("economic-method").value;
 
-        const mean = method === "multiseed";
+        const waste = $("economic-annual-waste").value;
+
+        const method = "multiseed";
+
+        const mean = true;
 
         const rows = getAnnualRows(waste, method);
 
@@ -1281,10 +1279,13 @@ const EconomicsService = (() => {
 
             card(
                 "Política de menor coste",
+
                 LABELS[best.politica],
 
                 mean
+
                     ? "Según la media multisemilla"
+
                     : "Según la simulación individual",
 
                 "target"
@@ -1292,35 +1293,75 @@ const EconomicsService = (() => {
 
             card(
                 mean
+
                     ? "Coste anual mínimo medio"
+
                     : "Coste anual mínimo",
 
                 money(best.coste_total),
+
                 "Rutas, desbordes y sensores",
+
                 "euro"
             ) +
 
             card(
                 "Ahorro frente a rutas fijas",
+
                 money(saving),
+
                 `${pct(savingPct)} de reducción`,
+
                 "trending-down"
             ) +
 
             card(
                 "Reducción de desbordes",
+
                 pct(overflowReduction),
+
                 "Política de menor coste frente a fija",
+
                 "shield-check"
             )
         );
 
-        renderPareto(rows, mean);
+
+        /* Representación visual de las políticas */
+
+        renderPolicyCards(rows, mean);
+
         renderAnnualCosts(rows);
+
+
+        /* Interpretación de resultados */
 
         const difference =
             metric(partial, "coste_total") -
             metric(estimation, "coste_total");
+
+        let costDescription;
+
+        if (Math.abs(difference) < 0.005) {
+
+            costDescription =
+                "La política parcial y la estimación sin sensores " +
+                "presentan prácticamente el mismo coste anual.";
+
+        } else if (difference < 0) {
+
+            costDescription =
+                `La política parcial reduce el coste anual en ${
+                    money(-difference)
+                } respecto a la estimación sin sensores.`;
+
+        } else {
+
+            costDescription =
+                `La política parcial incrementa el coste anual en ${
+                    money(difference)
+                } respecto a la estimación sin sensores.`;
+        }
 
         html(
             "annual-economic-insight",
@@ -1328,27 +1369,21 @@ const EconomicsService = (() => {
             insight(
                 "Estimación frente a sensorización parcial",
 
-                `La política parcial ${
-                    difference < 0
-                        ? "reduce"
-                        : difference > 0
-                            ? "incrementa"
-                            : "no modifica"
-                } el coste anual ` +
-
-                `en ${money(Math.abs(difference))} ` +
-
-                "respecto a la estimación sin sensores. " +
+                costDescription + " " +
 
                 `Sus desbordamientos ${
                     mean ? "medios" : "simulados"
-                } son ${fmt(partial.desbordes, 1)}, ` +
+                } son ${fmt(partial.desbordes, mean ? 1 : 0)}, ` +
 
-                `frente a ${fmt(estimation.desbordes, 1)}. ` +
+                `frente a ${
+                    fmt(estimation.desbordes, mean ? 1 : 0)
+                }. ` +
 
                 (
                     mean
+
                         ? "Consulta la robustez antes de interpretar las diferencias."
+
                         : "El resultado depende de la ejecución seleccionada."
                 ),
 
@@ -1372,20 +1407,30 @@ const EconomicsService = (() => {
             "economic-table",
 
             table(
+
                 headers,
 
                 rows.map(row => [
                     LABELS[row.politica],
+
                     fmt(row.visitas, mean ? 1 : 0),
+
                     fmt(row.km, 1),
+
                     money(row.coste_rutas),
+
                     fmt(row.desbordes, mean ? 1 : 0),
+
                     money(row.coste_desbordes),
+
                     money(row.coste_sensores),
+
                     money(row.coste_total),
 
                     mean
+
                         ? money(row.coste_total_sd)
+
                         : fmt(row.sensores)
                 ])
             )
@@ -1395,6 +1440,7 @@ const EconomicsService = (() => {
             "annual-source",
 
             mean
+
                 ? "Fuente: multisemilla/anual_media.csv. " +
                   "Medias de las ejecuciones simuladas."
 
@@ -1404,423 +1450,281 @@ const EconomicsService = (() => {
 
 
     /* ======================================================
-       08. FRONTERA DE PARETO
+       08. TARJETAS COMPARATIVAS DE POLÍTICAS
     ====================================================== */
 
-    function calculatePareto(rows) {
-        const points = rows.map(row => ({
-            policy: row.politica,
-            x: metric(row, "coste_total"),
-            y: metric(row, "desbordes")
-        }));
+    function renderPolicyCards(rows, mean) {
 
-        const efficient = points.filter(point =>
+        const fixed = rows.find(
+            row => row.politica === "fija"
+        );
 
-            !points.some(other =>
-
-                other !== point &&
-
-                other.x <= point.x &&
-
-                other.y <= point.y &&
-
-                (
-                    other.x < point.x ||
-                    other.y < point.y
-                )
+        const minCost = Math.min(
+            ...rows.map(row =>
+                metric(row, "coste_total")
             )
-
-        ).sort((a, b) => a.x - b.x);
-
-        return {
-            points,
-            efficient
-        };
-    }
-
-    function renderPareto(rows, mean) {
-        const { points, efficient } =
-            calculatePareto(rows);
-
-        const efficientIds = new Set(
-            efficient.map(point => point.policy)
         );
 
-        const xValues = points.map(p => p.x);
-        const yValues = points.map(p => p.y);
-
-        const minCost = Math.min(...xValues);
-        const maxCost = Math.max(...xValues);
-
-        const costMargin = Math.max(
-            (maxCost - minCost) * 0.18,
-            maxCost * 0.025,
-            1
+        const minOverflows = Math.min(
+            ...rows.map(row =>
+                metric(row, "desbordes")
+            )
         );
 
+        const fixedCost = metric(
+            fixed,
+            "coste_total"
+        );
 
-        /* Símbolos diferentes para puntos próximos */
+        const fixedOverflows = metric(
+            fixed,
+            "desbordes"
+        );
 
-        const pointStyles = {
-            fija: "rectRounded",
-            sensores: "rectRot",
-            estimacion: "circle",
-            parcial: "circle"
+        const notes = {
+
+            fija:
+                "Sistema de referencia",
+
+            sensores:
+                "Medición de todos los contenedores",
+
+            estimacion:
+                "Estimación del llenado",
+
+            parcial:
+                "Sensores en puntos seleccionados"
         };
 
-        const datasets = points.map(point => ({
-            type: "scatter",
+        text(
+            "policy-comparison-subtitle",
 
-            label: SHORT_LABELS[point.policy],
+            mean
 
-            data: [{
-                x: point.x,
-                y: point.y
-            }],
+                ? "Resultados medios anuales · Ordenados por coste"
 
-            pointStyle: pointStyles[point.policy],
-
-            backgroundColor:
-                point.policy === "parcial"
-                    ? "rgba(40,122,90,0.06)"
-                    : COLORS[point.policy],
-
-            borderColor:
-                point.policy === "parcial"
-                    ? COLORS.parcial
-                    : "#ffffff",
-
-            borderWidth:
-                point.policy === "parcial" ? 3 : 1.5,
-
-            pointRadius:
-                point.policy === "parcial" ? 11 : 6,
-
-            pointHoverRadius:
-                point.policy === "parcial" ? 13 : 8,
-
-            pointHitRadius: 10,
-
-            order:
-                point.policy === "parcial" ? 2 : 1
-        }));
-
-        datasets.push({
-            type: "line",
-            label: "Frontera de Pareto",
-
-            data: efficient.map(point => ({
-                x: point.x,
-                y: point.y
-            })),
-
-            borderColor: COLORS.green,
-            borderDash: [5, 5],
-            borderWidth: 2,
-            pointRadius: 0,
-            pointHitRadius: 0,
-            fill: false,
-            order: 10
-        });
-
-
-        /* Etiquetas automáticas sin alterar coordenadas */
-
-        const paretoLabels = {
-            id: "paretoPointLabels",
-
-            afterDatasetsDraw(chart) {
-                const { ctx, chartArea } = chart;
-
-                const occupied = [];
-
-                ctx.save();
-
-                ctx.font = "600 11px DM Sans, sans-serif";
-                ctx.textBaseline = "middle";
-
-                points.forEach((point, index) => {
-
-                    if (!chart.isDatasetVisible(index)) {
-                        return;
-                    }
-
-                    const element =
-                        chart.getDatasetMeta(index).data[0];
-
-                    if (!element) return;
-
-                    const label = SHORT_LABELS[point.policy];
-
-                    const width =
-                        ctx.measureText(label).width + 8;
-
-                    const height = 18;
-
-                    const candidates = [
-                        [14, -25],
-                        [-width - 14, -25],
-                        [14, 14],
-                        [-width - 14, 14],
-                        [-width / 2, -42],
-                        [-width / 2, 28],
-                        [20, -45],
-                        [-width - 20, -45]
-                    ];
-
-                    const box = candidates
-                        .map(([dx, dy]) => ({
-                            x: element.x + dx,
-                            y: element.y + dy,
-                            width,
-                            height
-                        }))
-                        .find(candidate => {
-
-                            const inside =
-                                candidate.x >= chartArea.left &&
-                                candidate.y >= chartArea.top &&
-                                candidate.x + width <= chartArea.right &&
-                                candidate.y + height <= chartArea.bottom;
-
-                            const overlaps = occupied.some(other =>
-                                candidate.x < other.x + other.width + 3 &&
-                                candidate.x + width + 3 > other.x &&
-                                candidate.y < other.y + other.height + 3 &&
-                                candidate.y + height + 3 > other.y
-                            );
-
-                            const coversPoint = points.some(p => {
-
-                                const px =
-                                    chart.scales.x.getPixelForValue(p.x);
-
-                                const py =
-                                    chart.scales.y.getPixelForValue(p.y);
-
-                                return (
-                                    px >= candidate.x - 12 &&
-                                    px <= candidate.x + width + 12 &&
-                                    py >= candidate.y - 12 &&
-                                    py <= candidate.y + height + 12
-                                );
-                            });
-
-                            return inside &&
-                                !overlaps &&
-                                !coversPoint;
-                        });
-
-                    if (!box) return;
-
-                    occupied.push(box);
-
-                    const anchorX = Math.max(
-                        box.x,
-                        Math.min(element.x, box.x + width)
-                    );
-
-                    const anchorY = box.y + height / 2;
-
-                    ctx.strokeStyle = COLORS[point.policy];
-                    ctx.lineWidth = 1;
-
-                    ctx.beginPath();
-                    ctx.moveTo(element.x, element.y);
-                    ctx.lineTo(anchorX, anchorY);
-                    ctx.stroke();
-
-                    ctx.fillStyle = "rgba(255,255,255,0.94)";
-
-                    ctx.fillRect(
-                        box.x,
-                        box.y,
-                        width,
-                        height
-                    );
-
-                    ctx.fillStyle = COLORS[point.policy];
-                    ctx.textAlign = "left";
-
-                    ctx.fillText(
-                        label,
-                        box.x + 4,
-                        anchorY
-                    );
-                });
-
-                ctx.restore();
-            }
-        };
-
-        createChart("pareto-chart", {
-            type: "scatter",
-
-            data: {
-                datasets
-            },
-
-            plugins: [
-                paretoLabels
-            ],
-
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-
-                interaction: {
-                    mode: "point",
-                    intersect: true
-                },
-
-                layout: {
-                    padding: 12
-                },
-
-                plugins: {
-
-                    legend: {
-                        position: "bottom",
-
-                        labels: {
-                            usePointStyle: true,
-                            boxWidth: 8,
-
-                            font: {
-                                size: 10
-                            }
-                        }
-                    },
-
-                    tooltip: {
-                        filter: item =>
-                            item.dataset.type === "scatter",
-
-                        callbacks: {
-                            label(context) {
-                                return [
-                                    context.dataset.label,
-
-                                    `Coste: ${
-                                        money(context.parsed.x)
-                                    }`,
-
-                                    `Desbordes: ${
-                                        fmt(context.parsed.y, 1)
-                                    }`
-                                ];
-                            }
-                        }
-                    }
-                },
-
-                scales: {
-
-                    x: {
-                        type: "linear",
-
-                        min: Math.max(
-                            0,
-                            minCost - costMargin
-                        ),
-
-                        max: maxCost + costMargin,
-
-                        title: {
-                            display: true,
-                            text: "Coste total anual (€)"
-                        },
-
-                        grid: {
-                            color: COLORS.grid
-                        },
-
-                        ticks: {
-                            callback: value => fmt(value)
-                        }
-                    },
-
-                    y: {
-                        min: -Math.max(...yValues, 1) * 0.035,
-
-                        suggestedMax:
-                            Math.max(...yValues, 1) * 1.15,
-
-                        title: {
-                            display: true,
-                            text: "Desbordamientos anuales"
-                        },
-
-                        grid: {
-                            color: COLORS.grid
-                        },
-
-                        ticks: {
-                            callback: value =>
-                                value < 0
-                                    ? ""
-                                    : fmt(value, mean ? 1 : 0)
-                        }
-                    }
-                }
-            }
-        });
-
-        const efficientNames = efficient.map(
-            point => LABELS[point.policy]
-        );
-
-        const dominated = points.filter(
-            point => !efficientIds.has(point.policy)
-        );
-
-        const listFormatter = new Intl.ListFormat(
-            "es",
-            { type: "conjunction" }
+                : "Simulación individual · Ordenados por coste"
         );
 
         html(
-            "pareto-insight",
+            "policy-comparison-cards",
 
-            insight(
-                "Alternativas no dominadas",
+            rows.map(row => {
 
-                listFormatter.format(efficientNames) +
+                const policy = row.politica;
 
-                (
-                    efficientNames.length === 1
-                        ? " constituye"
-                        : " constituyen"
-                ) +
+                const cost = metric(
+                    row,
+                    "coste_total"
+                );
 
-                " la frontera de Pareto " +
+                const overflows = metric(
+                    row,
+                    "desbordes"
+                );
 
-                `de los resultados ${
-                    mean ? "medios" : "individuales"
-                }. ` +
+                const saving = fixedCost - cost;
 
-                (
-                    dominated.length
+                const savingPercent = reduction(
+                    fixedCost,
+                    cost
+                );
 
-                        ? "Las políticas dominadas son: " +
+                const decrease = reduction(
+                    fixedOverflows,
+                    overflows
+                );
 
-                          listFormatter.format(
-                              dominated.map(
-                                  point => LABELS[point.policy]
-                              )
-                          ) +
+                const bar = Math.max(
+                    0,
+                    Math.min(100, decrease ?? 0)
+                );
 
-                          ". Existe otra alternativa que mejora " +
-                          "al menos uno de los objetivos sin " +
-                          "empeorar el otro. "
+                const best =
+                    Math.abs(cost - minCost) < 0.005;
 
-                        : "Ninguna de las alternativas está dominada. "
-                ) +
+                const bestOverflows =
+                    Math.abs(overflows - minOverflows) < 0.005;
 
-                "La frontera compara únicamente las políticas evaluadas.",
+                let badge = "";
 
-                "chart-scatter"
-            )
+                if (best) {
+
+                    badge = `
+                        <span class="policy-card-badge">
+
+                            <i data-lucide="check-circle"></i>
+
+                            ${
+                                mean
+                                    ? "Menor coste medio"
+                                    : "Menor coste"
+                            }
+
+                        </span>
+                    `;
+
+                } else if (bestOverflows) {
+
+                    badge = `
+                        <span class="policy-card-badge">
+
+                            <i data-lucide="shield-check"></i>
+
+                            Menos desbordamientos
+
+                        </span>
+                    `;
+                }
+
+                return `
+                    <article
+                        class="policy-card ${best ? "is-best" : ""}"
+                        data-policy="${escape(policy)}">
+
+                        <div class="policy-card-header">
+
+                            <span class="policy-card-dot"></span>
+
+                            <div class="policy-card-title">
+
+                                <h4>
+                                    ${escape(LABELS[policy])}
+                                </h4>
+
+                                <p>
+                                    ${escape(notes[policy])}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        ${badge}
+
+                        <div class="policy-card-cost">
+
+                            <strong>
+                                ${money(cost)}
+                            </strong>
+
+                            <span>
+                                ${
+                                    mean
+                                        ? "Coste anual medio"
+                                        : "Coste anual"
+                                }
+                            </span>
+
+                        </div>
+
+                        <div class="policy-card-metrics">
+
+                            <div class="policy-card-metric">
+
+                                <span>
+                                    Desbordamientos anuales
+                                </span>
+
+                                <strong>
+                                    ${fmt(overflows, mean ? 1 : 0)}
+                                </strong>
+
+                            </div>
+
+                            <div class="policy-card-metric">
+
+                                <span>
+                                    ${
+                                        saving < 0
+                                            ? "Sobrecoste"
+                                            : "Ahorro"
+                                    } frente a rutas fijas
+                                </span>
+
+                                <strong class="${
+                                    saving < 0
+
+                                        ? "extra-cost"
+
+                                        : saving > 0
+
+                                            ? "saving"
+
+                                            : ""
+                                }">
+
+                                    ${money(Math.abs(saving))}
+
+                                </strong>
+
+                                <span>
+                                    ${
+                                        savingPercent === null
+                                            ? "—"
+                                            : pct(Math.abs(savingPercent))
+                                    }
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="policy-card-progress">
+
+                            <div class="policy-progress-heading">
+
+                                <span>
+
+                                    ${
+                                        decrease !== null &&
+                                        decrease < 0
+
+                                            ? "Aumento de desbordamientos"
+
+                                            : "Reducción de desbordamientos"
+                                    }
+
+                                </span>
+
+                                <strong>
+
+                                    ${
+                                        pct(
+                                            decrease === null
+                                                ? null
+                                                : Math.abs(decrease)
+                                        )
+                                    }
+
+                                </strong>
+
+                            </div>
+
+                            <div
+                                class="policy-progress-track"
+                                role="img"
+                                aria-label="${
+                                    escape(
+                                        decrease === null
+                                            ? "Reducción no calculable"
+                                            : `Reducción: ${pct(decrease)}`
+                                    )
+                                }">
+
+                                <div
+                                    class="policy-progress-fill"
+                                    style="width:${bar}%">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+                `;
+
+            }).join("")
         );
     }
 
@@ -1830,6 +1734,7 @@ const EconomicsService = (() => {
     ====================================================== */
 
     function renderAnnualCosts(rows) {
+
         const options = chartOptions({
             stacked: true,
             horizontal: true
@@ -1838,6 +1743,7 @@ const EconomicsService = (() => {
         options.scales.x.grace = "25%";
 
         createChart("annual-cost-chart", {
+
             type: "bar",
 
             data: {
@@ -1847,6 +1753,7 @@ const EconomicsService = (() => {
                 ),
 
                 datasets: [
+
                     {
                         label: "Rutas",
 
@@ -1854,8 +1761,10 @@ const EconomicsService = (() => {
                             metric(row, "coste_rutas")
                         ),
 
-                        backgroundColor: COLORS.green,
+                        backgroundColor: COLORS.route,
+
                         borderRadius: 4,
+
                         maxBarThickness: 35
                     },
 
@@ -1867,7 +1776,9 @@ const EconomicsService = (() => {
                         ),
 
                         backgroundColor: COLORS.gold,
+
                         borderRadius: 4,
+
                         maxBarThickness: 35
                     },
 
@@ -1879,7 +1790,9 @@ const EconomicsService = (() => {
                         ),
 
                         backgroundColor: COLORS.blue,
+
                         borderRadius: 4,
+
                         maxBarThickness: 35
                     }
                 ]
@@ -1888,6 +1801,7 @@ const EconomicsService = (() => {
             options,
 
             plugins: [
+
                 valueLabels({
                     stacked: true,
                     horizontal: true
@@ -1902,8 +1816,11 @@ const EconomicsService = (() => {
     ====================================================== */
 
     function renderRobustness() {
+
         const rows = [...data.robustness].sort(
-            (a, b) => Number(a.semilla) - Number(b.semilla)
+
+            (a, b) =>
+                Number(a.semilla) - Number(b.semilla)
         );
 
         html(
@@ -1911,8 +1828,13 @@ const EconomicsService = (() => {
 
             rows.map(row => `
                 <div class="seed-chip">
+
                     <span>Semilla</span>
-                    <strong>${escape(row.semilla)}</strong>
+
+                    <strong>
+                        ${escape(row.semilla)}
+                    </strong>
+
                 </div>
             `).join("")
         );
@@ -1921,7 +1843,9 @@ const EconomicsService = (() => {
             "seed-note",
 
             `Las ${rows.length} semillas permiten realizar una ` +
+
             "evaluación de robustez, pero no garantizan por sí " +
+
             "solas la generalización estadística."
         );
 
@@ -1930,7 +1854,10 @@ const EconomicsService = (() => {
         );
 
         if (!values.length) {
-            throw new Error("No hay semillas disponibles.");
+
+            throw new Error(
+                "No hay semillas disponibles."
+            );
         }
 
         const average =
@@ -1947,41 +1874,52 @@ const EconomicsService = (() => {
             v => v > tolerance
         ).length;
 
-        const equal = values.length -
-            cheaper - moreExpensive;
+        const equal =
+            values.length - cheaper - moreExpensive;
 
         html(
             "robustness-kpis",
 
             card(
                 "Parcial más económica",
+
                 `${cheaper}/${values.length}`,
+
                 "Semillas con menor coste",
+
                 "trending-down"
             ) +
 
             card(
                 "Parcial más costosa",
+
                 `${moreExpensive}/${values.length}`,
+
                 "Semillas con mayor coste",
+
                 "trending-up"
             ) +
 
             card(
                 "Diferencia media",
+
                 `${signed(average)} €`,
+
                 "Parcial menos estimación",
+
                 "activity"
             )
         );
 
 
-        /* Línea de diferencia media */
+        /* Línea horizontal de la media */
 
         const averageLine = {
+
             id: "economicAverageLine",
 
             afterDatasetsDraw(chart) {
+
                 const {
                     ctx,
                     chartArea,
@@ -1993,27 +1931,19 @@ const EconomicsService = (() => {
 
                 ctx.save();
 
-                ctx.strokeStyle = COLORS.estimacion;
+                ctx.strokeStyle = COLORS.parcial;
+
                 ctx.lineWidth = 2;
 
                 ctx.setLineDash([6, 4]);
 
                 ctx.beginPath();
+
                 ctx.moveTo(chartArea.left, y);
+
                 ctx.lineTo(chartArea.right, y);
+
                 ctx.stroke();
-
-                ctx.setLineDash([]);
-
-                ctx.fillStyle = COLORS.estimacion;
-                ctx.font = "600 11px DM Sans, sans-serif";
-                ctx.textAlign = "right";
-
-                ctx.fillText(
-                    `Media: ${money(average)}`,
-                    chartArea.right,
-                    y - 7
-                );
 
                 ctx.restore();
             }
@@ -2025,7 +1955,39 @@ const EconomicsService = (() => {
 
         options.scales.y.grace = "20%";
 
+        options.plugins.subtitle = {
+
+            display: true,
+
+            text:
+                `Línea azul discontinua: media ${signed(average)} €`,
+
+            color: COLORS.dark,
+
+            padding: {
+                bottom: 12
+            },
+
+            font: {
+                size: 12,
+                weight: "600"
+            }
+        };
+
+        options.scales.y.grid.color = context =>
+
+            context.tick.value === 0
+
+                ? "#718096"
+
+                : COLORS.grid;
+
+        options.scales.y.grid.lineWidth = context =>
+
+            context.tick.value === 0 ? 2 : 1;
+
         createChart("robustness-chart", {
+
             type: "bar",
 
             data: {
@@ -2034,27 +1996,39 @@ const EconomicsService = (() => {
                     row => `Semilla ${row.semilla}`
                 ),
 
-                datasets: [{
-                    label: "Parcial − estimación",
-                    data: values,
+                datasets: [
 
-                    backgroundColor: values.map(value =>
-                        value < -tolerance
-                            ? COLORS.green
-                            : value > tolerance
-                                ? COLORS.gold
-                                : COLORS.fija
-                    ),
+                    {
+                        label: "Parcial − estimación",
 
-                    borderRadius: 5,
-                    maxBarThickness: 55
-                }]
+                        data: values,
+
+                        backgroundColor: values.map(value =>
+
+                            value < -tolerance
+
+                                ? COLORS.green
+
+                                : value > tolerance
+
+                                    ? COLORS.gold
+
+                                    : COLORS.fija
+                        ),
+
+                        borderRadius: 5,
+
+                        maxBarThickness: 55
+                    }
+                ]
             },
 
             options,
 
             plugins: [
+
                 valueLabels({
+
                     formatter: value =>
                         `${signed(value, 1)} €`
                 }),
@@ -2070,13 +2044,18 @@ const EconomicsService = (() => {
                 "La ventaja económica no es uniforme",
 
                 `La política parcial es más barata en ` +
+
                 `${cheaper} de ${values.length} semillas, ` +
+
                 `más costosa en ${moreExpensive} ` +
+
                 `y empata en ${equal}. ` +
 
-                "La línea discontinua representa la diferencia media. " +
+                "La línea azul discontinua representa la " +
+                "diferencia media. " +
 
                 "Un menor coste medio no implica que la política " +
+
                 "sea más económica en todas las ejecuciones.",
 
                 "activity"
@@ -2088,44 +2067,65 @@ const EconomicsService = (() => {
 
 
     /* ======================================================
-       11. ESTABILIDAD: COEFICIENTE DE VARIACIÓN
+       11. ESTABILIDAD ECONÓMICA POR POLÍTICA
     ====================================================== */
 
     function renderVariation() {
 
-        const rows = getAnnualRows("TOTAL", "multiseed")
-            .map(row => {
+        const rows = getAnnualRows(
+            "TOTAL",
+            "multiseed"
+        ).map(row => {
 
-                const mean = metric(row, "coste_total");
-                const sd = metric(row, "coste_total_sd");
+            const mean = metric(
+                row,
+                "coste_total"
+            );
 
-                if (mean <= 0 || sd < 0) {
-                    throw new Error(
-                        "Datos no válidos para el coeficiente de variación."
-                    );
-                }
+            const sd = metric(
+                row,
+                "coste_total_sd"
+            );
 
-                return {
-                    policy: row.politica,
-                    mean,
-                    sd,
-                    cv: 100 * sd / mean
-                };
-            })
-            .sort((a, b) => a.cv - b.cv);
+            if (mean <= 0 || sd < 0) {
+
+                throw new Error(
+                    "Datos no válidos para el coeficiente de variación."
+                );
+            }
+
+            return {
+
+                policy: row.politica,
+
+                mean,
+
+                sd,
+
+                cv: 100 * sd / mean
+            };
+
+        }).sort((a, b) => a.cv - b.cv);
 
         const options = chartOptions({
+
             horizontal: true,
+
             currency: false,
+
             legend: false,
+
             suffix: " %"
         });
 
         options.scales.x.min = 0;
+
         options.scales.x.grace = "25%";
 
         options.scales.x.title = {
+
             display: true,
+
             text: "Coeficiente de variación (%)"
         };
 
@@ -2137,38 +2137,51 @@ const EconomicsService = (() => {
             const row = rows[context.dataIndex];
 
             return [
+
                 `Variabilidad relativa: ${fmt(row.cv, 2)} %`,
+
                 `Coste medio: ${money(row.mean)}`,
+
                 `Desviación típica: ${money(row.sd)}`
             ];
         };
 
         createChart("variation-chart", {
+
             type: "bar",
 
             data: {
+
                 labels: rows.map(
                     row => LABELS[row.policy]
                 ),
 
-                datasets: [{
-                    label: "Coeficiente de variación",
+                datasets: [
 
-                    data: rows.map(row => row.cv),
+                    {
+                        label: "Coeficiente de variación",
 
-                    backgroundColor: rows.map(
-                        row => COLORS[row.policy]
-                    ),
+                        data: rows.map(
+                            row => row.cv
+                        ),
 
-                    borderRadius: 5,
-                    maxBarThickness: 42
-                }]
+                        backgroundColor: rows.map(
+                            row => COLORS[row.policy]
+                        ),
+
+                        borderRadius: 5,
+
+                        maxBarThickness: 42
+                    }
+                ]
             },
 
             options,
 
             plugins: [
+
                 valueLabels({
+
                     horizontal: true,
 
                     formatter: value =>
@@ -2178,6 +2191,7 @@ const EconomicsService = (() => {
         });
 
         const stable = rows[0];
+
         const variable = rows[rows.length - 1];
 
         const cheapest = [...rows].sort(
@@ -2191,16 +2205,21 @@ const EconomicsService = (() => {
                 "Estabilidad frente a rentabilidad",
 
                 `${LABELS[stable.policy]} presenta la menor ` +
+
                 `variabilidad relativa (${fmt(stable.cv, 2)} %), ` +
 
                 `mientras que ${LABELS[variable.policy]} ` +
+
                 `presenta la mayor (${fmt(variable.cv, 2)} %). ` +
 
                 `La política de menor coste medio es ` +
+
                 `${LABELS[cheapest.policy]}. ` +
 
                 "Una política más estable no tiene por qué " +
+
                 "ser la más económica. Estas conclusiones " +
+
                 "describen las semillas evaluadas.",
 
                 "activity"
@@ -2211,6 +2230,7 @@ const EconomicsService = (() => {
             "variation-table",
 
             table(
+
                 [
                     "Política",
                     "Coste medio anual",
@@ -2219,9 +2239,13 @@ const EconomicsService = (() => {
                 ],
 
                 rows.map(row => [
+
                     LABELS[row.policy],
+
                     money(row.mean),
+
                     money(row.sd),
+
                     `${fmt(row.cv, 2)} %`
                 ])
             )
@@ -2230,29 +2254,48 @@ const EconomicsService = (() => {
 
 
     /* ======================================================
-       12. CALIDAD DE LAS ESTIMACIONES
+       12. CALIDAD DEL MODELO DE ESTIMACIÓN
     ====================================================== */
 
     function renderEstimation() {
+
         const rows = [...data.estimation].sort(
-            (a, b) => a.tipo.localeCompare(b.tipo)
+
+            (a, b) =>
+                a.tipo.localeCompare(b.tipo)
         );
 
+        if (!rows.length) {
+
+            throw new Error(
+                "No hay resultados de estimación."
+            );
+        }
+
         const labels = rows.map(row =>
+
             row.tipo === "ACE"
+
                 ? "Aceite"
+
                 : row.tipo === "TEX"
+
                     ? "Textil"
+
                     : row.tipo
         );
 
         const colors = rows.map(row =>
+
             row.tipo === "ACE"
-                ? COLORS.green
+
+                ? COLORS.route
+
                 : COLORS.blue
         );
 
         const configs = [
+
             {
                 id: "mae-chart",
                 field: "MAE_pp",
@@ -2271,37 +2314,50 @@ const EconomicsService = (() => {
         configs.forEach(config => {
 
             const options = chartOptions({
+
                 horizontal: true,
+
                 currency: false,
+
                 legend: false,
+
                 suffix: config.suffix
             });
 
             options.scales.x.grace = "25%";
 
             createChart(config.id, {
+
                 type: "bar",
 
                 data: {
+
                     labels,
 
-                    datasets: [{
-                        label: config.label,
+                    datasets: [
 
-                        data: rows.map(row =>
-                            metric(row, config.field)
-                        ),
+                        {
+                            label: config.label,
 
-                        backgroundColor: colors,
-                        borderRadius: 5,
-                        maxBarThickness: 42
-                    }]
+                            data: rows.map(row =>
+                                metric(row, config.field)
+                            ),
+
+                            backgroundColor: colors,
+
+                            borderRadius: 5,
+
+                            maxBarThickness: 42
+                        }
+                    ]
                 },
 
                 options,
 
                 plugins: [
+
                     valueLabels({
+
                         horizontal: true,
 
                         formatter: value =>
@@ -2315,6 +2371,7 @@ const EconomicsService = (() => {
             "estimation-table",
 
             table(
+
                 [
                     "Residuo",
                     "Evaluados",
@@ -2326,20 +2383,30 @@ const EconomicsService = (() => {
                 ],
 
                 rows.map((row, index) => [
+
                     labels[index],
+
                     fmt(row.contenedores),
+
                     `${fmt(row.MAE_pp, 2)} pp`,
+
                     `${fmt(row.MAE_kg, 2)} kg`,
+
                     `${signed(row.sesgo_pp)} pp`,
+
                     `${fmt(row.error_max_pp, 2)} pp`,
+
                     `${fmt(row.pct_error_mayor_15pp, 2)} %`
                 ])
             )
         );
 
         const worst = rows.reduce((a, b) =>
+
             metric(a, "MAE_pp") >= metric(b, "MAE_pp")
+
                 ? a
+
                 : b
         );
 
@@ -2350,10 +2417,17 @@ const EconomicsService = (() => {
                 "Fiabilidad del modelo de llenado",
 
                 `El mayor error absoluto medio corresponde a ${
-                    worst.tipo === "TEX" ? "textil" : "aceite"
+
+                    worst.tipo === "TEX"
+
+                        ? "textil"
+
+                        : "aceite"
+
                 }, con ${fmt(worst.MAE_pp, 2)} puntos porcentuales. ` +
 
                 "Este resultado permite identificar dónde conviene " +
+
                 "estudiar el valor adicional de las mediciones. " +
 
                 "La evaluación corresponde únicamente al día analizado.",
@@ -2387,22 +2461,27 @@ const EconomicsService = (() => {
                         ${escape(label)}
                     </label>
 
-                    <output id="${id}-value"
-                            for="${id}">
+                    <output
+                        id="${id}-value"
+                        for="${id}">
                     </output>
 
                 </div>
 
-                <input type="range"
-                       id="${id}"
-                       min="${min}"
-                       max="${max}"
-                       step="${step}"
-                       value="${value}">
+                <input
+                    type="range"
+                    id="${id}"
+                    min="${min}"
+                    max="${max}"
+                    step="${step}"
+                    value="${value}">
 
                 <div class="sim-range-labels">
+
                     <span>${fmt(min)} ${unit}</span>
+
                     <span>${fmt(max)} ${unit}</span>
+
                 </div>
 
             </div>
@@ -2413,16 +2492,22 @@ const EconomicsService = (() => {
 
         return `
             <div class="panel-header">
+
                 <div>
-                    <h2>Simulador de sensibilidad económica</h2>
+
+                    <h2>
+                        Simulador de sensibilidad económica
+                    </h2>
 
                     <p>
                         Explora cómo cambian los costes anuales
                         al modificar los parámetros económicos.
                     </p>
+
                 </div>
 
                 <i data-lucide="sliders-horizontal"></i>
+
             </div>
 
             <div class="simulator-layout">
@@ -2432,14 +2517,19 @@ const EconomicsService = (() => {
                     <h3>Parámetros de decisión</h3>
 
                     <p class="economic-footnote">
+
                         Vida útil del sensor: 5 años.
+
                         Resultados medios de simulación.
+
                     </p>
 
                     ${sliderHTML(
                         "sim-installation",
                         "Instalación por sensor",
-                        0, 350, 1,
+                        0,
+                        350,
+                        1,
                         DEFAULTS.installation,
                         "€"
                     )}
@@ -2447,7 +2537,9 @@ const EconomicsService = (() => {
                     ${sliderHTML(
                         "sim-monthly",
                         "Cuota mensual por sensor",
-                        0, 6, 0.1,
+                        0,
+                        6,
+                        0.1,
                         DEFAULTS.monthly,
                         "€"
                     )}
@@ -2455,7 +2547,9 @@ const EconomicsService = (() => {
                     ${sliderHTML(
                         "sim-textile",
                         "Coste de desborde textil",
-                        0, 180, 1,
+                        0,
+                        180,
+                        1,
                         DEFAULTS.textile,
                         "€"
                     )}
@@ -2463,21 +2557,32 @@ const EconomicsService = (() => {
                     ${sliderHTML(
                         "sim-oil",
                         "Coste de desborde aceite",
-                        0, 120, 1,
+                        0,
+                        120,
+                        1,
                         DEFAULTS.oil,
                         "€"
                     )}
 
                     <div class="sim-annual-sensor">
-                        <span>Coste anual por sensor</span>
-                        <strong id="sim-sensor-annual">—</strong>
+
+                        <span>
+                            Coste anual por sensor
+                        </span>
+
+                        <strong id="sim-sensor-annual">
+                            —
+                        </strong>
+
                     </div>
 
-                    <button type="button"
-                            class="secondary-button full-width"
-                            id="sim-reset">
+                    <button
+                        type="button"
+                        class="secondary-button full-width"
+                        id="sim-reset">
 
                         <i data-lucide="rotate-ccw"></i>
+
                         Restablecer parámetros originales
 
                     </button>
@@ -2486,29 +2591,36 @@ const EconomicsService = (() => {
 
                 <div class="simulator-results">
 
-                    <div id="simulator-kpis"
-                         class="economic-card-grid">
+                    <div
+                        id="simulator-kpis"
+                        class="economic-card-grid">
                     </div>
 
                     <div class="economic-chart-panel">
 
-                        <h3>Coste anual recalculado</h3>
+                        <h3>
+                            Coste anual recalculado
+                        </h3>
 
                         <p>
                             Comparación de las cuatro políticas.
                         </p>
 
                         <div class="chart-container large">
-                            <canvas id="simulation-chart"
-                                    role="img"
-                                    aria-label="Coste anual recalculado">
+
+                            <canvas
+                                id="simulation-chart"
+                                role="img"
+                                aria-label="Coste anual recalculado">
                             </canvas>
+
                         </div>
 
                     </div>
 
-                    <div id="simulation-insight"
-                         class="analysis-insight">
+                    <div
+                        id="simulation-insight"
+                        class="analysis-insight">
                     </div>
 
                 </div>
@@ -2523,84 +2635,87 @@ const EconomicsService = (() => {
                 <div class="panel-header">
 
                     <div>
-                        <h2>Umbral de rentabilidad</h2>
+
+                        <h2>
+                            Umbral de rentabilidad
+                        </h2>
 
                         <p>
                             Sensorización parcial frente a
                             estimación sin sensores.
                         </p>
+
                     </div>
 
                     <i data-lucide="chart-no-axes-combined"></i>
 
                 </div>
 
-                <div id="break-even-kpis"
-                     class="economic-card-grid">
+                <div
+                    id="break-even-kpis"
+                    class="economic-card-grid">
                 </div>
 
                 <div class="break-even-layout">
 
                     <div class="economic-chart-panel">
 
-                        <h3>Precio de equilibrio por sensor</h3>
+                        <h3>
+                            Precio de equilibrio por sensor
+                        </h3>
 
                         <p>
-                            Diferencia de coste anual entre ambas políticas.
+                            Comparación del coste anual de ambas
+                            políticas según el precio de instalación.
                         </p>
 
                         <div class="chart-container large">
 
-                            <canvas id="break-even-chart"
-                                    role="img"
-                                    aria-label="Umbral económico de sensorización">
+                            <canvas
+                                id="break-even-chart"
+                                role="img"
+                                aria-label="Umbral económico de sensorización">
                             </canvas>
 
                         </div>
 
                     </div>
 
-                    <div id="break-even-insight"
-                         class="analysis-insight">
+                    <div
+                        id="break-even-insight"
+                        class="analysis-insight">
                     </div>
 
                 </div>
 
-                <div class="break-even-legend">
-
-                    <span>
-                        <i class="break-even-dot green"></i>
-                        Diferencia negativa: parcial más económica
-                    </span>
-
-                    <span>
-                        <i class="break-even-dot gold"></i>
-                        Diferencia positiva: sin sensores más económica
-                    </span>
-
-                </div>
-
                 <p class="economic-footnote">
+
                     El umbral se recalcula con los parámetros
                     seleccionados. Se mantienen constantes
                     las rutas, los desbordamientos y los
                     contenedores sensorizados.
+
                     Solo compara estas dos políticas.
+
                 </p>
 
             </section>
 
-
-            <div id="simulation-table"
-                 class="table-wrapper">
+            <div
+                id="simulation-table"
+                class="table-wrapper">
             </div>
 
             <p class="economic-footnote">
+
                 Este análisis modifica los costes económicos
                 de las políticas multisemilla ya calculadas.
+
                 Mantiene constantes las rutas, los desbordamientos
                 y la selección de contenedores sensorizados.
+
                 No ejecuta nuevamente el optimizador.
+
             </p>
         `;
     }
@@ -2613,6 +2728,7 @@ const EconomicsService = (() => {
     function readSimulatorParameters() {
 
         return {
+
             installation: Number(
                 $("sim-installation").value
             ),
@@ -2634,62 +2750,88 @@ const EconomicsService = (() => {
     function calculateSimulation(params) {
 
         const annualSensorCost =
+
             params.installation / DEFAULTS.lifetime +
+
             12 * params.monthly;
 
         const originalSensorCost =
+
             DEFAULTS.installation / DEFAULTS.lifetime +
+
             12 * DEFAULTS.monthly;
 
         const rows = POLICIES.map(policy => {
 
             const total = data.multiseed.find(row =>
+
                 row.politica === policy &&
+
                 row.tipo === "TOTAL"
             );
 
             const textile = data.multiseed.find(row =>
+
                 row.politica === policy &&
+
                 row.tipo === "TEX"
             );
 
             const oil = data.multiseed.find(row =>
+
                 row.politica === policy &&
+
                 row.tipo === "ACE"
             );
 
             if (!total || !textile || !oil) {
+
                 throw new Error(
                     `Faltan resultados para la política ${policy}.`
                 );
             }
 
-            // Número de sensores a partir del coste
-            // anual original de sensorización.
+
+            /* Número de sensores a partir del coste original */
 
             const sensors = Math.round(
+
                 metric(total, "coste_sensores") /
+
                 originalSensorCost
             );
 
-            const routes = metric(total, "coste_rutas");
+            const routes = metric(
+                total,
+                "coste_rutas"
+            );
 
-            const textileOverflows =
-                metric(textile, "desbordes");
+            const textileOverflows = metric(
+                textile,
+                "desbordes"
+            );
 
-            const oilOverflows =
-                metric(oil, "desbordes");
+            const oilOverflows = metric(
+                oil,
+                "desbordes"
+            );
 
             const overflowCost =
+
                 textileOverflows * params.textile +
+
                 oilOverflows * params.oil;
 
             const sensorCost =
+
                 sensors * annualSensorCost;
 
             return {
+
                 policy,
+
                 sensors,
+
                 routes,
 
                 overflows: overflowCost,
@@ -2697,13 +2839,20 @@ const EconomicsService = (() => {
                 sensorCost,
 
                 total:
+
                     routes +
+
                     overflowCost +
+
                     sensorCost,
 
-                baseline: metric(total, "coste_total"),
+                baseline:
 
-                overflowCount: metric(total, "desbordes")
+                    metric(total, "coste_total"),
+
+                overflowCount:
+
+                    metric(total, "desbordes")
             };
 
         }).sort((a, b) => a.total - b.total);
@@ -2715,6 +2864,7 @@ const EconomicsService = (() => {
     }
 
     function renderSimulator() {
+
         const params = readSimulatorParameters();
 
         text(
@@ -2761,7 +2911,9 @@ const EconomicsService = (() => {
         const saving = fixed.total - best.total;
 
         const tied = rows.filter(
-            row => Math.abs(row.total - best.total) < 0.005
+
+            row =>
+                Math.abs(row.total - best.total) < 0.005
         );
 
         html(
@@ -2771,19 +2923,25 @@ const EconomicsService = (() => {
                 "Política de menor coste",
 
                 tied.length > 1
+
                     ? "Empate económico"
+
                     : LABELS[best.policy],
 
                 "Con los parámetros seleccionados",
+
                 "target"
             ) +
 
             card(
                 "Coste anual recalculado",
+
                 money(best.total),
 
                 tied.length > 1
+
                     ? "Varias políticas"
+
                     : `${best.sensors} sensores`,
 
                 "euro"
@@ -2791,47 +2949,65 @@ const EconomicsService = (() => {
 
             card(
                 "Ahorro frente a rutas fijas",
+
                 money(saving),
+
                 "Bajo las mismas condiciones económicas",
+
                 "trending-down"
             )
         );
 
         const options = chartOptions({
+
             horizontal: true,
+
             stacked: true
         });
 
         options.scales.x.grace = "25%";
 
         const datasets = [
+
             {
                 label: "Rutas",
 
-                data: rows.map(row => row.routes),
+                data: rows.map(
+                    row => row.routes
+                ),
 
-                backgroundColor: COLORS.green,
+                backgroundColor: COLORS.route,
+
                 borderRadius: 4,
+
                 maxBarThickness: 35
             },
 
             {
                 label: "Desbordes",
 
-                data: rows.map(row => row.overflows),
+                data: rows.map(
+                    row => row.overflows
+                ),
 
                 backgroundColor: COLORS.gold,
+
                 borderRadius: 4,
+
                 maxBarThickness: 35
             },
 
             {
                 label: "Sensores",
 
-                data: rows.map(row => row.sensorCost),
+                data: rows.map(
+                    row => row.sensorCost
+                ),
 
                 backgroundColor: COLORS.blue,
+
                 borderRadius: 4,
+
                 maxBarThickness: 35
             }
         ];
@@ -2845,6 +3021,7 @@ const EconomicsService = (() => {
         if (chart) {
 
             chart.data.labels = labels;
+
             chart.data.datasets = datasets;
 
             chart.update("none");
@@ -2852,6 +3029,7 @@ const EconomicsService = (() => {
         } else {
 
             createChart("simulation-chart", {
+
                 type: "bar",
 
                 data: {
@@ -2862,8 +3040,11 @@ const EconomicsService = (() => {
                 options,
 
                 plugins: [
+
                     valueLabels({
+
                         horizontal: true,
+
                         stacked: true
                     })
                 ]
@@ -2889,17 +3070,31 @@ const EconomicsService = (() => {
                         : "Se mantiene la política de menor coste",
 
                 `Con estos parámetros, ${
+
                     new Intl.ListFormat(
                         "es",
-                        { type: "conjunction" }
+                        {
+                            type: "conjunction"
+                        }
                     ).format(
-                        tied.map(row => LABELS[row.policy])
+
+                        tied.map(row =>
+                            LABELS[row.policy]
+                        )
                     )
+
                 } ${
-                    tied.length > 1 ? "presentan" : "presenta"
+
+                    tied.length > 1
+
+                        ? "presentan"
+
+                        : "presenta"
+
                 } el menor coste calculado. ` +
 
                 "La comparación conserva los resultados operativos " +
+
                 "de la simulación original.",
 
                 "lightbulb"
@@ -2910,6 +3105,7 @@ const EconomicsService = (() => {
             "simulation-table",
 
             table(
+
                 [
                     "Política",
                     "Sensores",
@@ -2921,26 +3117,30 @@ const EconomicsService = (() => {
                 ],
 
                 rows.map(row => [
+
                     LABELS[row.policy],
+
                     fmt(row.sensors),
+
                     money(row.routes),
+
                     money(row.overflows),
+
                     money(row.sensorCost),
+
                     money(row.total),
+
                     `${signed(row.total - row.baseline)} €`
                 ])
             )
         );
-
-        // Actualizar el umbral dinámico con los mismos
-        // parámetros y resultados del simulador.
 
         renderBreakEven(params, rows);
     }
 
 
     /* ======================================================
-       15. UMBRAL DINÁMICO DE RENTABILIDAD
+       15. PRECIO DE EQUILIBRIO POR SENSOR
     ====================================================== */
 
     function renderBreakEven(params, rows) {
@@ -2954,6 +3154,7 @@ const EconomicsService = (() => {
         );
 
         if (!partial || !estimation) {
+
             throw new Error(
                 "Faltan políticas para calcular el umbral."
             );
@@ -2963,35 +3164,43 @@ const EconomicsService = (() => {
         /* Diferencia de costes actual */
 
         const difference =
+
             partial.total - estimation.total;
 
 
         /* Número de sensores adicionales */
 
         const extraSensors =
+
             partial.sensors - estimation.sensors;
 
 
-        /* Pendiente de la función de coste */
+        /* Pendiente de la diferencia de costes */
 
         const slope =
+
             extraSensors / DEFAULTS.lifetime;
 
         if (slope <= 0) {
+
             throw new Error(
                 "No existe una diferencia positiva de sensores."
             );
         }
 
 
-        /* Precio que iguala el coste de las dos políticas */
+        /* Precio que iguala el coste de ambas políticas */
 
         const rawThreshold =
+
             params.installation - difference / slope;
 
         const threshold =
+
             Math.abs(rawThreshold) < 1e-9
+
                 ? 0
+
                 : rawThreshold;
 
         const min = Number(
@@ -3002,23 +3211,23 @@ const EconomicsService = (() => {
             $("sim-installation").max
         );
 
-        const differenceAt = price =>
-            difference +
-            slope * (price - params.installation);
-
         const equal =
+
             Math.abs(difference) < 0.005;
 
 
-        /* Indicadores del punto de equilibrio */
+        /* Indicadores principales */
 
         html(
             "break-even-kpis",
 
             card(
                 "Precio seleccionado",
+
                 money(params.installation),
+
                 "Instalación por sensor",
+
                 "tag"
             ) +
 
@@ -3026,11 +3235,15 @@ const EconomicsService = (() => {
                 "Precio de equilibrio",
 
                 threshold >= 0
+
                     ? money(threshold)
+
                     : "No viable",
 
                 threshold >= 0
+
                     ? "Iguala el coste de ambas políticas"
+
                     : `Umbral teórico: ${money(threshold)}`,
 
                 "scale"
@@ -3052,61 +3265,77 @@ const EconomicsService = (() => {
                 "Frente a la estimación sin sensores",
 
                 difference <= 0
+
                     ? "trending-down"
+
                     : "trending-up"
             )
         );
 
 
-        /* Datos del gráfico */
+        /* Funciones de coste anual */
+
+        const partialAt = price =>
+
+            partial.total +
+
+            partial.sensors / DEFAULTS.lifetime *
+
+            (price - params.installation);
+
+        const estimationAt = price =>
+
+            estimation.total +
+
+            estimation.sensors / DEFAULTS.lifetime *
+
+            (price - params.installation);
+
+
+        /* Dos rectas de coste anual */
 
         const datasets = [
+
             {
                 type: "line",
 
-                label: "Parcial − sin sensores",
+                label: "Sensorización parcial",
 
-                data: [
-                    {
-                        x: min,
-                        y: differenceAt(min)
-                    },
-                    {
-                        x: max,
-                        y: differenceAt(max)
-                    }
-                ],
+                data: [min, max].map(x => ({
+                    x,
+                    y: partialAt(x)
+                })),
 
-                borderColor: COLORS.dark,
-                borderWidth: 2.5,
+                borderColor: COLORS.parcial,
+
+                backgroundColor: COLORS.parcial,
+
+                borderWidth: 3,
+
                 pointRadius: 0,
-                fill: false,
-                tension: 0,
-                order: 2
+
+                tension: 0
             },
 
             {
                 type: "line",
 
-                label: "Igualdad de costes",
+                label: "Sin sensores",
 
-                data: [
-                    {
-                        x: min,
-                        y: 0
-                    },
-                    {
-                        x: max,
-                        y: 0
-                    }
-                ],
+                data: [min, max].map(x => ({
+                    x,
+                    y: estimationAt(x)
+                })),
 
-                borderColor: "#94a39c",
-                borderWidth: 1.5,
-                borderDash: [5, 5],
+                borderColor: COLORS.gold,
+
+                backgroundColor: COLORS.gold,
+
+                borderWidth: 3,
+
                 pointRadius: 0,
-                fill: false,
-                order: 3
+
+                tension: 0
             },
 
             {
@@ -3114,17 +3343,22 @@ const EconomicsService = (() => {
 
                 label: "Precio seleccionado",
 
-                data: [{
-                    x: params.installation,
-                    y: difference
-                }],
+                data: [
+                    {
+                        x: params.installation,
+                        y: partial.total
+                    }
+                ],
 
                 backgroundColor: COLORS.estimacion,
+
                 borderColor: "#ffffff",
+
                 borderWidth: 2,
-                pointRadius: 8,
-                pointHoverRadius: 10,
-                order: 0
+
+                pointRadius: 7,
+
+                order: -1
             },
 
             {
@@ -3133,80 +3367,101 @@ const EconomicsService = (() => {
                 label: "Punto de equilibrio",
 
                 data:
-                    threshold >= min && threshold <= max
 
-                        ? [{
-                            x: threshold,
-                            y: 0
-                        }]
+                    threshold >= min &&
+                    threshold <= max
+
+                        ? [
+                            {
+                                x: threshold,
+                                y: partialAt(threshold)
+                            }
+                        ]
 
                         : [],
 
-                backgroundColor: COLORS.gold,
+                backgroundColor: COLORS.dark,
+
                 borderColor: "#ffffff",
+
                 borderWidth: 2,
-                pointRadius: 7,
-                pointHoverRadius: 9,
-                order: 0
+
+                pointRadius: 8,
+
+                order: -2
             }
         ];
 
 
-        /* Zonas económicas */
+        /* Líneas auxiliares */
 
-        const economicZones = {
-            id: "breakEvenZones",
+        const referenceLines = {
 
-            beforeDraw(chart) {
+            id: "breakEvenReferenceLines",
+
+            beforeDatasetsDraw(chart) {
+
                 const {
                     ctx,
                     chartArea,
                     scales
                 } = chart;
 
-                if (!chartArea) return;
+                const selectedDataset =
+                    chart.data.datasets[2];
 
-                const zero = Math.min(
-                    chartArea.bottom,
+                const equilibriumDataset =
+                    chart.data.datasets[3];
 
-                    Math.max(
-                        chartArea.top,
-                        scales.y.getPixelForValue(0)
-                    )
-                );
+                const selectedPrice =
+                    selectedDataset.data[0]?.x;
+
+                const equilibriumPrice =
+                    equilibriumDataset.data[0]?.x;
 
                 ctx.save();
 
-                // Zona favorable a la política parcial.
+                function drawVertical(value, color) {
 
-                ctx.fillStyle =
-                    "rgba(89,139,117,0.09)";
+                    if (!Number.isFinite(value)) {
+                        return;
+                    }
 
-                ctx.fillRect(
-                    chartArea.left,
-                    zero,
-                    chartArea.right - chartArea.left,
-                    chartArea.bottom - zero
+                    const x =
+                        scales.x.getPixelForValue(value);
+
+                    if (
+                        x < chartArea.left ||
+                        x > chartArea.right
+                    ) {
+                        return;
+                    }
+
+                    ctx.strokeStyle = color;
+
+                    ctx.lineWidth = 1.5;
+
+                    ctx.setLineDash([5, 5]);
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(x, chartArea.top);
+
+                    ctx.lineTo(x, chartArea.bottom);
+
+                    ctx.stroke();
+                }
+
+                drawVertical(
+                    equilibriumPrice,
+                    COLORS.dark
                 );
 
-                // Zona favorable a la estimación.
-
-                ctx.fillStyle =
-                    "rgba(214,166,82,0.09)";
-
-                ctx.fillRect(
-                    chartArea.left,
-                    chartArea.top,
-                    chartArea.right - chartArea.left,
-                    zero - chartArea.top
-                );
+                
 
                 ctx.restore();
             }
         };
-
-
-        /* Actualización dinámica del gráfico */
 
         const existing = charts.get("break-even-chart");
 
@@ -3219,23 +3474,25 @@ const EconomicsService = (() => {
         } else {
 
             createChart("break-even-chart", {
+
                 type: "scatter",
 
                 data: {
                     datasets
                 },
 
-                plugins: [
-                    economicZones
-                ],
-
                 options: {
+
                     responsive: true,
+
                     maintainAspectRatio: false,
+
                     animation: false,
 
                     interaction: {
+
                         mode: "nearest",
+
                         intersect: false
                     },
 
@@ -3246,17 +3503,17 @@ const EconomicsService = (() => {
                     plugins: {
 
                         legend: {
+
                             position: "bottom",
 
                             labels: {
-                                usePointStyle: true,
-                                boxWidth: 9,
 
-                                font: {
-                                    size: 10
-                                },
+                                usePointStyle: true,
+
+                                padding: 14,
 
                                 filter: (item, chartData) =>
+
                                     chartData.datasets[
                                         item.datasetIndex
                                     ].data.length > 0
@@ -3264,24 +3521,23 @@ const EconomicsService = (() => {
                         },
 
                         tooltip: {
+
                             backgroundColor: COLORS.dark,
 
                             callbacks: {
 
-                                label(context) {
+                                label: context => [
 
-                                    return [
-                                        context.dataset.label,
+                                    context.dataset.label,
 
-                                        `Instalación: ${
-                                            money(context.parsed.x)
-                                        }`,
+                                    `Instalación: ${
+                                        money(context.parsed.x)
+                                    }`,
 
-                                        `Diferencia anual: ${
-                                            signed(context.parsed.y)
-                                        } €`
-                                    ];
-                                }
+                                    `Coste anual: ${
+                                        money(context.parsed.y)
+                                    }`
+                                ]
                             }
                         }
                     },
@@ -3289,11 +3545,15 @@ const EconomicsService = (() => {
                     scales: {
 
                         x: {
+
                             type: "linear",
+
                             min,
+
                             max,
 
                             title: {
+
                                 display: true,
 
                                 text:
@@ -3301,6 +3561,7 @@ const EconomicsService = (() => {
                             },
 
                             ticks: {
+
                                 callback: value =>
                                     `${fmt(value)} €`
                             },
@@ -3311,17 +3572,21 @@ const EconomicsService = (() => {
                         },
 
                         y: {
-                            beginAtZero: true,
+
+                            beginAtZero: false,
+
                             grace: "15%",
 
                             title: {
+
                                 display: true,
 
                                 text:
-                                    "Diferencia de coste anual (€)"
+                                    "Coste anual (€) · escala ampliada"
                             },
 
                             ticks: {
+
                                 callback: value =>
                                     `${fmt(value)} €`
                             },
@@ -3331,52 +3596,82 @@ const EconomicsService = (() => {
                             }
                         }
                     }
-                }
+                },
+
+                plugins: [
+                    referenceLines
+                ]
             });
         }
 
 
-        /* Interpretación económica automática */
+        /* Interpretación automática */
 
         let description;
 
         if (threshold < 0) {
 
             description =
-                "No existe un precio de instalación no negativo " +
-                "que permita igualar o reducir el coste de la " +
-                "estimación sin sensores bajo los parámetros " +
-                "seleccionados. Incluso con instalación gratuita, " +
-                "la política parcial sería más costosa.";
+
+                "Con los parámetros seleccionados, la política " +
+
+                "sin sensores resulta más económica incluso " +
+
+                "cuando la instalación de sensores es gratuita.";
 
         } else if (threshold === 0) {
 
             description =
-                "Las políticas solo igualan su coste con " +
-                "instalación gratuita. Cualquier precio positivo " +
-                "favorece económicamente a la estimación sin sensores.";
+
+                "Ambas políticas solo tienen el mismo coste " +
+
+                "cuando la instalación es gratuita. Cualquier " +
+
+                "precio positivo favorece a la estimación sin sensores.";
 
         } else if (threshold > max) {
 
             description =
+
                 `El precio de equilibrio es ${money(threshold)}, ` +
+
                 "superior al máximo del control. La sensorización " +
+
                 "parcial resulta más económica en todo el rango " +
+
                 "de precios mostrado.";
 
         } else {
 
             description =
-                `Por debajo de ${money(threshold)} por sensor, ` +
-                "la política parcial presenta un menor coste anual. " +
+
+                "La línea azul representa el coste anual de " +
+
+                "la sensorización parcial y la línea dorada " +
+
+                "el coste de la estimación sin sensores. " +
+
+                "La política cuya línea está más abajo es " +
+
+                "la más económica. " +
+
+                `Ambas líneas se cruzan en ${money(threshold)} ` +
+
+                "por sensor. Por debajo de ese precio resulta " +
+
+                "más económica la sensorización parcial. " +
+
                 "Por encima, resulta más económica la estimación " +
-                "sin sensores. En el umbral ambas cuestan lo mismo.";
+
+                "sin sensores.";
         }
 
         description +=
 
             ` Con el precio seleccionado de ${
+
                 money(params.installation)
+
             }, ` +
 
             (
@@ -3387,25 +3682,32 @@ const EconomicsService = (() => {
                     : difference < 0
 
                         ? `la política parcial ahorra ${
+
                             money(-difference)
+
                         } al año.`
 
                         : `la política parcial cuesta ${
+
                             money(difference)
+
                         } más al año.`
             );
 
         description +=
 
-            " Esta comparación no determina necesariamente " +
-            "la política de menor coste entre las cuatro alternativas.";
+            " Esta comparación analiza únicamente estas dos " +
+
+            "políticas manteniendo los demás parámetros constantes.";
 
         html(
             "break-even-insight",
 
             insight(
                 "Interpretación del punto de equilibrio",
+
                 description,
+
                 "lightbulb"
             )
         );
@@ -3446,6 +3748,7 @@ const EconomicsService = (() => {
             "sensitivity-table",
 
             table(
+
                 [
                     "Parámetro",
                     "Valor original",
@@ -3454,9 +3757,13 @@ const EconomicsService = (() => {
                 ],
 
                 data.sensitivity.map(row => [
+
                     row.parametro,
+
                     fmt(row.actual, 3),
+
                     fmt(row.ruptura, 3),
+
                     row.lectura
                 ])
             )
@@ -3465,21 +3772,22 @@ const EconomicsService = (() => {
 
 
     /* ======================================================
-       18. EVENTOS
+       18. EVENTOS Y CONTROLES
     ====================================================== */
 
     function bindEvents() {
 
-        document.querySelectorAll("[data-economic-tab]")
-            .forEach(button => {
+        document.querySelectorAll(
+            "[data-economic-tab]"
+        ).forEach(button => {
 
-                button.addEventListener("click", () => {
+            button.addEventListener("click", () => {
 
-                    selectTab(
-                        button.dataset.economicTab
-                    );
-                });
+                selectTab(
+                    button.dataset.economicTab
+                );
             });
+        });
 
         $("economic-daily-waste").addEventListener(
             "change",
@@ -3491,10 +3799,6 @@ const EconomicsService = (() => {
             safeRender
         );
 
-        $("economic-method").addEventListener(
-            "change",
-            safeRender
-        );
 
         [
             "sim-installation",
@@ -3517,39 +3821,45 @@ const EconomicsService = (() => {
 
         /* Navegación mediante teclado */
 
-        document.querySelectorAll("[data-economic-tab]")
-            .forEach(button => {
+        document.querySelectorAll(
+            "[data-economic-tab]"
+        ).forEach(button => {
 
-                button.addEventListener("keydown", event => {
+            button.addEventListener("keydown", event => {
 
-                    if (
-                        event.key !== "ArrowLeft" &&
-                        event.key !== "ArrowRight"
-                    ) {
-                        return;
-                    }
+                if (
+                    event.key !== "ArrowLeft" &&
+                    event.key !== "ArrowRight"
+                ) {
+                    return;
+                }
 
-                    event.preventDefault();
+                event.preventDefault();
 
-                    const current = TABS.findIndex(
-                        tab => tab.id === activeTab
-                    );
+                const current = TABS.findIndex(
 
-                    const direction =
-                        event.key === "ArrowRight" ? 1 : -1;
+                    tab => tab.id === activeTab
+                );
 
-                    const next =
-                        (
-                            current +
-                            direction +
-                            TABS.length
-                        ) % TABS.length;
+                const direction =
 
-                    selectTab(TABS[next].id);
+                    event.key === "ArrowRight" ? 1 : -1;
 
-                    $(`econ-button-${TABS[next].id}`).focus();
-                });
+                const next = (
+
+                    current +
+
+                    direction +
+
+                    TABS.length
+
+                ) % TABS.length;
+
+                selectTab(TABS[next].id);
+
+                $(`econ-button-${TABS[next].id}`).focus();
             });
+        });
     }
 
 
@@ -3564,20 +3874,29 @@ const EconomicsService = (() => {
         switch (activeTab) {
 
             case "annual":
+
                 renderAnnual();
+
                 break;
 
             case "daily":
+
                 renderDaily();
+
                 break;
 
             case "robust":
+
                 renderRobustness();
+
                 renderEstimation();
+
                 break;
 
             case "sensitivity":
+
                 renderSensitivity();
+
                 break;
         }
 
@@ -3589,7 +3908,9 @@ const EconomicsService = (() => {
         const status = $("economics-status");
 
         if (status) {
+
             status.hidden = false;
+
             status.className = "error-state";
 
             status.textContent =
@@ -3606,6 +3927,7 @@ const EconomicsService = (() => {
             render();
 
             if (data) {
+
                 $("economics-status").hidden = true;
             }
 
@@ -3629,6 +3951,7 @@ const EconomicsService = (() => {
             setupLayout();
 
             status.hidden = false;
+
             status.className = "feature-pending";
 
             status.textContent =
@@ -3640,6 +3963,7 @@ const EconomicsService = (() => {
                 !$("view-economics")
                     .classList.contains("active")
             ) {
+
                 return;
             }
 
