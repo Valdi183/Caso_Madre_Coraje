@@ -57,6 +57,28 @@ const MapService = (() => {
         ).addTo(map);
 
 
+        // Sin conexión no cargan las teselas: los contenedores y las rutas
+        // se siguen dibujando; se avisa de que falta el mapa base.
+
+        let tileErrors = 0;
+
+        tiles.on("tileerror", () => {
+
+            tileErrors += 1;
+
+            if (tileErrors === 4) {
+
+                map.getContainer().classList.add("map-offline");
+
+                map.attributionControl.addAttribution(
+                    "Sin conexión: mapa base no disponible"
+                );
+
+            }
+
+        });
+
+
         // Capas independientes para las rutas,
         // los contenedores y las recogidas seleccionadas.
 

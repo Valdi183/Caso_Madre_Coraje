@@ -80,6 +80,30 @@ def ahorro_por_contenedor(r_est: sim.Resultado, r_sen: sim.Resultado, params: di
     return d.sort_values("ahorro_sensor", ascending=False)
 
 
+def igualar_residuos_sin_sensores(resultados: dict) -> dict:
+    """En un residuo sin ningún sensor, la política parcial ES la estimación.
+
+    La simulación la vuelve a ejecutar, pero el VRP con límite de tiempo no es
+    determinista y las rutas divergen: las diferencias que aparecerían serían
+    ruido del solver, no un efecto de la política. Se copian los resultados de
+    la estimación para ese residuo.
+    """
+    import copy
+
+    if "parcial" not in resultados or "estimacion" not in resultados:
+        return resultados
+    par, est = copy.deepcopy(resultados["parcial"]), resultados["estimacion"]
+    pc = par.por_contenedor
+    for tipo in pc["tipo"].unique():
+        if pc.loc[pc["tipo"] == tipo, "sensor"].sum() == 0:
+            par.dias = [d for d in par.dias if d["tipo"] != tipo] + [d for d in est.dias if d["tipo"] == tipo]
+            otros = pc[pc["tipo"] != tipo]
+            copia = est.por_contenedor[est.por_contenedor["tipo"] == tipo].assign(sensor=False)
+            par.por_contenedor = pd.concat([otros, copia]).reset_index(drop=True)
+            pc = par.por_contenedor
+    return {**resultados, "parcial": par}
+
+
 def tabla_anual(resultados: dict, params: dict) -> pd.DataFrame:
     filas = []
     for nombre, r in resultados.items():
@@ -236,7 +260,7 @@ def main(semilla: int = 2026, cache: bool = True) -> None:
 
     ahorro["sensorizar"] = ahorro.index.isin(elegidos)
     ahorro.round(3).to_csv(OUT / "ahorro_por_contenedor.csv")
-    anual = tabla_anual(resultados, params)
+    anual = tabla_anual(igualar_residuos_sin_sensores(resultados), params)
     anual.round(2).to_csv(OUT / "anual.csv", index=False)
     print("\n== Año simulado ==")
     print(anual.round(1).to_string(index=False))

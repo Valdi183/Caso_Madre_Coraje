@@ -6,6 +6,38 @@
 
 Proyecto académico de optimización de rutas de recogida y logística inversa aplicado al caso de la Fundación Madre Coraje.
 
+## Cómo se ejecuta
+
+```bash
+pip install -r requirements.txt
+python run.py
+```
+
+`run.py` sirve el proyecto en local y abre la aplicación en `http://localhost:8000/frontend/`. Los resultados ya están calculados en `outputs/`, así que no hace falta recalcular nada para usarla.
+
+| Comando | Qué hace |
+|---|---|
+| `python run.py` | Abre la aplicación (sin recalcular) |
+| `python run.py --recalcular` | Regenera todos los resultados (diagnóstico, escenarios 1 y 2, economía y sensibilidad, ≈ 20 min) y abre la aplicación |
+| `python run.py --recalcular --multisemilla` | Además repite la simulación anual con 5 semillas (≈ 25 min más) |
+| `python run.py --puerto 8080 --sin-navegador` | Otro puerto / sin abrir el navegador |
+
+- La aplicación **no se puede abrir con doble clic** en `frontend/index.html`: el navegador bloquea la lectura de los CSV desde `file://`. Si se hace, la propia página muestra cómo arrancarla.
+- **Publicable en GitHub Pages** (rama `main`, carpeta raíz): la raíz redirige a `frontend/`. Es la misma aplicación estática, sin servidor.
+- **Funciona sin conexión**: las librerías y tipografías están copiadas en `frontend/vendor/`. Lo único que necesita internet es el fondo del mapa (OpenStreetMap); sin conexión, los contenedores y las rutas se siguen dibujando sobre un fondo neutro.
+
+### Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `src/madrecoraje/` | Código: `diagnostico` (P1), `escenario1` (P2), `escenario2` (P3), `vrp` y `milp` (rutas), `simulacion`, `economia` y `multisemilla` (P4 y P6) |
+| `config/params.yaml` | Todos los parámetros del caso (base del análisis de sensibilidad) |
+| `outputs/` | Resultados en CSV y figuras, por pregunta |
+| `frontend/` | Aplicación web (P5): mapa, rutas por viaje, indicadores, hojas de ruta en PDF y análisis económico |
+| `docs/` | `SUPUESTOS.md` (supuestos del modelo), `formulacion.md` (modelo matemático), `FRONT.md` (datos de la aplicación) |
+
+Los supuestos tomados están en [`docs/SUPUESTOS.md`](docs/SUPUESTOS.md).
+
 ## 1. Contexto
 
 Madre Coraje es una organización sin ánimo de lucro que desarrolla proyectos de cooperación internacional, acción social y educación. Una parte importante de sus recursos procede de la recogida, reutilización y reciclaje de materiales como ropa y aceite de cocina usado.

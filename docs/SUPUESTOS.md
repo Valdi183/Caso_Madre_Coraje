@@ -39,3 +39,5 @@ Registro vivo de los supuestos que tomamos. Cada uno debe aparecer en el README 
 - **Coste del sensor**: 165 €/5 años + 1,80 €/mes = 54,6 € por sensor y año (sin valor residual ni coste de capital).
 - **Desborde**: se cuenta uno por ciclo entre vaciados; el material excedente se pierde.
 - **Robustez**: 5 semillas (`multisemilla.py`). La selección parcial usa el ahorro medio por contenedor entre semillas; las diferencias entre políticas se comparan de forma pareada (misma semilla).
+- **Residuos sin sensores en la política parcial**: si la política parcial no instala ningún sensor en un residuo (aceite), es la misma política que la estimación y se le asignan sus mismos resultados. Volver a simularla solo añadiría ruido del solver, que tiene límite de tiempo y no es determinista.
+- **Empate técnico**: en la aplicación, dos políticas se consideran empatadas si su diferencia de coste anual es menor que la desviación típica entre semillas.

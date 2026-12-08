@@ -76,7 +76,7 @@ def main(semillas=(2026, 1, 2, 3, 4)) -> None:
     tablas = []
     for s in semillas:
         res, _ = pickle.load(open(_cache(s), "rb"))
-        t = economia.tabla_anual(res, params)
+        t = economia.tabla_anual(economia.igualar_residuos_sin_sensores(res), params)
         t["semilla"] = s
         tablas.append(t)
     T = pd.concat(tablas)

@@ -7,10 +7,6 @@ tipo    escenario  contenedores  viajes  kg_plan    km hora_fin  coste_ruta  des
 tipo  contenedores  MAE_pp  MAE_kg  sesgo_pp  error_max_pp  pct_error_mayor_15pp
  ACE            28    4.29    5.58     -1.58          10.6                  0.00
  TEX            59    7.81   17.19     -3.08          31.9                 15.25
-simulando fija ...
-simulando sensores ...
-simulando estimacion ...
-simulando parcial (13 sensores) ...
 
 == Año simulado ==
   politica  tipo  dias_ruta  visitas       kg     km  horas  coste_km  coste_conductor  aplazados  desbordes  pct_visitas_desbordadas  coste_rutas  coste_desbordes  sensores  coste_sensores  coste_total  coste_por_kg
@@ -23,9 +19,9 @@ simulando parcial (13 sensores) ...
 estimacion   ACE       52.0    374.0  36339.8 1489.2  105.5     387.2           2215.5        0.0       13.0                      3.5       2602.7            260.0       0.0             0.0       2862.7           0.1
 estimacion   TEX      156.0   1876.0 243398.8 4332.3  437.2    1819.6           9181.7        0.0       42.0                      2.2      11001.3           1260.0       0.0             0.0      12261.3           0.1
 estimacion TOTAL        NaN   2250.0 279738.6 5821.5  542.7       NaN              NaN        NaN       55.0                      NaN      13604.0           1520.0       0.0             0.0      15124.0           0.1
-   parcial   ACE       52.0    372.0  36033.2 1466.2  103.9     381.2           2182.9        0.0       11.0                      3.0       2564.1            220.0       0.0             0.0       2784.1           0.1
+   parcial   ACE       52.0    374.0  36339.8 1489.2  105.5     387.2           2215.5        0.0       13.0                      3.5       2602.7            260.0       0.0             0.0       2862.7           0.1
    parcial   TEX      156.0   1789.0 243425.9 4382.4  432.5    1840.6           9083.1        0.0       30.0                      1.7      10923.7            900.0      13.0           709.8      12533.5           0.1
-   parcial TOTAL        NaN   2161.0 279459.1 5848.6  536.5       NaN              NaN        NaN       41.0                      NaN      13487.9           1120.0      13.0           709.8      15317.7           0.1
+   parcial TOTAL        NaN   2163.0 279765.7 5871.6  538.0       NaN              NaN        NaN       43.0                      NaN      13526.5           1160.0      13.0           709.8      15396.3           0.1
 
 Sensorización parcial: 13 contenedores
         tipo             barrio     ubicacion  ritmo_base_kg_dia  dias_hasta_lleno  se_log_ritmo  desbordes_est  desbordes_sen  ahorro_sensor
@@ -47,8 +43,8 @@ TEX-020  TEX           La Plata         calle              11.44             19.
 == Sensibilidad ==
                                          parametro  actual  ruptura                                                                lectura
                      precio instalación sensor (€)   165.0  -34.720  por debajo, compensa sensorizar los 90 frente a no sensorizar ninguno
-           precio instalación sensor (€) — parcial   165.0   90.510       por debajo, compensa sensorizar los 13 elegidos frente a ninguno
-precio instalación sensor (€) — de parcial a todos   165.0  -55.870                       por debajo, compensa sensorizar también el resto
+           precio instalación sensor (€) — parcial   165.0   60.290       por debajo, compensa sensorizar los 13 elegidos frente a ninguno
+precio instalación sensor (€) — de parcial a todos   165.0  -50.760                       por debajo, compensa sensorizar también el resto
                       cuota mensual sensor (€/mes)     1.8   -1.529                                 por debajo, compensa sensorizar los 90
   coste de desborde (×, textil 30 € / aceite 20 €)     1.0    5.085 por encima (textil 152.6 €, aceite 101.7 €) compensa sensorizar los 90
 tipo  viajes_actuales  viajes_objetivo  capacidad_actual  capacidad_ruptura_kg
@@ -59,5 +55,5 @@ tipo  viajes_actuales  viajes_objetivo  capacidad_actual  capacidad_ruptura_kg
 politica                              
 estimacion      15124.0        34303.0
 fija            20908.0        41911.0
-parcial         15318.0        34628.0
+parcial         15396.0        34674.0
 sensores        18719.0        38259.0
