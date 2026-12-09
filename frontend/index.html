@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="css/views/driver.css">
     <link rel="stylesheet" href="css/views/sheet.css">
     <link rel="stylesheet" href="css/views/economics.css">
+    <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/print.css">
 
 </head>
@@ -147,7 +148,10 @@
 
             <div class="page-content">
 
-                <!-- Cabecera dinámica -->
+                <!-- Cabecera dinámica: banner de marca con título,
+                     acciones y selectores de la simulación -->
+
+                <div class="page-hero">
 
                 <section class="page-heading">
 
@@ -235,6 +239,8 @@
                         Los selectores permiten demostrar los distintos
                         planes de recogida calculados para esta jornada.
                     </span>
+                </div>
+
                 </div>
 
 
@@ -581,6 +587,72 @@
                 <section class="view"
                          id="view-routes">
 
+                    <!-- Mapa del conductor: lo primero de la jornada -->
+
+                    <article class="panel map-panel driver-map-panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h2>Mi recorrido</h2>
+                                <p>
+                                    Paradas asignadas y secuencia
+                                    de recogida.
+                                </p>
+                            </div>
+
+                            <i data-lucide="navigation"></i>
+
+                        </div>
+
+                        <div class="trip-toolbar">
+
+                            <div class="trip-toolbar-heading">
+                                <span>Seleccionar recorrido</span>
+                                <small>Viajes de la jornada</small>
+                            </div>
+
+                            <div id="driver-trip-buttons"
+                                 class="trip-buttons"
+                                 role="group"
+                                 aria-label="Seleccionar recorrido">
+                            </div>
+
+                        </div>
+
+                        <!-- Avisos visibles de la ruta -->
+                        <div id="driver-route-alerts"
+                             class="route-alerts"
+                             aria-label="Avisos de la ruta">
+                        </div>
+
+                        <div class="driver-route-workspace">
+
+                            <div class="driver-map-area">
+                                <div id="driver-map"
+                                     class="map-container"
+                                     role="region"
+                                     aria-label="Mapa de la ruta del conductor">
+                                </div>
+                                <div class="map-legend" id="driver-map-legend"></div>
+                            </div>
+
+                            <aside class="driver-itinerary"
+                                   aria-labelledby="itinerary-title">
+                                <header>
+                                    <h3 id="itinerary-title">Secuencia de paradas</h3>
+                                    <p>Pulsa una parada para verla en el mapa</p>
+                                </header>
+                                <div id="driver-itinerary-list"></div>
+                            </aside>
+
+                        </div>
+
+                        <p class="map-note" id="driver-map-note"></p>
+
+                    </article>
+
+
                     <!-- Vehículo y horario -->
 
                     <article class="driver-hero">
@@ -705,73 +777,9 @@
                     </div>
 
 
-                    <!-- Mapa del conductor -->
+                    <!-- Avisos y planificación del conductor -->
 
                     <div class="operations-grid driver-operations-grid">
-
-                        <article class="panel map-panel driver-map-panel">
-
-                            <div class="panel-header">
-
-                                <div>
-                                    <h2>Mi recorrido</h2>
-                                    <p>
-                                        Paradas asignadas y secuencia
-                                        de recogida.
-                                    </p>
-                                </div>
-
-                                <i data-lucide="navigation"></i>
-
-                            </div>
-
-                            <div class="trip-toolbar">
-
-                                <div class="trip-toolbar-heading">
-                                    <span>Seleccionar recorrido</span>
-                                    <small>Viajes de la jornada</small>
-                                </div>
-
-                                <div id="driver-trip-buttons"
-                                     class="trip-buttons"
-                                     role="group"
-                                     aria-label="Seleccionar recorrido">
-                                </div>
-
-                            </div>
-
-                            <!-- Avisos visibles de la ruta -->
-                            <div id="driver-route-alerts"
-                                 class="route-alerts"
-                                 aria-label="Avisos de la ruta">
-                            </div>
-
-                            <div class="driver-route-workspace">
-
-                                <aside class="driver-itinerary"
-                                       aria-labelledby="itinerary-title">
-                                    <header>
-                                        <h3 id="itinerary-title">Secuencia de paradas</h3>
-                                        <p>Pulsa una parada para verla en el mapa</p>
-                                    </header>
-                                    <div id="driver-itinerary-list"></div>
-                                </aside>
-
-                                <div class="driver-map-area">
-                                    <div id="driver-map"
-                                         class="map-container"
-                                         role="region"
-                                         aria-label="Mapa de la ruta del conductor">
-                                    </div>
-                                    <div class="map-legend" id="driver-map-legend"></div>
-                                </div>
-
-                            </div>
-
-                            <p class="map-note" id="driver-map-note"></p>
-
-                        </article>
-
 
                         <!-- Avisos exclusivamente operativos -->
 
@@ -933,34 +941,6 @@
                 <section class="view"
                          id="view-economics">
 
-                    <!-- Cabecera económica -->
-
-                    <article class="economic-hero">
-
-                        <div>
-
-                            <span class="economic-eyebrow">
-                                INTELIGENCIA DE NEGOCIO
-                            </span>
-
-                            <h2>
-                                Evaluación de políticas de recogida
-                            </h2>
-
-                            <p>
-                                Equilibrio entre eficiencia logística,
-                                riesgo de desbordamiento e inversión
-                                en sensorización.
-                            </p>
-
-                        </div>
-
-                        <div class="economic-hero-icon">
-                            <i data-lucide="chart-no-axes-combined"></i>
-                        </div>
-
-                    </article>
-
                     <div id="economics-status"
                          class="feature-pending"
                          role="status">
@@ -970,227 +950,183 @@
                     </div>
 
 
-                    <!-- COMPARACIÓN ECONÓMICA DIARIA -->
+                    <!-- PANEL DE CONTROL ECONÓMICO
+                         Los desplegables cambian todos los indicadores y gráficos. -->
 
-                    <article class="panel">
+                    <div class="econ-dashboard"
+                         id="econ-dashboard">
 
-                        <div class="panel-header">
+                        <section class="econ-filters"
+                                 aria-label="Filtros del análisis económico">
 
-                            <div>
-                                <h2>Comparación del 23 de noviembre</h2>
-                                <p>
-                                    Ambos planes evaluados con las
-                                    lecturas de los sensores.
-                                </p>
+                            <div class="econ-filter">
+                                <label for="econ-scenario">Escenario</label>
+                                <div class="econ-select">
+                                    <i data-lucide="layers"></i>
+                                    <select id="econ-scenario">
+                                        <option value="1">Con sensores</option>
+                                        <option value="2">Sin sensores (estimación)</option>
+                                    </select>
+                                </div>
                             </div>
 
-                            <i data-lucide="calendar-days"></i>
-
-                        </div>
-
-                        <div class="economic-toolbar">
-
-                            <div class="filter-group">
-
-                                <label for="economic-daily-waste">
-                                    Tipo de residuo
-                                </label>
-
-                                <select id="economic-daily-waste">
-                                    <option value="TEX">Textil</option>
-                                    <option value="ACE">Aceite</option>
-                                </select>
-
+                            <div class="econ-filter">
+                                <label for="econ-waste">Residuo</label>
+                                <div class="econ-select">
+                                    <i data-lucide="recycle"></i>
+                                    <select id="econ-waste">
+                                        <option value="TOTAL">Textil y aceite</option>
+                                        <option value="TEX">Textil</option>
+                                        <option value="ACE">Aceite</option>
+                                    </select>
+                                </div>
                             </div>
 
-                            <span class="economic-source">
-                                Comparación en condiciones equivalentes
-                            </span>
-
-                        </div>
-
-                        <div id="daily-economic-kpis"
-                             class="economic-card-grid">
-                        </div>
-
-                        <div class="economic-detail-grid">
-
-                            <div class="chart-container large">
-
-                                <canvas id="daily-cost-chart"
-                                        role="img"
-                                        aria-label="Comparación de costes diarios">
-                                </canvas>
-
+                            <div class="econ-filter">
+                                <label for="econ-reference">Comparar con</label>
+                                <div class="econ-select">
+                                    <i data-lucide="git-compare-arrows"></i>
+                                    <select id="econ-reference">
+                                        <option value="fija">Rutas fijas (actual)</option>
+                                        <option value="parcial">Sensorización parcial</option>
+                                        <option value="estimacion">Sin sensores</option>
+                                        <option value="sensores">Sensores completos</option>
+                                    </select>
+                                </div>
                             </div>
 
-                            <div id="daily-economic-insight"
-                                 class="analysis-insight">
-                            </div>
-
-                        </div>
-
-                        <div class="economic-subsection">
-
-                            <div class="economic-subsection-header">
-                                <h3>Indicadores del día</h3>
-                                <p>
-                                    Mismo día y mismas lecturas reales: se marca
-                                    en verde el plan con mejor resultado.
-                                </p>
-                            </div>
-
-                            <div id="daily-economic-table"
-                                 class="table-wrapper">
-                            </div>
-
-                        </div>
-
-                        <p class="economic-footnote">
-                            El coste total diario incluye el coste de ruta
-                            y el coste esperado de desbordamiento.
-                            No incluye la inversión anual en sensores.
-                            Fuente: outputs/economia/mismo_dia_23nov.csv.
-                        </p>
-
-                        <div class="economic-subsection estimation-section">
-
-                            <div class="economic-subsection-header">
-                                <h3>Precisión de la estimación sin sensores</h3>
-                                <p>
-                                    Diferencia entre el nivel estimado por el
-                                    modelo y el nivel real medido el 23 de noviembre.
-                                </p>
-                            </div>
-
-                            <div id="estimation-cards"
-                                 class="estimation-grid">
-                            </div>
-
-                            <div id="estimation-insight"
-                                 class="analysis-insight">
-                            </div>
-
-                            <div id="estimation-table"
-                                 class="table-wrapper">
-                            </div>
-
-                            <p class="economic-footnote">
-                                pp = puntos porcentuales de llenado.
-                                Sesgo negativo: el modelo estima menos llenado del real.
-                                Fuente: outputs/economia/error_estimacion_23nov.csv.
+                            <p class="econ-filter-summary"
+                               id="econ-filter-summary"
+                               aria-live="polite">
                             </p>
 
+                        </section>
+
+
+                        <!-- Indicadores principales -->
+
+                        <div class="econ-kpis"
+                             id="econ-kpis">
                         </div>
 
-                    </article>
 
+                        <div class="econ-grid">
 
-                    <!-- COMPARACIÓN ECONÓMICA ANUAL -->
-
-                    <article class="panel">
-
-                        <div class="panel-header">
-
-                            <div>
-                                <h2>Comparación anual de políticas</h2>
-                                <p>
-                                    Evaluación del coste total y los
-                                    desbordamientos de cada alternativa.
-                                </p>
-                            </div>
-
-                            <i data-lucide="chart-column"></i>
-
-                        </div>
-
-                        <div class="economic-toolbar">
-
-                            <div class="filter-group">
-
-                                <label for="economic-annual-waste">
-                                    Ámbito de análisis
-                                </label>
-
-                                <select id="economic-annual-waste">
-
-                                    <option value="TOTAL">
-                                        Todos los residuos
-                                    </option>
-
-                                    <option value="TEX">Textil</option>
-
-                                    <option value="ACE">Aceite</option>
-
-                                </select>
-
-                            </div>
-
-                            <span class="economic-source">
-                                Resultados medios de simulación
-                            </span>
-
-                        </div>
-
-                        <div id="economic-kpis"
-                             class="economic-card-grid">
-                        </div>
-
-                        <div class="comparison-grid economic-charts">
-
-                            <div class="economic-chart-panel">
-
-                                <h3>Composición del coste anual</h3>
-
-                                <p>
-                                    Costes de ruta, desbordes y sensores.
-                                </p>
-
-                                <div class="chart-container large">
-
-                                    <canvas id="annual-cost-chart"
+                            <article class="econ-card econ-span-8">
+                                <header class="econ-card-header">
+                                    <div>
+                                        <h2>Coste anual por política</h2>
+                                        <p id="econ-annual-subtitle">Media de 5 simulaciones de un año.</p>
+                                    </div>
+                                    <span class="econ-tag"
+                                          id="econ-best-tag"></span>
+                                </header>
+                                <div class="chart-container econ-chart">
+                                    <canvas id="econ-annual-chart"
                                             role="img"
-                                            aria-label="Costes anuales por política">
+                                            aria-label="Coste anual por política, desglosado en rutas, desbordes y sensores">
                                     </canvas>
-
                                 </div>
+                            </article>
 
-                            </div>
-
-                            <div class="economic-chart-panel">
-
-                                <h3>Desbordamientos anuales</h3>
-
-                                <p>
-                                    Comparación del impacto operativo.
-                                </p>
-
-                                <div class="chart-container large">
-
-                                    <canvas id="annual-overflow-chart"
+                            <article class="econ-card econ-span-4">
+                                <header class="econ-card-header">
+                                    <div>
+                                        <h2>Reparto del coste anual</h2>
+                                        <p id="econ-mix-subtitle"></p>
+                                    </div>
+                                </header>
+                                <div class="chart-container econ-chart-donut">
+                                    <canvas id="econ-mix-chart"
                                             role="img"
-                                            aria-label="Desbordes anuales por política">
+                                            aria-label="Reparto del coste anual de la política del escenario">
                                     </canvas>
-
                                 </div>
+                                <ul class="econ-mix-legend"
+                                    id="econ-mix-legend">
+                                </ul>
+                            </article>
 
-                            </div>
+                            <article class="econ-card econ-span-6">
+                                <header class="econ-card-header">
+                                    <div>
+                                        <h2>Coste del 23 de noviembre</h2>
+                                        <p id="econ-daily-subtitle">Los dos planes del día, evaluados con las lecturas reales.</p>
+                                    </div>
+                                </header>
+                                <div class="chart-container econ-chart">
+                                    <canvas id="econ-daily-chart"
+                                            role="img"
+                                            aria-label="Coste del 23 de noviembre con y sin sensores">
+                                    </canvas>
+                                </div>
+                            </article>
+
+                            <article class="econ-card econ-span-6">
+                                <header class="econ-card-header">
+                                    <div>
+                                        <h2>Desbordes al año</h2>
+                                        <p>Media y variabilidad entre simulaciones (±1 desviación típica).</p>
+                                    </div>
+                                </header>
+                                <div class="chart-container econ-chart">
+                                    <canvas id="econ-overflow-chart"
+                                            role="img"
+                                            aria-label="Desbordes al año por política">
+                                    </canvas>
+                                </div>
+                            </article>
+
+                            <article class="econ-card econ-span-7">
+                                <header class="econ-card-header">
+                                    <div>
+                                        <h2>Indicadores del 23 de noviembre</h2>
+                                        <p>En verde, el plan con mejor resultado en cada fila.</p>
+                                    </div>
+                                </header>
+                                <div id="econ-daily-table"
+                                     class="table-wrapper">
+                                </div>
+                            </article>
+
+                            <article class="econ-card econ-span-5">
+                                <header class="econ-card-header">
+                                    <div>
+                                        <h2>Precisión de la estimación</h2>
+                                        <p>Error del nivel estimado sin sensores frente al real (23-nov).</p>
+                                    </div>
+                                </header>
+                                <div id="econ-estimation"
+                                     class="econ-estimation">
+                                </div>
+                            </article>
+
+                            <article class="econ-card econ-span-12">
+                                <header class="econ-card-header">
+                                    <div>
+                                        <h2>Ranking de políticas</h2>
+                                        <p id="econ-ranking-subtitle">Ordenadas de menor a mayor coste anual.</p>
+                                    </div>
+                                </header>
+                                <div id="econ-ranking"
+                                     class="table-wrapper">
+                                </div>
+                                <div id="econ-insight"
+                                     class="analysis-insight">
+                                </div>
+                                <p class="economic-footnote">
+                                    Fuentes: outputs/economia/multisemilla/anual_media.csv
+                                    (año simulado, media de 5 semillas),
+                                    outputs/economia/mismo_dia_23nov.csv y
+                                    outputs/economia/error_estimacion_23nov.csv.
+                                    Una diferencia menor que la variabilidad entre
+                                    semillas se considera empate.
+                                </p>
+                            </article>
 
                         </div>
 
-                        <div id="annual-economic-insight"
-                             class="analysis-insight">
-                        </div>
-
-                        <div id="economic-table"
-                             class="table-wrapper">
-                        </div>
-
-                        <p id="annual-source"
-                           class="economic-footnote">
-                        </p>
-
-                    </article>
+                    </div>
 
 
 

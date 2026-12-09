@@ -51,9 +51,9 @@ python scripts/trazado_calles.py
 
 | Perfil | Vista | Contenido |
 |---|---|---|
-| Delegada | Supervisión operativa | Indicadores del día (animados al cambiar de selección), mapa de toda la red con las rutas, distribución de niveles, avisos, contenedores pendientes por riesgo y aplazados |
-| Delegada | Análisis económico | Pestañas: *Análisis anual* (las cuatro políticas con la más barata o el empate marcado, composición del coste), *Comparación diaria* (23-nov con y sin sensores, tabla de diferencias y precisión de la estimación) y *Simulador económico* (precio de sensores, cuotas y coste de desborde) |
-| Conductor | Mi jornada | Vehículo y horario, avisos (zona centro antes de las 11:00, descargas), mapa con paradas numeradas y lista de paradas sincronizada con el mapa |
+| Delegada | Supervisión operativa | Indicadores del día (animados al cambiar de selección), mapa de toda la red con las rutas a todo el ancho y, debajo, distribución de niveles y avisos, contenedores pendientes por riesgo y aplazados |
+| Delegada | Análisis económico | *Panel de control* con tres desplegables (escenario, residuo y política de referencia) que actualizan todo: indicadores con su variación, coste anual por política, reparto del coste, coste del 23-nov con y sin sensores, desbordes al año, indicadores del día, precisión de la estimación y ranking de políticas. *¿Compensa sensorizar?*: simulador del precio de los sensores, cuotas y coste de desborde (preguntas 4 y 6) |
+| Conductor | Mi jornada | Arriba, el mapa con las paradas numeradas y la lista de paradas sincronizada con él; después, vehículo y horario, indicadores y avisos (zona centro antes de las 11:00, descargas) |
 | Conductor | Hoja de ruta | Tabla por viajes con salidas y descargas, aplazados, descarga en PDF y CSV (de toda la jornada o de un viaje) e impresión |
 
 ## Comparativas ya calculadas (para la vista de la delegada)
@@ -82,11 +82,12 @@ sol.resumen(); sol.hoja_ruta(data_io.contenedores())
 | `frontend/js/app.js` | Estado de la aplicación, navegación, indicadores, tablas y avisos |
 | `frontend/js/map.js` | Mapas Leaflet: paradas por nivel, base, zona centro, rutas, ventanas de detalle y leyenda |
 | `frontend/js/charts.js` | Gráfico de niveles y tema común de Chart.js (tipografía, colores, tooltips) |
-| `frontend/js/economics.js` | Análisis económico: políticas, comparación diaria, error de estimación y simulador |
+| `frontend/js/economics.js` | Análisis económico: panel de control con desplegables y simulador de costes |
 | `frontend/js/export.js` | Hoja de ruta en PDF (jsPDF) y CSV, y listado de aplazados |
 | `frontend/css/tokens.css` | Variables de diseño: colores de la marca, tipografía, espacios y sombras |
 | `frontend/css/base.css`, `layout.css`, `components.css` | Estilos generales, estructura de la página y componentes comunes |
 | `frontend/css/views/*.css` | Estilos propios de cada vista (`operations`, `driver`, `sheet`, `economics`) |
+| `frontend/css/theme.css` | Aspecto final en blanco y azul: menú lateral blanco, banda azul a todo el ancho detrás de la cabecera con las primeras tarjetas flotando sobre ella, iconos con degradados de color y sombras suaves. Solo actúa en pantalla (`@media screen`): la impresión y el PDF no cambian. Los colores de los gráficos están en `charts.js` (`THEME`) y `economics.js` (`COLORS`) |
 | `frontend/css/print.css` | Versión impresa de la hoja de ruta |
 | `frontend/data/rutas/` | Rutas por calles precalculadas (ver arriba) |
 | `frontend/assets/` | Logotipo de Madre Coraje y su símbolo (también icono de la pestaña) |

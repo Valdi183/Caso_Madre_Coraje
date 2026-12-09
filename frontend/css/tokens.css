@@ -50,6 +50,10 @@
     --text-secondary: var(--gray-600);
     --text-muted: var(--gray-500);
     --text-on-brand: #ffffff;
+    --brand-ink: var(--brand-800);      /* texto en color de marca */
+    --on-brand-muted: #c6d9f2;          /* texto secundario sobre fondo de marca */
+    --surface-glass: rgba(255, 255, 255, 0.9);
+    --topbar-bg: rgba(255, 255, 255, 0.9);
 
     --border: var(--gray-200);
     --border-subtle: var(--gray-150);
@@ -65,6 +69,12 @@
     --danger: #b42e2e;
     --danger-soft: #fde8e8;
     --danger-line: #f3c4c4;
+    --success-tint: #f7fcf9;
+    --warning-tint: #fffcf3;
+    --danger-tint: #fff8f8;
+    --orange-soft: #fdf0e4;
+    --orange-line: #f6cfa9;
+    --orange-ink: #9a4d0d;
     --info: var(--brand-600);
     --info-soft: var(--brand-100);
     --info-line: var(--brand-200);

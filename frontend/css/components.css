@@ -245,7 +245,7 @@
 .kpi-icon.orange,
 .kpi-icon.red {
     color: var(--orange);
-    background: #fdf0e4;
+    background: var(--orange-soft);
 }
 
 .kpi-label {
@@ -281,7 +281,7 @@
 }
 
 .kpi-card--tint .kpi-icon {
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--surface-glass);
 }
 
 .kpi-card--brand {
@@ -291,7 +291,7 @@
 
 .kpi-card--brand .kpi-label,
 .kpi-card--brand .kpi-detail {
-    color: var(--brand-200);
+    color: var(--on-brand-muted);
 }
 
 .kpi-card--brand .kpi-value {
@@ -342,9 +342,9 @@
 }
 
 .badge.orange {
-    color: #9a4d0d;
-    background: #fdecdc;
-    border-color: #f6cfa9;
+    color: var(--orange-ink);
+    background: var(--orange-soft);
+    border-color: var(--orange-line);
 }
 
 .badge.red,
@@ -465,12 +465,12 @@
 
 .data-table .base-row td,
 .data-table .total-row td {
-    color: var(--brand-800);
+    color: var(--brand-ink);
     font-weight: 600;
 }
 
 .data-table .restricted-row {
-    background: #fffbef;
+    background: var(--warning-tint);
 }
 
 
@@ -602,7 +602,7 @@
 }
 
 .alert-item.warning {
-    background: #fffcf3;
+    background: var(--warning-tint);
     border-color: var(--warning-line);
     border-left-color: var(--level-medium);
 }
@@ -613,7 +613,7 @@
 }
 
 .alert-item.danger {
-    background: #fff8f8;
+    background: var(--danger-tint);
     border-color: var(--danger-line);
     border-left-color: var(--level-critical);
 }
@@ -624,7 +624,7 @@
 }
 
 .alert-item.success {
-    background: #f7fcf9;
+    background: var(--success-tint);
     border-color: var(--success-line);
     border-left-color: var(--level-low);
 }
@@ -786,7 +786,7 @@
 }
 
 .analysis-insight h3 {
-    color: var(--brand-800);
+    color: var(--brand-ink);
     font-size: var(--text-sm);
     font-weight: 700;
 }

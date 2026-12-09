@@ -17,10 +17,11 @@ const ChartService = (() => {
     const THEME = Object.freeze({
         font: '"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif',
         heading: 'Manrope, "DM Sans", system-ui, sans-serif',
-        ink: "#16243a",
-        muted: "#56657b",
-        grid: "#e7ecf2",
-        tooltip: "#0a2c55"
+        ink: "#0f1f3d",
+        muted: "#5b6b84",
+        grid: "#edf1f7",
+        tooltip: "#0f1f3d",
+        surface: "#ffffff"
     });
 
     function applyTheme() {
@@ -49,7 +50,7 @@ const ChartService = (() => {
         Object.assign(d.plugins.tooltip, {
             backgroundColor: THEME.tooltip,
             titleColor: "#ffffff",
-            bodyColor: "#e2ecf9",
+            bodyColor: "#dbe6f7",
             padding: 10,
             cornerRadius: 8,
             boxPadding: 4,
@@ -171,7 +172,7 @@ const ChartService = (() => {
                         level => level.color
                     ),
 
-                    borderColor: "#ffffff",
+                    borderColor: THEME.surface,
 
                     borderWidth: 3,
 

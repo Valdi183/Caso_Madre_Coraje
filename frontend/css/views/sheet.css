@@ -121,7 +121,7 @@
 }
 
 .postponed-row {
-    background: #fff8f8;
+    background: var(--danger-tint);
 }
 
 .postponed-download {

@@ -373,13 +373,12 @@ const App = (() => {
 
     function renderProfileNavigation() {
 
-        // Se muestran las vistas de los dos perfiles: así queda claro
-        // qué ve la delegada y qué ve el conductor, y se puede saltar
-        // de uno a otro desde el menú.
+        // Solo las vistas del perfil activo: el cambio de perfil se hace
+        // con el selector Delegada / Conductor de la barra superior.
         setHTML(
             "profile-navigation",
-            Object.entries(profiles).map(([key, profile]) => `
-                <div class="nav-group ${key === state.profile ? "is-current" : ""}"
+            [[state.profile, profiles[state.profile]]].map(([key, profile]) => `
+                <div class="nav-group is-current"
                      role="group"
                      aria-label="${profile.name}">
                     <span class="nav-label">
@@ -387,7 +386,7 @@ const App = (() => {
                         <span>${profile.name}</span>
                     </span>
                     ${profile.views.map(view => {
-                        const active = key === state.profile && state.view === view;
+                        const active = state.view === view;
                         return `
                         <button type="button"
                                 class="nav-item ${active ? "active" : ""}"
@@ -546,7 +545,10 @@ const App = (() => {
 
         if (view === "economics") {
 
-            EconomicsService.open(state.waste);
+            EconomicsService.open({
+                scenario: state.scenario,
+                waste: state.waste
+            });
 
         }
 

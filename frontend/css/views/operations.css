@@ -106,7 +106,7 @@
 .map-reset-button {
     width: 34px;
     height: 34px;
-    color: var(--brand-900);
+    color: var(--brand-ink);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -325,7 +325,7 @@
     align-items: center;
     gap: var(--space-2);
     margin-bottom: var(--space-3);
-    color: var(--brand-800);
+    color: var(--brand-ink);
     font-size: var(--text-xs);
     font-weight: 700;
 }
@@ -696,7 +696,47 @@
 }
 
 /* Avisos de la delegada: se muestran completos, sin barra de desplazamiento */
+/* ==========================================================
+   DISPOSICIÓN DE SUPERVISIÓN OPERATIVA
+   El mapa ocupa todo el ancho; debajo, en una misma fila, la
+   distribución del llenado y los avisos (en dos columnas), para
+   que ninguna columna deje huecos.
+========================================================== */
+
+#view-dashboard .operations-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#view-dashboard .map-container {
+    height: clamp(460px, 62vh, 720px);
+}
+
+#view-dashboard .operations-side {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 2.2fr);
+    align-items: stretch;
+}
+
 #operational-alerts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
     max-height: none;
     overflow: visible;
+}
+
+@media (max-width: 1050px) {
+    #view-dashboard .operations-side {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    #operational-alerts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #view-dashboard .map-container {
+        height: 400px;
+    }
 }

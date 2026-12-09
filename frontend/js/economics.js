@@ -15,7 +15,7 @@ const EconomicsService = (() => {
     let data = null;
     let loadingPromise = null;
     let initialized = false;
-    let activeTab = "annual";
+    let activeTab = "dashboard";
 
     const POLICIES = [
         "fija",
@@ -40,17 +40,19 @@ const EconomicsService = (() => {
 
     // Paleta de datos alineada con tokens.css (--brand-* y --data-*).
     const COLORS = {
-        green: "#2f9e68",
-        route: "#1557a3",
-        gold: "#e0a93b",
-        blue: "#8a7cc4",
-        dark: "#0a2c55",
-        muted: "#56657b",
-        grid: "#e7ecf2",
-        fija: "#9aa6b6",
-        sensores: "#8a7cc4",
-        estimacion: "#4f9fd1",
-        parcial: "#084284"
+        green: "#10b981",
+        route: "#2563eb",
+        gold: "#f59e0b",
+        blue: "#8b5cf6",
+        ink: "#0f1f3d",
+        tooltip: "#0f1f3d",
+        surface: "#ffffff",
+        muted: "#5b6b84",
+        grid: "#edf1f7",
+        fija: "#94a3b8",
+        sensores: "#8b5cf6",
+        estimacion: "#0ea5e9",
+        parcial: "#10b981"
     };
 
     const DEFAULTS = {
@@ -120,10 +122,6 @@ const EconomicsService = (() => {
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
     }
-
-    /* Variabilidad de la simulación: desviación típica del coste anual
-       entre semillas. Una diferencia de coste menor que esta no permite
-       afirmar que una política sea más barata que otra (empate técnico). */
 
     function costNoise(policy, waste = "TOTAL") {
         const row = data.multiseed.find(item =>
@@ -388,19 +386,14 @@ const EconomicsService = (() => {
 
     const TABS = [
         {
-            id: "annual",
-            label: "Análisis anual",
-            icon: "chart-column"
-        },
-        {
-            id: "daily",
-            label: "Comparación diaria",
-            icon: "calendar-days"
+            id: "dashboard",
+            label: "Panel de control",
+            icon: "layout-dashboard"
         },
         {
             id: "sensitivity",
-            label: "Simulador económico",
-            icon: "sliders-horizontal"
+            label: "¿Compensa sensorizar?",
+            icon: "scale"
         }
     ];
 
@@ -445,47 +438,17 @@ const EconomicsService = (() => {
         details.append(summary, element);
     }
 
-    function chartPanel(title, description, id, height = "") {
-        return `
-            <article class="economic-chart-panel">
-
-                <h3>${escape(title)}</h3>
-
-                <p>${escape(description)}</p>
-
-                <div class="chart-container large ${height}">
-
-                    <canvas
-                        id="${id}"
-                        role="img"
-                        aria-label="${escape(title)}">
-                    </canvas>
-
-                </div>
-
-            </article>
-        `;
-    }
-
     function setupLayout() {
 
         if (initialized) return;
 
         const root = $("view-economics");
 
-        const dailyPanel =
-            $("daily-cost-chart").closest("article.panel");
-
-        const annualPanel =
-            $("annual-cost-chart").closest("article.panel");
-
-
-
         const sensitivityPanel =
             $("sensitivity-table").closest("article.panel");
 
 
-        /* Navegación económica */
+        /* Navegación entre el panel y el simulador */
 
         const tabBar = document.createElement("div");
 
@@ -517,88 +480,14 @@ const EconomicsService = (() => {
 
         $("economics-status").after(tabBar);
 
-        const annualTab = makeTab("annual");
-        const dailyTab = makeTab("daily");
+        const dashboardTab = makeTab("dashboard");
         const sensitivityTab = makeTab("sensitivity");
 
-        root.append(
-            annualTab,
-            dailyTab,
-            sensitivityTab
-        );
+        root.append(dashboardTab, sensitivityTab);
 
-        annualTab.append(annualPanel);
-
-        dailyTab.append(dailyPanel);
+        dashboardTab.append($("econ-dashboard"));
 
         sensitivityTab.append(sensitivityPanel);
-
-        /* ==================================================
-           TARJETAS COMPARATIVAS DE POLÍTICAS
-        ================================================== */
-
-        const annualCharts =
-            $("annual-cost-chart").closest(".economic-charts");
-
-        const oldOverflowCanvas =
-            $("annual-overflow-chart") ||
-            $("pareto-chart");
-
-        if (oldOverflowCanvas) {
-
-            const existingChart =
-                Chart.getChart(oldOverflowCanvas);
-
-            if (existingChart) {
-                existingChart.destroy();
-            }
-
-            const oldPanel =
-                oldOverflowCanvas.closest(".economic-chart-panel");
-
-            if (oldPanel) {
-                oldPanel.remove();
-            }
-        }
-
-        const oldInsight = $("pareto-insight");
-
-        if (oldInsight) {
-            oldInsight.remove();
-        }
-
-        const policyPanel = document.createElement("article");
-
-        policyPanel.className =
-            "economic-chart-panel policy-comparison-panel";
-
-        policyPanel.innerHTML = `
-            <h3>Comparación de políticas de recogida</h3>
-
-            <p id="policy-comparison-subtitle">
-                Evaluación económica y operativa.
-            </p>
-
-            <div
-                id="policy-comparison-cards"
-                class="policy-comparison-grid">
-            </div>
-
-            <div class="policy-comparison-note">
-
-                <i data-lucide="info"></i>
-
-                <span>
-                    El ahorro y la reducción de desbordamientos
-                    se calculan respecto a la política de rutas fijas.
-                </span>
-
-            </div>
-        `;
-
-        annualCharts.prepend(policyPanel);
-
-
 
 
         /* Simulador económico */
@@ -624,19 +513,16 @@ const EconomicsService = (() => {
             sensitivityPanel.querySelector(".economic-footnote");
 
         if (sensitivityTitle) {
-
             sensitivityTitle.textContent =
                 "Umbrales del modelo original";
         }
 
         if (sensitivityDescription) {
-
             sensitivityDescription.textContent =
                 "Resultados de referencia con los parámetros económicos originales.";
         }
 
         if (sensitivityNote) {
-
             sensitivityNote.textContent =
                 "Fuente: outputs/economia/multisemilla/sensibilidad.csv. " +
                 "Estos umbrales no cambian con los controles. " +
@@ -646,19 +532,6 @@ const EconomicsService = (() => {
                 "a cero no basta para alcanzar el equilibrio " +
                 "en esa comparación.";
         }
-
-
-        /* Tablas desplegables */
-
-        wrapTable(
-            "economic-table",
-            "Consultar resultados económicos completos"
-        );
-
-        wrapTable(
-            "estimation-table",
-            "Consultar la tabla de errores de estimación"
-        );
 
         wrapTable(
             "sensitivity-table",
@@ -695,14 +568,14 @@ const EconomicsService = (() => {
 
             button.classList.toggle("active", selected);
 
-            button.setAttribute(
-                "aria-selected",
-                String(selected)
-            );
+            button.setAttribute("aria-selected", String(selected));
+
+            button.tabIndex = selected ? 0 : -1;
         });
 
         safeRender();
     }
+
 
 
     /* ======================================================
@@ -784,7 +657,7 @@ const EconomicsService = (() => {
 
                 tooltip: {
 
-                    backgroundColor: COLORS.dark,
+                    backgroundColor: COLORS.tooltip,
 
                     padding: 12,
 
@@ -855,9 +728,6 @@ const EconomicsService = (() => {
         };
     }
 
-
-    /* Etiquetas de valores */
-
     function valueLabels({
         stacked = false,
         horizontal = false,
@@ -876,7 +746,7 @@ const EconomicsService = (() => {
 
                 ctx.font = "600 11px DM Sans, sans-serif";
 
-                ctx.fillStyle = COLORS.dark;
+                ctx.fillStyle = COLORS.ink;
 
                 const visible = chart.data.datasets
                     .map((dataset, index) => index)
@@ -975,18 +845,15 @@ const EconomicsService = (() => {
 
 
     /* ======================================================
-       06. COMPARACIÓN DIARIA
+       06. INDICADORES DEL 23 DE NOVIEMBRE
     ====================================================== */
-
-    /* Tabla comparativa del mismo día: con sensores frente a estimación.
-       better: "lower" si un valor menor es mejor; null si no se compara. */
 
     function minutesOf(time) {
         const match = String(time || "").match(/^(\d{1,2}):(\d{2})$/);
         return match ? Number(match[1]) * 60 + Number(match[2]) : null;
     }
 
-    function compareTable(a, b) {
+    function compareTable(a, b, selected = 0) {
 
         const rows = [
             { label: "Contenedores recogidos", field: "contenedores", decimals: 0 },
@@ -1027,7 +894,9 @@ const EconomicsService = (() => {
                 : null;
 
             const cell = (side, raw) => `
-                <td class="numeric${best === side ? " is-better" : ""}">
+                <td class="numeric${best === side ? " is-better" : ""}${
+                    (side === "a" ? 1 : 2) === selected ? " is-selected" : ""
+                }">
                     ${show(row, raw)}
                 </td>`;
 
@@ -1047,8 +916,8 @@ const EconomicsService = (() => {
                 <thead>
                     <tr>
                         <th scope="col">Indicador</th>
-                        <th scope="col" class="numeric">Con sensores</th>
-                        <th scope="col" class="numeric">Sin sensores</th>
+                        <th scope="col" class="numeric${selected === 1 ? " is-selected" : ""}">Con sensores</th>
+                        <th scope="col" class="numeric${selected === 2 ? " is-selected" : ""}">Sin sensores</th>
                         <th scope="col" class="numeric">Diferencia</th>
                     </tr>
                 </thead>
@@ -1056,160 +925,9 @@ const EconomicsService = (() => {
             </table>`;
     }
 
-    function renderDaily() {
-
-        const waste = $("economic-daily-waste").value;
-
-        const rows = data.daily.filter(
-            row => row.tipo === waste
-        );
-
-        const sensors = rows.find(
-            row => String(row.escenario).startsWith("1")
-        );
-
-        const estimation = rows.find(
-            row => String(row.escenario).startsWith("2")
-        );
-
-        if (!sensors || !estimation) {
-
-            throw new Error(
-                "Faltan datos diarios."
-            );
-        }
-
-        const selected = [sensors, estimation];
-
-        const a = metric(sensors, "coste_total");
-
-        const b = metric(estimation, "coste_total");
-
-        const difference = b - a;
-
-        html(
-            "daily-economic-kpis",
-
-            card(
-                "Con sensores",
-                money(a),
-                "Ruta + coste esperado de desbordes",
-                "radio"
-            ) +
-
-            card(
-                "Sin sensores",
-                money(b),
-                "Ruta + coste esperado de desbordes",
-                "calculator"
-            ) +
-
-            card(
-                "Diferencia de coste",
-                `${signed(difference)} €`,
-                "Sin sensores menos con sensores",
-                "arrow-left-right"
-            )
-        );
-
-        createChart("daily-cost-chart", {
-
-            type: "bar",
-
-            data: {
-
-                labels: [
-                    "Con sensores",
-                    "Sin sensores"
-                ],
-
-                datasets: [
-
-                    {
-                        label: "Coste de ruta",
-
-                        data: selected.map(row =>
-                            metric(row, "coste_ruta")
-                        ),
-
-                        backgroundColor: COLORS.route,
-
-                        borderRadius: 4,
-
-                        maxBarThickness: 85
-                    },
-
-                    {
-                        label: "Coste esperado de desbordes",
-
-                        data: selected.map(row =>
-                            metric(row, "coste_desbordes")
-                        ),
-
-                        backgroundColor: COLORS.gold,
-
-                        borderRadius: 4,
-
-                        maxBarThickness: 85
-                    }
-                ]
-            },
-
-            options: chartOptions({
-                stacked: true
-            }),
-
-            plugins: [
-
-                valueLabels({
-                    stacked: true
-                })
-            ]
-        });
-
-        const best =
-            difference > 0
-
-                ? "Con sensores"
-
-                : difference < 0
-
-                    ? "Sin sensores"
-
-                    : "Mismo coste";
-
-        html(
-            "daily-economic-insight",
-
-            insight(
-
-                difference === 0
-
-                    ? best
-
-                    : `${best}: menor coste diario`,
-
-                `La diferencia asciende a ${
-                    money(Math.abs(difference))
-                }. Ambos planes se evalúan utilizando ` +
-
-                "las lecturas de los sensores como referencia. " +
-                "La inversión anual en sensorización no está " +
-                "incluida en esta comparación.",
-
-                "lightbulb"
-            )
-        );
-
-        html(
-            "daily-economic-table",
-            compareTable(sensors, estimation)
-        );
-    }
-
 
     /* ======================================================
-       07. RESULTADOS ANUALES
+       07. DATOS ANUALES
     ====================================================== */
 
     function getAnnualRows(waste, method) {
@@ -1246,1243 +964,790 @@ const EconomicsService = (() => {
         );
     }
 
-    function renderAnnual() {
 
-        const waste = $("economic-annual-waste").value;
+    /* ======================================================
+       08. PANEL DE CONTROL ECONÓMICO
+       Tres desplegables (escenario, residuo y política de
+       referencia) gobiernan todos los indicadores y gráficos.
+    ====================================================== */
 
-        const method = "multiseed";
+    // Cada escenario del día corresponde a una política anual.
+    const SCENARIO_POLICY = { 1: "sensores", 2: "estimacion" };
 
-        const mean = true;
+    const SCENARIO_LABEL = { 1: "Con sensores", 2: "Sin sensores" };
 
-        const rows = getAnnualRows(waste, method);
+    const WASTE_LABEL = {
+        TOTAL: "textil y aceite",
+        TEX: "textil",
+        ACE: "aceite"
+    };
 
-        const best = rows[0];
+    const COST_PARTS = [
+        { field: "coste_rutas", label: "Rutas", color: COLORS.route },
+        { field: "coste_desbordes", label: "Desbordes", color: COLORS.gold },
+        { field: "coste_sensores", label: "Sensores", color: COLORS.blue }
+    ];
 
-        const tied = rows.filter(row =>
-            metric(row, "coste_total") -
-            metric(best, "coste_total") <=
-            costTolerance(best.politica, row.politica, waste)
+    const kpiMemory = new Map();
+
+    function readFilters() {
+        return {
+            scenario: Number($("econ-scenario").value) === 2 ? 2 : 1,
+            waste: $("econ-waste").value || "TOTAL",
+            reference: $("econ-reference").value || "fija"
+        };
+    }
+
+    function euros(value) {
+        return `${fmt(value, 0)} €`;
+    }
+
+    function rgba(hex, alpha) {
+        const n = parseInt(hex.slice(1), 16);
+        return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+
+    // La leyenda usa el color pleno de cada serie aunque algunas barras
+    // vayan atenuadas para resaltar el escenario.
+    function solidLegend(options, colors) {
+        options.plugins.legend.labels.generateLabels = chart =>
+            Chart.defaults.plugins.legend.labels.generateLabels(chart)
+                .map((item, index) => ({
+                    ...item,
+                    fillStyle: colors[index],
+                    strokeStyle: colors[index]
+                }));
+        return options;
+    }
+
+    function reduceMotion() {
+        return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function annualRow(policy, waste) {
+
+        const row = data.multiseed.find(item =>
+            item.politica === policy && item.tipo === waste
         );
 
-        const fixed = rows.find(
-            row => row.politica === "fija"
-        );
-
-        const partial = rows.find(
-            row => row.politica === "parcial"
-        );
-
-        const estimation = rows.find(
-            row => row.politica === "estimacion"
-        );
-
-        const saving =
-            metric(fixed, "coste_total") -
-            metric(best, "coste_total");
-
-        const savingPct = reduction(
-            metric(fixed, "coste_total"),
-            metric(best, "coste_total")
-        );
-
-        const overflowReduction = reduction(
-            metric(fixed, "desbordes"),
-            metric(best, "desbordes")
-        );
-
-        html(
-            "economic-kpis",
-
-            card(
-                "Política de menor coste",
-
-                tied.length > 1
-
-                    ? "Empate técnico"
-
-                    : LABELS[best.politica],
-
-                tied.length > 1
-
-                    ? tied.map(row => SHORT_LABELS[row.politica]).join(" ≈ ") +
-                      " · diferencia menor que la variabilidad"
-
-                    : mean
-
-                        ? "Según la media multisemilla"
-
-                        : "Según la simulación individual",
-
-                "target"
-            ) +
-
-            card(
-                mean
-
-                    ? "Coste anual mínimo medio"
-
-                    : "Coste anual mínimo",
-
-                money(best.coste_total),
-
-                "Rutas, desbordes y sensores",
-
-                "euro"
-            ) +
-
-            card(
-                "Ahorro frente a rutas fijas",
-
-                money(saving),
-
-                `${pct(savingPct)} de reducción`,
-
-                "trending-down"
-            ) +
-
-            card(
-                "Reducción de desbordes",
-
-                pct(overflowReduction),
-
-                "Política de menor coste frente a fija",
-
-                "shield-check"
-            )
-        );
-
-
-        /* Representación visual de las políticas */
-
-        renderPolicyCards(rows, mean);
-
-        renderAnnualCosts(rows);
-
-
-        /* Interpretación de resultados */
-
-        const difference =
-            metric(partial, "coste_total") -
-            metric(estimation, "coste_total");
-
-        let costDescription;
-
-        const tolerance = costTolerance("parcial", "estimacion", waste);
-
-        if (metric(partial, "coste_sensores") === 0) {
-
-            costDescription =
-                "En este residuo la política parcial no instala " +
-                "ningún sensor: es la misma política que la estimación " +
-                "sin sensores y su coste coincide.";
-
-        } else if (Math.abs(difference) <= tolerance) {
-
-            costDescription =
-                `La diferencia entre la política parcial y la ` +
-                `estimación sin sensores (${money(Math.abs(difference))} ` +
-                `al año) es menor que la variabilidad de la simulación ` +
-                `(±${money(tolerance)}): ambas son equivalentes en coste.`;
-
-        } else if (Math.abs(difference) < 0.005) {
-
-            costDescription =
-                "La política parcial y la estimación sin sensores " +
-                "presentan prácticamente el mismo coste anual.";
-
-        } else if (difference < 0) {
-
-            costDescription =
-                `La política parcial reduce el coste anual en ${
-                    money(-difference)
-                } respecto a la estimación sin sensores.`;
-
-        } else {
-
-            costDescription =
-                `La política parcial incrementa el coste anual en ${
-                    money(difference)
-                } respecto a la estimación sin sensores.`;
+        if (!row) {
+            throw new Error(`Falta la política ${policy} para ${waste}.`);
         }
 
-        html(
-            "annual-economic-insight",
-
-            insight(
-                "Estimación frente a sensorización parcial",
-
-                costDescription + " " +
-
-                `Sus desbordamientos ${
-                    mean ? "medios" : "simulados"
-                } son ${fmt(partial.desbordes, mean ? 1 : 0)}, ` +
-
-                `frente a ${
-                    fmt(estimation.desbordes, mean ? 1 : 0)
-                }. ` +
-
-                (
-                    mean
-
-                        ? "Consulta la robustez antes de interpretar las diferencias."
-
-                        : "El resultado depende de la ejecución seleccionada."
-                ),
-
-                "lightbulb"
-            )
-        );
-
-        const headers = [
-            "Política",
-            "Visitas",
-            "Km",
-            "Coste rutas",
-            "Desbordes",
-            "Coste desbordes",
-            "Coste sensores",
-            "Coste total",
-            mean ? "Desv. típica" : "Nº sensores"
-        ];
-
-        html(
-            "economic-table",
-
-            table(
-
-                headers,
-
-                rows.map(row => [
-                    LABELS[row.politica],
-
-                    fmt(row.visitas, mean ? 1 : 0),
-
-                    fmt(row.km, 1),
-
-                    money(row.coste_rutas),
-
-                    fmt(row.desbordes, mean ? 1 : 0),
-
-                    money(row.coste_desbordes),
-
-                    money(row.coste_sensores),
-
-                    money(row.coste_total),
-
-                    mean
-
-                        ? money(row.coste_total_sd)
-
-                        : fmt(row.sensores)
-                ])
-            )
-        );
-
-        text(
-            "annual-source",
-
-            mean
-
-                ? "Fuente: multisemilla/anual_media.csv. " +
-                  "Medias de las ejecuciones simuladas."
-
-                : "Fuente: anual.csv. Simulación individual."
-        );
+        return row;
     }
 
+    /* Plan del 23-nov de un escenario. Con "textil y aceite" se suman
+       los dos vehículos; la hora de fin es la del último en terminar. */
 
-    /* ======================================================
-       08. TARJETAS COMPARATIVAS DE POLÍTICAS
-    ====================================================== */
+    function dailyRow(scenario, waste) {
 
-    function renderPolicyCards(rows, mean) {
-
-        const fixed = rows.find(
-            row => row.politica === "fija"
-        );
-
-        const minCost = Math.min(
-            ...rows.map(row =>
-                metric(row, "coste_total")
-            )
-        );
-
-        const minOverflows = Math.min(
-            ...rows.map(row =>
-                metric(row, "desbordes")
-            )
-        );
-
-        const fixedCost = metric(
-            fixed,
-            "coste_total"
-        );
-
-        const fixedOverflows = metric(
-            fixed,
-            "desbordes"
-        );
-
-        const notes = {
-
-            fija:
-                "Sistema de referencia",
-
-            sensores:
-                "Medición de todos los contenedores",
-
-            estimacion:
-                "Estimación del llenado",
-
-            parcial:
-                "Sensores en puntos seleccionados"
-        };
-
-        text(
-            "policy-comparison-subtitle",
-
-            mean
-
-                ? "Resultados medios anuales · Ordenados por coste"
-
-                : "Simulación individual · Ordenados por coste"
-        );
-
-        // Políticas cuyo coste no se distingue del mínimo (empate técnico).
-        const cheapestRow = rows.find(item =>
-            metric(item, "coste_total") === minCost
-        );
-
-        const tiedCount = rows.filter(item =>
-            metric(item, "coste_total") - minCost <=
-            Math.max(
-                0.005,
-                costTolerance(cheapestRow.politica, item.politica, item.tipo)
-            )
-        ).length;
-
-        html(
-            "policy-comparison-cards",
-
-            rows.map(row => {
-
-                const policy = row.politica;
-
-                const cost = metric(
-                    row,
-                    "coste_total"
-                );
-
-                const overflows = metric(
-                    row,
-                    "desbordes"
-                );
-
-                const saving = fixedCost - cost;
-
-                const savingPercent = reduction(
-                    fixedCost,
-                    cost
-                );
-
-                const decrease = reduction(
-                    fixedOverflows,
-                    overflows
-                );
-
-                const bar = Math.max(
-                    0,
-                    Math.min(100, decrease ?? 0)
-                );
-
-                const cheapest = rows.find(item =>
-                    metric(item, "coste_total") === minCost
-                );
-
-                const best =
-                    cost - minCost <=
-                    Math.max(
-                        0.005,
-                        costTolerance(cheapest.politica, policy, row.tipo)
-                    );
-
-                const bestOverflows =
-                    Math.abs(overflows - minOverflows) < 0.005;
-
-                let badge = "";
-
-                if (best) {
-
-                    badge = `
-                        <span class="policy-card-badge">
-
-                            <i data-lucide="check-circle"></i>
-
-                            ${
-                                tiedCount > 1
-                                    ? "Empate en coste"
-                                    : mean
-                                        ? "Menor coste medio"
-                                        : "Menor coste"
-                            }
-
-                        </span>
-                    `;
-
-                } else if (bestOverflows) {
-
-                    badge = `
-                        <span class="policy-card-badge">
-
-                            <i data-lucide="shield-check"></i>
-
-                            Menos desbordamientos
-
-                        </span>
-                    `;
-                }
-
-                return `
-                    <article
-                        class="policy-card ${best ? "is-best" : ""}"
-                        data-policy="${escape(policy)}">
-
-                        <div class="policy-card-header">
-
-                            <span class="policy-card-dot"></span>
-
-                            <div class="policy-card-title">
-
-                                <h4>
-                                    ${escape(LABELS[policy])}
-                                </h4>
-
-                                <p>
-                                    ${escape(notes[policy])}
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                        ${badge}
-
-                        <div class="policy-card-cost">
-
-                            <strong>
-                                ${money(cost)}
-                            </strong>
-
-                            <span>
-                                ${
-                                    mean
-                                        ? "Coste anual medio"
-                                        : "Coste anual"
-                                }
-                            </span>
-
-                        </div>
-
-                        <div class="policy-card-metrics">
-
-                            <div class="policy-card-metric">
-
-                                <span>
-                                    Desbordamientos anuales
-                                </span>
-
-                                <strong>
-                                    ${fmt(overflows, mean ? 1 : 0)}
-                                </strong>
-
-                            </div>
-
-                            <div class="policy-card-metric">
-
-                                <span>
-                                    ${
-                                        saving < 0
-                                            ? "Sobrecoste"
-                                            : "Ahorro"
-                                    } frente a rutas fijas
-                                </span>
-
-                                <strong class="${
-                                    saving < 0
-
-                                        ? "extra-cost"
-
-                                        : saving > 0
-
-                                            ? "saving"
-
-                                            : ""
-                                }">
-
-                                    ${money(Math.abs(saving))}
-
-                                </strong>
-
-                                <span>
-                                    ${
-                                        savingPercent === null
-                                            ? "—"
-                                            : pct(Math.abs(savingPercent))
-                                    }
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                        <div class="policy-card-progress">
-
-                            <div class="policy-progress-heading">
-
-                                <span>
-
-                                    ${
-                                        decrease !== null &&
-                                        decrease < 0
-
-                                            ? "Aumento de desbordamientos"
-
-                                            : "Reducción de desbordamientos"
-                                    }
-
-                                </span>
-
-                                <strong>
-
-                                    ${
-                                        pct(
-                                            decrease === null
-                                                ? null
-                                                : Math.abs(decrease)
-                                        )
-                                    }
-
-                                </strong>
-
-                            </div>
-
-                            <div
-                                class="policy-progress-track"
-                                role="img"
-                                aria-label="${
-                                    escape(
-                                        decrease === null
-                                            ? "Reducción no calculable"
-                                            : `Reducción: ${pct(decrease)}`
-                                    )
-                                }">
-
-                                <div
-                                    class="policy-progress-fill"
-                                    style="width:${bar}%">
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </article>
-                `;
-
-            }).join("")
-        );
-    }
-
-
-    /* ======================================================
-       09. COMPOSICIÓN DEL COSTE ANUAL
-    ====================================================== */
-
-    function renderAnnualCosts(rows) {
-
-        const options = chartOptions({
-            stacked: true,
-            horizontal: true
-        });
-
-        options.scales.x.grace = "25%";
-
-        createChart("annual-cost-chart", {
-
-            type: "bar",
-
-            data: {
-
-                labels: rows.map(
-                    row => SHORT_LABELS[row.politica]
-                ),
-
-                datasets: [
-
-                    {
-                        label: "Rutas",
-
-                        data: rows.map(row =>
-                            metric(row, "coste_rutas")
-                        ),
-
-                        backgroundColor: COLORS.route,
-
-                        borderRadius: 4,
-
-                        barPercentage: 0.72,
-
-                        categoryPercentage: 0.82,
-
-                        maxBarThickness: 58
-                    },
-
-                    {
-                        label: "Desbordes",
-
-                        data: rows.map(row =>
-                            metric(row, "coste_desbordes")
-                        ),
-
-                        backgroundColor: COLORS.gold,
-
-                        borderRadius: 4,
-
-                        barPercentage: 0.72,
-
-                        categoryPercentage: 0.82,
-
-                        maxBarThickness: 58
-                    },
-
-                    {
-                        label: "Sensores",
-
-                        data: rows.map(row =>
-                            metric(row, "coste_sensores")
-                        ),
-
-                        backgroundColor: COLORS.blue,
-
-                        borderRadius: 4,
-
-                        barPercentage: 0.72,
-
-                        categoryPercentage: 0.82,
-
-                        maxBarThickness: 58
-                    }
-                ]
-            },
-
-            options,
-
-            plugins: [
-
-                valueLabels({
-                    stacked: true,
-                    horizontal: true
-                })
-            ]
-        });
-    }
-
-
-    /* ======================================================
-       10. ROBUSTEZ ENTRE SEMILLAS
-    ====================================================== */
-
-    function renderRobustness() {
-
-        const rows = [...data.robustness].sort(
-
-            (a, b) =>
-                Number(a.semilla) - Number(b.semilla)
-        );
-
-        html(
-            "seed-list",
-
-            rows.map(row => `
-                <div class="seed-chip">
-
-                    <span>Semilla</span>
-
-                    <strong>
-                        ${escape(row.semilla)}
-                    </strong>
-
-                </div>
-            `).join("")
-        );
-
-        text(
-            "seed-note",
-
-            `Las ${rows.length} semillas permiten realizar una ` +
-
-            "evaluación de robustez, pero no garantizan por sí " +
-
-            "solas la generalización estadística."
-        );
-
-        const values = rows.map(
-            row => metric(row, "parcial")
-        );
-
-        if (!values.length) {
-
-            throw new Error(
-                "No hay semillas disponibles."
-            );
-        }
-
-        const average =
-            values.reduce((a, b) => a + b, 0) /
-            values.length;
-
-        const tolerance = 0.005;
-
-        const cheaper = values.filter(
-            v => v < -tolerance
-        ).length;
-
-        const moreExpensive = values.filter(
-            v => v > tolerance
-        ).length;
-
-        const equal =
-            values.length - cheaper - moreExpensive;
-
-        html(
-            "robustness-kpis",
-
-            card(
-                "Parcial más económica",
-
-                `${cheaper}/${values.length}`,
-
-                "Semillas con menor coste",
-
-                "trending-down"
-            ) +
-
-            card(
-                "Parcial más costosa",
-
-                `${moreExpensive}/${values.length}`,
-
-                "Semillas con mayor coste",
-
-                "trending-up"
-            ) +
-
-            card(
-                "Diferencia media",
-
-                `${signed(average)} €`,
-
-                "Parcial menos estimación",
-
-                "activity"
-            )
-        );
-
-
-        /* Línea horizontal de la media */
-
-        const averageLine = {
-
-            id: "economicAverageLine",
-
-            afterDatasetsDraw(chart) {
-
-                const {
-                    ctx,
-                    chartArea,
-                    scales
-                } = chart;
-
-                const y =
-                    scales.y.getPixelForValue(average);
-
-                ctx.save();
-
-                ctx.strokeStyle = COLORS.parcial;
-
-                ctx.lineWidth = 2;
-
-                ctx.setLineDash([6, 4]);
-
-                ctx.beginPath();
-
-                ctx.moveTo(chartArea.left, y);
-
-                ctx.lineTo(chartArea.right, y);
-
-                ctx.stroke();
-
-                ctx.restore();
-            }
-        };
-
-        const options = chartOptions({
-            legend: false
-        });
-
-        options.scales.y.grace = "20%";
-
-        options.plugins.subtitle = {
-
-            display: true,
-
-            text:
-                `Línea azul discontinua: media ${signed(average)} €`,
-
-            color: COLORS.dark,
-
-            padding: {
-                bottom: 12
-            },
-
-            font: {
-                size: 12,
-                weight: "600"
-            }
-        };
-
-        options.scales.y.grid.color = context =>
-
-            context.tick.value === 0
-
-                ? COLORS.fija
-
-                : COLORS.grid;
-
-        options.scales.y.grid.lineWidth = context =>
-
-            context.tick.value === 0 ? 2 : 1;
-
-        createChart("robustness-chart", {
-
-            type: "bar",
-
-            data: {
-
-                labels: rows.map(
-                    row => `Semilla ${row.semilla}`
-                ),
-
-                datasets: [
-
-                    {
-                        label: "Parcial − estimación",
-
-                        data: values,
-
-                        backgroundColor: values.map(value =>
-
-                            value < -tolerance
-
-                                ? COLORS.green
-
-                                : value > tolerance
-
-                                    ? COLORS.gold
-
-                                    : COLORS.fija
-                        ),
-
-                        borderRadius: 5,
-
-                        maxBarThickness: 55
-                    }
-                ]
-            },
-
-            options,
-
-            plugins: [
-
-                valueLabels({
-
-                    formatter: value =>
-                        `${signed(value, 1)} €`
-                }),
-
-                averageLine
-            ]
-        });
-
-        html(
-            "robustness-insight",
-
-            insight(
-                "La ventaja económica no es uniforme",
-
-                `La política parcial es más barata en ` +
-
-                `${cheaper} de ${values.length} semillas, ` +
-
-                `más costosa en ${moreExpensive} ` +
-
-                `y empata en ${equal}. ` +
-
-                "La línea azul discontinua representa la " +
-                "diferencia media. " +
-
-                "Un menor coste medio no implica que la política " +
-
-                "sea más económica en todas las ejecuciones.",
-
-                "activity"
-            )
-        );
-
-        renderVariation();
-    }
-
-
-    /* ======================================================
-       11. ESTABILIDAD ECONÓMICA POR POLÍTICA
-    ====================================================== */
-
-    function renderVariation() {
-
-        const rows = getAnnualRows(
-            "TOTAL",
-            "multiseed"
-        ).map(row => {
-
-            const mean = metric(
-                row,
-                "coste_total"
-            );
-
-            const sd = metric(
-                row,
-                "coste_total_sd"
-            );
-
-            if (mean <= 0 || sd < 0) {
-
-                throw new Error(
-                    "Datos no válidos para el coeficiente de variación."
-                );
-            }
-
-            return {
-
-                policy: row.politica,
-
-                mean,
-
-                sd,
-
-                cv: 100 * sd / mean
-            };
-
-        }).sort((a, b) => a.cv - b.cv);
-
-        const options = chartOptions({
-
-            horizontal: true,
-
-            currency: false,
-
-            legend: false,
-
-            suffix: " %"
-        });
-
-        options.scales.x.min = 0;
-
-        options.scales.x.grace = "25%";
-
-        options.scales.x.title = {
-
-            display: true,
-
-            text: "Coeficiente de variación (%)"
-        };
-
-        options.scales.x.ticks.callback = value =>
-            `${fmt(value, 2)} %`;
-
-        options.plugins.tooltip.callbacks.label = context => {
-
-            const row = rows[context.dataIndex];
-
-            return [
-
-                `Variabilidad relativa: ${fmt(row.cv, 2)} %`,
-
-                `Coste medio: ${money(row.mean)}`,
-
-                `Desviación típica: ${money(row.sd)}`
-            ];
-        };
-
-        createChart("variation-chart", {
-
-            type: "bar",
-
-            data: {
-
-                labels: rows.map(
-                    row => LABELS[row.policy]
-                ),
-
-                datasets: [
-
-                    {
-                        label: "Coeficiente de variación",
-
-                        data: rows.map(
-                            row => row.cv
-                        ),
-
-                        backgroundColor: rows.map(
-                            row => COLORS[row.policy]
-                        ),
-
-                        borderRadius: 5,
-
-                        maxBarThickness: 42
-                    }
-                ]
-            },
-
-            options,
-
-            plugins: [
-
-                valueLabels({
-
-                    horizontal: true,
-
-                    formatter: value =>
-                        `${fmt(value, 2)} %`
-                })
-            ]
-        });
-
-        const stable = rows[0];
-
-        const variable = rows[rows.length - 1];
-
-        const byCost = [...rows].sort(
-            (a, b) => a.mean - b.mean
-        );
-
-        const cheapest = byCost[0];
-
-        const cheapestTied = byCost.filter(row =>
-            row.mean - cheapest.mean <=
-            Math.max(row.sd, cheapest.sd)
-        );
-
-        const cheapestText = cheapestTied.length > 1
-
-            ? `Las políticas de menor coste medio (${
-                  new Intl.ListFormat("es", { type: "conjunction" })
-                      .format(cheapestTied.map(row => LABELS[row.policy]))
-              }) están empatadas: su diferencia es menor que la ` +
-              "desviación típica entre semillas. "
-
-            : `La política de menor coste medio es ` +
-              `${LABELS[cheapest.policy]}. `;
-
-        html(
-            "variation-insight",
-
-            insight(
-                "Estabilidad frente a rentabilidad",
-
-                `${LABELS[stable.policy]} presenta la menor ` +
-
-                `variabilidad relativa (${fmt(stable.cv, 2)} %), ` +
-
-                `mientras que ${LABELS[variable.policy]} ` +
-
-                `presenta la mayor (${fmt(variable.cv, 2)} %). ` +
-
-                cheapestText +
-
-                "Una política más estable no tiene por qué " +
-
-                "ser la más económica. Estas conclusiones " +
-
-                "describen las semillas evaluadas.",
-
-                "activity"
-            )
-        );
-
-        html(
-            "variation-table",
-
-            table(
-
-                [
-                    "Política",
-                    "Coste medio anual",
-                    "Desviación típica",
-                    "Coeficiente de variación"
-                ],
-
-                rows.map(row => [
-
-                    LABELS[row.policy],
-
-                    money(row.mean),
-
-                    money(row.sd),
-
-                    `${fmt(row.cv, 2)} %`
-                ])
-            )
-        );
-    }
-
-
-    /* ======================================================
-       12. CALIDAD DEL MODELO DE ESTIMACIÓN
-    ====================================================== */
-
-    function renderEstimation() {
-
-        const order = { TEX: 0, ACE: 1 };
-
-        const rows = [...data.estimation].sort(
-            (a, b) => (order[a.tipo] ?? 9) - (order[b.tipo] ?? 9)
+        const rows = data.daily.filter(row =>
+            String(row.escenario).startsWith(String(scenario)) &&
+            (waste === "TOTAL" || row.tipo === waste)
         );
 
         if (!rows.length) {
-            throw new Error("No hay resultados de estimación.");
+            throw new Error("Faltan datos del 23 de noviembre.");
         }
 
-        const name = tipo => tipo === "ACE"
-            ? "Aceite"
-            : tipo === "TEX" ? "Textil" : tipo;
+        if (rows.length === 1) return rows[0];
 
-        const selected = $("economic-daily-waste")?.value;
+        const sum = field => rows.reduce((total, row) => total + metric(row, field), 0);
 
-        const maxError = Math.max(
-            ...rows.map(row => metric(row, "error_max_pp")),
-            1
+        const lastEnd = rows
+            .map(row => row.hora_fin)
+            .sort((a, b) => minutesOf(a) - minutesOf(b))
+            .pop();
+
+        return {
+            tipo: "TOTAL",
+            escenario: rows[0].escenario,
+            contenedores: sum("contenedores"),
+            viajes: sum("viajes"),
+            kg_plan: sum("kg_plan"),
+            km: sum("km"),
+            hora_fin: lastEnd,
+            coste_ruta: sum("coste_ruta"),
+            desbordes_esperados_reales: sum("desbordes_esperados_reales"),
+            coste_desbordes: sum("coste_desbordes"),
+            coste_total: sum("coste_total")
+        };
+    }
+
+    /* Políticas empatadas con la más barata (diferencia menor que la
+       variabilidad entre semillas). */
+
+    function cheapest(waste) {
+
+        const rows = getAnnualRows(waste, "multiseed");
+        const best = rows[0];
+
+        const tied = rows.filter(row =>
+            Math.abs(metric(row, "coste_total") - metric(best, "coste_total")) <=
+            Math.max(0.005, costTolerance(best.politica, row.politica, waste))
         );
 
-        html("estimation-cards", rows.map(row => {
+        return { rows, best, tied };
+    }
+
+
+    /* ---------- Variación frente a la referencia ---------- */
+
+    function deltaBadge(diff, {
+        unit = " €",
+        decimals = 0,
+        relative = null,
+        vs = "",
+        lowerIsBetter = true
+    } = {}) {
+
+        if (diff === null || !Number.isFinite(diff)) return "";
+
+        const tiny = Math.abs(diff) < 0.5 * Math.pow(10, -decimals);
+
+        const state = tiny
+            ? "is-neutral"
+            : (diff < 0) === lowerIsBetter ? "is-good" : "is-bad";
+
+        const icon = tiny
+            ? "equal"
+            : diff < 0 ? "trending-down" : "trending-up";
+
+        const rel = relative !== null && Number.isFinite(relative) && !tiny
+            ? ` (${signed(relative, 0)} %)`
+            : "";
+
+        return `
+            <span class="econ-delta ${state}">
+                <i data-lucide="${icon}"></i>${escape(`${signed(diff, decimals)}${unit}${rel}`)}
+            </span>
+            <small class="econ-delta-label">${escape(vs)}</small>`;
+    }
+
+    function referenceBadge() {
+        return `
+            <span class="econ-delta is-neutral">
+                <i data-lucide="flag"></i>Política de referencia
+            </span>`;
+    }
+
+    function kpiTile({ key, scope, label, value, number, decimals = 0, suffix = "", icon, delta, primary = false }) {
+        return `
+            <article class="econ-kpi${primary ? " is-primary" : ""}">
+                <div class="econ-kpi-top">
+                    <span class="econ-kpi-icon"><i data-lucide="${icon}"></i></span>
+                    <span class="econ-kpi-scope">${escape(scope)}</span>
+                </div>
+                <span class="econ-kpi-label">${escape(label)}</span>
+                <strong class="econ-kpi-value"
+                        data-key="${key}"
+                        data-value="${number}"
+                        data-decimals="${decimals}"
+                        data-suffix="${escape(suffix)}">${escape(value)}</strong>
+                <div class="econ-kpi-delta">${delta || ""}</div>
+            </article>`;
+    }
+
+    /* Recuento animado de las cifras al cambiar un desplegable. */
+
+    function animateKpis() {
+
+        document.querySelectorAll("#econ-kpis [data-key]").forEach(element => {
+
+            const key = element.dataset.key;
+            const to = Number(element.dataset.value);
+            const from = kpiMemory.has(key) ? kpiMemory.get(key) : 0;
+            const decimals = Number(element.dataset.decimals) || 0;
+            const suffix = element.dataset.suffix || "";
+            const final = element.textContent;
+
+            kpiMemory.set(key, to);
+
+            if (!Number.isFinite(to) || from === to || reduceMotion()) return;
+
+            const start = performance.now();
+
+            const step = now => {
+                const t = Math.min(1, (now - start) / 700);
+                const eased = 1 - Math.pow(1 - t, 3);
+                element.textContent = t < 1
+                    ? `${fmt(from + (to - from) * eased, decimals)}${suffix}`
+                    : final;
+                if (t < 1) requestAnimationFrame(step);
+            };
+
+            requestAnimationFrame(step);
+        });
+    }
+
+
+    /* ---------- Gráficos que se actualizan sin recrearse ---------- */
+
+    function upsertChart(id, config) {
+
+        const canvas = $(id);
+
+        if (!canvas) return null;
+
+        const chart = Chart.getChart(canvas);
+
+        if (!chart || chart.config.type !== config.type) {
+            return createChart(id, config);
+        }
+
+        chart.data.labels = config.data.labels;
+
+        config.data.datasets.forEach((dataset, index) => {
+            if (chart.data.datasets[index]) {
+                Object.assign(chart.data.datasets[index], dataset);
+            } else {
+                chart.data.datasets.push(dataset);
+            }
+        });
+
+        chart.data.datasets.length = config.data.datasets.length;
+        chart.options = config.options;
+        chart.update();
+
+        return chart;
+    }
+
+    // Bigotes de ±1 desviación típica en barras horizontales.
+    const errorBars = {
+        id: "econErrorBars",
+        afterDatasetsDraw(chart) {
+            const dataset = chart.data.datasets[0];
+            if (!dataset?.sd) return;
+            const { ctx, scales: { x } } = chart;
+            ctx.save();
+            ctx.strokeStyle = COLORS.ink;
+            ctx.lineWidth = 1.4;
+            chart.getDatasetMeta(0).data.forEach((bar, index) => {
+                const value = Number(dataset.data[index]);
+                const sd = Number(dataset.sd[index]);
+                if (!sd) return;
+                const x1 = x.getPixelForValue(Math.max(0, value - sd));
+                const x2 = x.getPixelForValue(value + sd);
+                const y = bar.y;
+                ctx.beginPath();
+                ctx.moveTo(x1, y); ctx.lineTo(x2, y);
+                ctx.moveTo(x1, y - 5); ctx.lineTo(x1, y + 5);
+                ctx.moveTo(x2, y - 5); ctx.lineTo(x2, y + 5);
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+    };
+
+    // Total en el centro del gráfico circular.
+    const donutCenter = {
+        id: "econDonutCenter",
+        afterDraw(chart) {
+            const { ctx, chartArea } = chart;
+            if (!chartArea) return;
+            const total = chart.data.datasets[0].data.reduce((t, v) => t + Number(v || 0), 0);
+            const x = (chartArea.left + chartArea.right) / 2;
+            const y = (chartArea.top + chartArea.bottom) / 2;
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = COLORS.ink;
+            ctx.font = "800 20px Manrope, sans-serif";
+            ctx.fillText(euros(total), x, y - 7);
+            ctx.fillStyle = COLORS.muted;
+            ctx.font = "600 11px 'DM Sans', sans-serif";
+            ctx.fillText("al año", x, y + 13);
+            ctx.restore();
+        }
+    };
+
+
+    /* ---------- Secciones del panel ---------- */
+
+    function renderFilterSummary(f, policy) {
+        text(
+            "econ-filter-summary",
+            `${SCENARIO_LABEL[f.scenario]} equivale a la política «${LABELS[policy]}». ` +
+            `Residuo: ${WASTE_LABEL[f.waste]}. ` +
+            (policy === f.reference
+                ? "Es también la política de referencia."
+                : `Se compara con «${LABELS[f.reference]}».`)
+        );
+    }
+
+    function renderKpis(f, policy) {
+
+        const other = f.scenario === 1 ? 2 : 1;
+        const current = annualRow(policy, f.waste);
+        const reference = annualRow(f.reference, f.waste);
+        const today = dailyRow(f.scenario, f.waste);
+        const alternative = dailyRow(other, f.waste);
+        const sameReference = policy === f.reference;
+
+        const vsReference = `frente a ${LABELS[f.reference].toLowerCase()}`;
+        const vsOther = `frente al plan ${SCENARIO_LABEL[other].toLowerCase()}`;
+
+        const versus = (field, options = {}) => {
+            if (sameReference) return referenceBadge();
+            const a = metric(current, field);
+            const b = metric(reference, field);
+            return deltaBadge(a - b, {
+                relative: b ? (a - b) / b * 100 : null,
+                vs: vsReference,
+                ...options
+            });
+        };
+
+        const daily = (field, options = {}) => deltaBadge(
+            metric(today, field) - metric(alternative, field),
+            { vs: vsOther, ...options }
+        );
+
+        html("econ-kpis", [
+            kpiTile({
+                key: "annual-cost",
+                scope: "Año simulado",
+                label: "Coste anual total",
+                value: euros(current.coste_total),
+                number: metric(current, "coste_total"),
+                suffix: " €",
+                icon: "wallet",
+                primary: true,
+                delta: versus("coste_total")
+            }),
+            kpiTile({
+                key: "annual-overflows",
+                scope: "Año simulado",
+                label: "Desbordes al año",
+                value: fmt(current.desbordes, 1),
+                number: metric(current, "desbordes"),
+                decimals: 1,
+                icon: "triangle-alert",
+                delta: versus("desbordes", { unit: "", decimals: 1 })
+            }),
+            kpiTile({
+                key: "annual-sensors",
+                scope: "Año simulado",
+                label: "Coste de sensores",
+                value: euros(current.coste_sensores),
+                number: metric(current, "coste_sensores"),
+                suffix: " €",
+                icon: "radio",
+                delta: sameReference
+                    ? referenceBadge()
+                    : deltaBadge(
+                        metric(current, "coste_sensores") - metric(reference, "coste_sensores"),
+                        { vs: vsReference }
+                    )
+            }),
+            kpiTile({
+                key: "day-cost",
+                scope: "23 de noviembre",
+                label: "Coste del día",
+                value: money(today.coste_total),
+                number: metric(today, "coste_total"),
+                decimals: 2,
+                suffix: " €",
+                icon: "calendar-days",
+                delta: daily("coste_total", { unit: " €", decimals: 2 })
+            }),
+            kpiTile({
+                key: "day-overflows",
+                scope: "23 de noviembre",
+                label: "Desbordes esperados",
+                value: fmt(today.desbordes_esperados_reales, 2),
+                number: metric(today, "desbordes_esperados_reales"),
+                decimals: 2,
+                icon: "activity",
+                delta: daily("desbordes_esperados_reales", { unit: "", decimals: 2 })
+            }),
+            kpiTile({
+                key: "day-km",
+                scope: "23 de noviembre",
+                label: "Distancia recorrida",
+                value: `${fmt(today.km, 1)} km`,
+                number: metric(today, "km"),
+                decimals: 1,
+                suffix: " km",
+                icon: "route",
+                delta: daily("km", { unit: " km", decimals: 1 })
+            })
+        ].join(""));
+
+        animateKpis();
+    }
+
+    function renderAnnualChart(f, policy, ranking) {
+
+        const rows = ranking.rows;
+
+        const emphasis = row =>
+            row.politica === policy || row.politica === f.reference ? 1 : 0.32;
+
+        const tags = row => [
+            row.politica === policy ? "Escenario" : "",
+            row.politica === f.reference ? "Referencia" : ""
+        ].filter(Boolean).join(" · ");
+
+        const options = chartOptions({ stacked: true });
+
+        options.plugins.tooltip.callbacks.footer = items => {
+            const row = rows[items[0].dataIndex];
+            return `Total: ${euros(row.coste_total)} (±${euros(row.coste_total_sd)})`;
+        };
+
+        options.scales.x.ticks.font = { weight: "600" };
+
+        solidLegend(options, COST_PARTS.map(part => part.color));
+
+        upsertChart("econ-annual-chart", {
+            type: "bar",
+            data: {
+                labels: rows.map(row => {
+                    const tag = tags(row);
+                    return tag ? [SHORT_LABELS[row.politica], tag] : SHORT_LABELS[row.politica];
+                }),
+                datasets: COST_PARTS.map(part => ({
+                    label: part.label,
+                    data: rows.map(row => metric(row, part.field)),
+                    backgroundColor: rows.map(row => rgba(part.color, emphasis(row))),
+                    borderRadius: 4,
+                    barPercentage: 0.62,
+                    categoryPercentage: 0.8,
+                    maxBarThickness: 76
+                }))
+            },
+            options,
+            plugins: [valueLabels({ stacked: true, formatter: euros })]
+        });
+
+        text(
+            "econ-annual-subtitle",
+            `Coste medio de un año para ${WASTE_LABEL[f.waste]} (5 simulaciones). ` +
+            "Resaltadas: la política del escenario y la de referencia."
+        );
+
+        const tag = $("econ-best-tag");
+
+        if (tag) {
+            tag.className = `econ-tag${ranking.tied.length > 1 ? " is-tie" : ""}`;
+            tag.innerHTML = ranking.tied.length > 1
+                ? `<i data-lucide="scale"></i>Empate en coste: ${escape(ranking.tied.map(row => SHORT_LABELS[row.politica]).join(" ≈ "))}`
+                : `<i data-lucide="award"></i>Más barata: ${escape(LABELS[ranking.best.politica])}`;
+        }
+    }
+
+    function renderMixChart(f, policy) {
+
+        const row = annualRow(policy, f.waste);
+        const values = COST_PARTS.map(part => metric(row, part.field));
+        const total = values.reduce((t, v) => t + v, 0);
+
+        const options = chartOptions({ legend: false });
+
+        delete options.scales;
+        options.cutout = "70%";
+        options.plugins.tooltip.callbacks.label = context =>
+            `${context.label}: ${euros(context.parsed)} (${fmt(total ? context.parsed / total * 100 : 0, 1)} %)`;
+
+        upsertChart("econ-mix-chart", {
+            type: "doughnut",
+            data: {
+                labels: COST_PARTS.map(part => part.label),
+                datasets: [{
+                    data: values,
+                    backgroundColor: COST_PARTS.map(part => part.color),
+                    borderColor: COLORS.surface,
+                    borderWidth: 3,
+                    hoverOffset: 6
+                }]
+            },
+            options,
+            plugins: [donutCenter]
+        });
+
+        text(
+            "econ-mix-subtitle",
+            `${LABELS[policy]} · ${WASTE_LABEL[f.waste]}`
+        );
+
+        html("econ-mix-legend", COST_PARTS.map((part, index) => `
+            <li>
+                <span class="econ-mix-dot" style="background:${part.color}"></span>
+                <span class="econ-mix-name">${escape(part.label)}</span>
+                <strong>${euros(values[index])}</strong>
+                <small>${fmt(total ? values[index] / total * 100 : 0, 1)} %</small>
+            </li>`).join(""));
+    }
+
+    function renderDailyChart(f) {
+
+        const plans = [1, 2].map(scenario => dailyRow(scenario, f.waste));
+        const emphasis = index => index + 1 === f.scenario ? 1 : 0.32;
+
+        upsertChart("econ-daily-chart", {
+            type: "bar",
+            data: {
+                labels: [1, 2].map(scenario => scenario === f.scenario
+                    ? [SCENARIO_LABEL[scenario], "Escenario seleccionado"]
+                    : SCENARIO_LABEL[scenario]),
+                datasets: [
+                    {
+                        label: "Coste de ruta",
+                        data: plans.map(row => metric(row, "coste_ruta")),
+                        backgroundColor: plans.map((row, index) => rgba(COLORS.route, emphasis(index))),
+                        borderRadius: 4,
+                        maxBarThickness: 90
+                    },
+                    {
+                        label: "Coste esperado de desbordes",
+                        data: plans.map(row => metric(row, "coste_desbordes")),
+                        backgroundColor: plans.map((row, index) => rgba(COLORS.gold, emphasis(index))),
+                        borderRadius: 4,
+                        maxBarThickness: 90
+                    }
+                ]
+            },
+            options: solidLegend(chartOptions({ stacked: true }), [COLORS.route, COLORS.gold]),
+            plugins: [valueLabels({ stacked: true })]
+        });
+
+        text(
+            "econ-daily-subtitle",
+            `Plan de ${WASTE_LABEL[f.waste]} de cada escenario, evaluado con las lecturas reales del día.`
+        );
+    }
+
+    function renderOverflowChart(f, policy) {
+
+        const rows = [...POLICIES]
+            .map(item => annualRow(item, f.waste))
+            .sort((a, b) => metric(a, "desbordes") - metric(b, "desbordes"));
+
+        const emphasis = row =>
+            row.politica === policy || row.politica === f.reference ? 1 : 0.32;
+
+        const options = chartOptions({
+            horizontal: true,
+            currency: false,
+            legend: false,
+            suffix: " desbordes"
+        });
+
+        options.scales.x.grace = "8%";
+        options.scales.x.ticks.callback = value => fmt(value, 0);
+        options.plugins.tooltip.callbacks.label = context => {
+            const row = rows[context.dataIndex];
+            return `${fmt(row.desbordes, 1)} desbordes (±${fmt(row.desbordes_sd, 1)})`;
+        };
+
+        upsertChart("econ-overflow-chart", {
+            type: "bar",
+            data: {
+                labels: rows.map(row => `${SHORT_LABELS[row.politica]} · ${fmt(row.desbordes, 1)}`),
+                datasets: [{
+                    label: "Desbordes al año",
+                    data: rows.map(row => metric(row, "desbordes")),
+                    sd: rows.map(row => num(row.desbordes_sd) || 0),
+                    backgroundColor: rows.map(row => rgba(COLORS[row.politica], emphasis(row))),
+                    borderRadius: 4,
+                    barPercentage: 0.7,
+                    maxBarThickness: 34
+                }]
+            },
+            options,
+            plugins: [errorBars]
+        });
+    }
+
+    function renderDailyTable(f) {
+        html(
+            "econ-daily-table",
+            compareTable(dailyRow(1, f.waste), dailyRow(2, f.waste), f.scenario)
+        );
+    }
+
+    function renderEstimationPanel(f) {
+
+        const order = { TEX: 0, ACE: 1 };
+
+        const rows = data.estimation
+            .filter(row => f.waste === "TOTAL" || row.tipo === f.waste)
+            .sort((a, b) => (order[a.tipo] ?? 9) - (order[b.tipo] ?? 9));
+
+        const name = tipo => tipo === "ACE" ? "Aceite" : tipo === "TEX" ? "Textil" : tipo;
+
+        const intro = f.scenario === 2
+            ? `<p class="econ-estimation-note is-active"><i data-lucide="info"></i>El escenario seleccionado planifica con estas estimaciones.</p>`
+            : `<p class="econ-estimation-note"><i data-lucide="info"></i>Con sensores no se estima: es el error que se evita.</p>`;
+
+        html("econ-estimation", intro + rows.map(row => {
 
             const bias = metric(row, "sesgo_pp");
             const high = metric(row, "pct_error_mayor_15pp");
-            const worst = metric(row, "error_max_pp");
-
-            const biasText = Math.abs(bias) < 0.5
-                ? "Sin sesgo apreciable"
-                : bias < 0
-                    ? "Tiende a estimar menos llenado del real"
-                    : "Tiende a estimar más llenado del real";
 
             return `
-                <article class="estimation-card${
-                    row.tipo === selected ? " is-selected" : ""
-                }" data-waste="${escape(row.tipo)}">
-
+                <article class="estimation-card is-compact">
                     <header class="estimation-card-header">
                         <h4>${escape(name(row.tipo))}</h4>
-                        <span>${fmt(row.contenedores)} contenedores evaluados</span>
+                        <span>${fmt(row.contenedores)} contenedores</span>
                     </header>
-
                     <div class="estimation-main">
                         <strong>${fmt(row.MAE_pp, 2)}<small> pp</small></strong>
-                        <span>Error medio por contenedor · ${fmt(row.MAE_kg, 2)} kg</span>
+                        <span>Error medio · ${fmt(row.MAE_kg, 2)} kg por contenedor</span>
                     </div>
-
                     <dl class="estimation-stats">
                         <div>
                             <dt>Sesgo</dt>
                             <dd>${signed(bias)} pp</dd>
-                            <small>${escape(biasText)}</small>
+                            <small>${bias < -0.5 ? "Estima menos llenado del real" : bias > 0.5 ? "Estima más llenado del real" : "Sin sesgo apreciable"}</small>
                         </div>
                         <div>
                             <dt>Error máximo</dt>
-                            <dd>${fmt(worst, 1)} pp</dd>
-                            <span class="estimation-bar" aria-hidden="true">
-                                <span style="width:${(worst / maxError * 100).toFixed(1)}%"></span>
-                            </span>
+                            <dd>${fmt(row.error_max_pp, 1)} pp</dd>
+                            <small>${fmt(high, 1)} % con error &gt; 15 pp</small>
                         </div>
                     </dl>
-
-                    <div class="estimation-threshold">
-                        <div>
-                            <span>Contenedores con error mayor de 15 pp</span>
-                            <strong>${fmt(high, 1)} %</strong>
-                        </div>
-                        <span class="estimation-bar is-${high > 10 ? "warning" : "ok"}"
-                              role="img"
-                              aria-label="${fmt(high, 1)} % de contenedores con error mayor de 15 puntos">
-                            <span style="width:${Math.max(high, 1.5).toFixed(1)}%"></span>
-                        </span>
-                    </div>
-
+                    <span class="estimation-bar is-${high > 10 ? "warning" : "ok"}"
+                          role="img"
+                          aria-label="${fmt(high, 1)} % de contenedores con error mayor de 15 puntos">
+                        <span style="width:${Math.max(high, 1.5).toFixed(1)}%"></span>
+                    </span>
                 </article>`;
         }).join(""));
+    }
+
+    function renderRanking(f, policy, ranking) {
+
+        const reference = annualRow(f.reference, f.waste);
+        const referenceTotal = metric(reference, "coste_total");
+        const tiedIds = new Set(ranking.tied.map(row => row.politica));
+
+        const body = ranking.rows.map((row, index) => {
+
+            const total = metric(row, "coste_total");
+            const diff = total - referenceTotal;
+
+            const badges = [
+                row.politica === policy ? '<span class="econ-badge is-scenario">Escenario</span>' : "",
+                row.politica === f.reference ? '<span class="econ-badge is-reference">Referencia</span>' : "",
+                tiedIds.has(row.politica)
+                    ? `<span class="econ-badge is-best">${ranking.tied.length > 1 ? "Empate más barato" : "Más barata"}</span>`
+                    : ""
+            ].join("");
+
+            return `
+                <tr class="${row.politica === policy ? "is-selected" : ""}">
+                    <td class="econ-rank">${index + 1}</td>
+                    <th scope="row">
+                        <span class="econ-policy">
+                            <i style="background:${COLORS[row.politica]}"></i>${escape(LABELS[row.politica])}
+                        </span>
+                        <span class="econ-badges">${badges}</span>
+                    </th>
+                    <td class="numeric"><strong>${euros(total)}</strong><small class="cell-sub">±${euros(row.coste_total_sd)}</small></td>
+                    <td class="numeric">${euros(row.coste_rutas)}</td>
+                    <td class="numeric">${euros(row.coste_desbordes)}</td>
+                    <td class="numeric">${euros(row.coste_sensores)}</td>
+                    <td class="numeric">${fmt(row.desbordes, 1)}</td>
+                    <td class="numeric ${row.politica === f.reference ? "" : diff < 0 ? "is-gain" : diff > 0 ? "is-worse" : ""}">
+                        ${row.politica === f.reference ? "—" : `${signed(diff, 0)} €`}
+                    </td>
+                </tr>`;
+        }).join("");
+
+        html("econ-ranking", `
+            <table class="data-table econ-ranking-table">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Política</th>
+                        <th scope="col" class="numeric">Coste anual</th>
+                        <th scope="col" class="numeric">Rutas</th>
+                        <th scope="col" class="numeric">Desbordes (€)</th>
+                        <th scope="col" class="numeric">Sensores</th>
+                        <th scope="col" class="numeric">Desbordes / año</th>
+                        <th scope="col" class="numeric">Frente a ${escape(SHORT_LABELS[f.reference].toLowerCase())}</th>
+                    </tr>
+                </thead>
+                <tbody>${body}</tbody>
+            </table>`);
+
+        text(
+            "econ-ranking-subtitle",
+            `${WASTE_LABEL[f.waste][0].toUpperCase()}${WASTE_LABEL[f.waste].slice(1)}: ` +
+            "ordenadas de menor a mayor coste anual medio."
+        );
+    }
+
+    function renderDashboardInsight(f, policy, ranking) {
+
+        const current = annualRow(policy, f.waste);
+        const reference = annualRow(f.reference, f.waste);
+        const diff = metric(current, "coste_total") - metric(reference, "coste_total");
+        const rel = metric(reference, "coste_total")
+            ? Math.abs(diff) / metric(reference, "coste_total") * 100
+            : 0;
+
+        const position = ranking.rows.findIndex(row => row.politica === policy) + 1;
+        const tiedWith = ranking.tied
+            .filter(row => row.politica !== policy)
+            .map(row => LABELS[row.politica].toLowerCase());
+
+        const other = f.scenario === 1 ? 2 : 1;
+        const today = metric(dailyRow(f.scenario, f.waste), "coste_total");
+        const alternative = metric(dailyRow(other, f.waste), "coste_total");
+
+        let annual = `En un año, «${LABELS[policy]}» cuesta ${euros(current.coste_total)} ` +
+            `en ${WASTE_LABEL[f.waste]}`;
+
+        annual += policy === f.reference
+            ? "."
+            : `: ${euros(Math.abs(diff))} ${diff < 0 ? "menos" : "más"} que ` +
+              `${LABELS[f.reference].toLowerCase()} (${fmt(rel, 1)} %).`;
+
+        annual += ` Queda ${position}.ª de ${ranking.rows.length} en coste` +
+            (tiedWith.length && ranking.tied.some(row => row.politica === policy)
+                ? `, empatada con ${tiedWith.join(" y ")}.`
+                : ".");
+
+        const day = ` El 23 de noviembre su plan cuesta ${money(today)}, ` +
+            `${money(Math.abs(today - alternative))} ${today <= alternative ? "menos" : "más"} ` +
+            `que el plan ${SCENARIO_LABEL[other].toLowerCase()}.`;
 
         html(
-            "estimation-table",
-
-            table(
-                [
-                    "Residuo",
-                    "Evaluados",
-                    "MAE (pp)",
-                    "MAE (kg)",
-                    "Sesgo",
-                    "Error máximo",
-                    "Error > 15 pp"
-                ],
-
-                rows.map(row => [
-                    name(row.tipo),
-                    fmt(row.contenedores),
-                    `${fmt(row.MAE_pp, 2)} pp`,
-                    `${fmt(row.MAE_kg, 2)} kg`,
-                    `${signed(row.sesgo_pp)} pp`,
-                    `${fmt(row.error_max_pp, 2)} pp`,
-                    `${fmt(row.pct_error_mayor_15pp, 2)} %`
-                ])
-            )
-        );
-
-        const worst = rows.reduce((a, b) =>
-            metric(a, "MAE_pp") >= metric(b, "MAE_pp") ? a : b
-        );
-
-        const best = rows.find(row => row !== worst);
-
-        html(
-            "estimation-insight",
-
+            "econ-insight",
             insight(
-                "Dónde aportan más los sensores",
-
-                `La estimación falla más en ${name(worst.tipo).toLowerCase()} ` +
-                `(${fmt(worst.MAE_pp, 2)} pp de error medio` +
-                (best ? ` frente a ${fmt(best.MAE_pp, 2)} pp en ${name(best.tipo).toLowerCase()}` : "") +
-                "). Por eso el plan sin sensores de ese residuo acumula más " +
-                "desbordes esperados en la comparación del día. " +
-                "La evaluación corresponde únicamente al 23 de noviembre.",
-
+                `Escenario ${SCENARIO_LABEL[f.scenario].toLowerCase()} · política «${LABELS[policy]}»`,
+                annual + day,
                 "lightbulb"
             )
         );
     }
 
+    function renderDashboard() {
+
+        const f = readFilters();
+        const policy = SCENARIO_POLICY[f.scenario];
+        const ranking = cheapest(f.waste);
+
+        renderFilterSummary(f, policy);
+        renderKpis(f, policy);
+        renderAnnualChart(f, policy, ranking);
+        renderMixChart(f, policy);
+        renderDailyChart(f);
+        renderOverflowChart(f, policy);
+        renderDailyTable(f);
+        renderEstimationPanel(f);
+        renderRanking(f, policy, ranking);
+        renderDashboardInsight(f, policy, ranking);
+    }
+
+
 
     /* ======================================================
-       13. INTERFAZ DEL SIMULADOR ECONÓMICO
+       09. SIMULADOR ECONÓMICO
     ====================================================== */
 
     function sliderHTML(
@@ -2539,12 +1804,15 @@ const EconomicsService = (() => {
                 <div>
 
                     <h2>
-                        Simulador de sensibilidad económica
+                        ¿Compensa sensorizar?
                     </h2>
 
                     <p>
-                        Explora cómo cambian los costes anuales
-                        al modificar los parámetros económicos.
+                        Cambia el precio de los sensores o el coste de un
+                        desborde y comprueba si la política más barata sigue
+                        siendo la misma (preguntas 4 y 6 del caso). Se recalculan
+                        los costes anuales con los resultados ya simulados:
+                        las rutas y los desbordes no cambian.
                     </p>
 
                 </div>
@@ -2762,11 +2030,6 @@ const EconomicsService = (() => {
             </p>
         `;
     }
-
-
-    /* ======================================================
-       14. RECÁLCULO ECONÓMICO
-    ====================================================== */
 
     function readSimulatorParameters() {
 
@@ -3182,11 +2445,6 @@ const EconomicsService = (() => {
         renderBreakEven(params, rows);
     }
 
-
-    /* ======================================================
-       15. PRECIO DE EQUILIBRIO POR SENSOR
-    ====================================================== */
-
     function renderBreakEven(params, rows) {
 
         const partial = rows.find(
@@ -3396,7 +2654,7 @@ const EconomicsService = (() => {
 
                 backgroundColor: COLORS.estimacion,
 
-                borderColor: "#ffffff",
+                borderColor: COLORS.surface,
 
                 borderWidth: 2,
 
@@ -3424,9 +2682,9 @@ const EconomicsService = (() => {
 
                         : [],
 
-                backgroundColor: COLORS.dark,
+                backgroundColor: COLORS.ink,
 
-                borderColor: "#ffffff",
+                borderColor: COLORS.surface,
 
                 borderWidth: 2,
 
@@ -3498,7 +2756,7 @@ const EconomicsService = (() => {
 
                 drawVertical(
                     equilibriumPrice,
-                    COLORS.dark
+                    COLORS.ink
                 );
 
                 
@@ -3566,7 +2824,7 @@ const EconomicsService = (() => {
 
                         tooltip: {
 
-                            backgroundColor: COLORS.dark,
+                            backgroundColor: COLORS.tooltip,
 
                             callbacks: {
 
@@ -3689,7 +2947,7 @@ const EconomicsService = (() => {
 
             description =
 
-                "La línea azul representa el coste anual de " +
+                "La línea verde representa el coste anual de " +
 
                 "la sensorización parcial y la línea dorada " +
 
@@ -3757,11 +3015,6 @@ const EconomicsService = (() => {
         );
     }
 
-
-    /* ======================================================
-       16. RESTABLECER PARÁMETROS
-    ====================================================== */
-
     function resetSimulator() {
 
         $("sim-installation").value =
@@ -3778,11 +3031,6 @@ const EconomicsService = (() => {
 
         safeRender();
     }
-
-
-    /* ======================================================
-       17. UMBRALES DEL MODELO ORIGINAL
-    ====================================================== */
 
     function renderSensitivity() {
 
@@ -3816,33 +3064,61 @@ const EconomicsService = (() => {
 
 
     /* ======================================================
-       18. EVENTOS Y CONTROLES
+       10. EVENTOS
     ====================================================== */
+
+    // El escenario y el residuo del panel se reflejan en los selectores
+    // generales, para que las vistas operativas muestren lo mismo.
+    function syncGlobalSelect(id, value) {
+
+        const select = $(id);
+
+        if (!select || select.value === value) return;
+
+        select.value = value;
+        select.dispatchEvent(new Event("change"));
+    }
 
     function bindEvents() {
 
-        document.querySelectorAll(
-            "[data-economic-tab]"
-        ).forEach(button => {
+        document.querySelectorAll("[data-economic-tab]").forEach(button => {
 
             button.addEventListener("click", () => {
+                selectTab(button.dataset.economicTab);
+            });
 
-                selectTab(
-                    button.dataset.economicTab
-                );
+            // Navegación con las flechas del teclado.
+            button.addEventListener("keydown", event => {
+
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+                    return;
+                }
+
+                event.preventDefault();
+
+                const current = TABS.findIndex(tab => tab.id === activeTab);
+                const direction = event.key === "ArrowRight" ? 1 : -1;
+                const next = (current + direction + TABS.length) % TABS.length;
+
+                selectTab(TABS[next].id);
+
+                $(`econ-button-${TABS[next].id}`).focus();
             });
         });
 
-        $("economic-daily-waste").addEventListener(
-            "change",
-            safeRender
-        );
+        $("econ-scenario").addEventListener("change", event => {
+            syncGlobalSelect("scenario-select", event.target.value);
+            safeRender();
+        });
 
-        $("economic-annual-waste").addEventListener(
-            "change",
-            safeRender
-        );
+        $("econ-waste").addEventListener("change", event => {
+            if (event.target.value !== "TOTAL") {
+                syncGlobalSelect("waste-select", event.target.value);
+            }
+            safeRender();
+        });
 
+        $("econ-reference").addEventListener("change", safeRender);
 
         [
             "sim-installation",
@@ -3850,100 +3126,25 @@ const EconomicsService = (() => {
             "sim-textile",
             "sim-oil"
         ].forEach(id => {
-
-            $(id).addEventListener(
-                "input",
-                safeRender
-            );
+            $(id).addEventListener("input", safeRender);
         });
 
-        $("sim-reset").addEventListener(
-            "click",
-            resetSimulator
-        );
-
-
-        /* Navegación mediante teclado */
-
-        document.querySelectorAll(
-            "[data-economic-tab]"
-        ).forEach(button => {
-
-            button.addEventListener("keydown", event => {
-
-                if (
-                    event.key !== "ArrowLeft" &&
-                    event.key !== "ArrowRight"
-                ) {
-                    return;
-                }
-
-                event.preventDefault();
-
-                const current = TABS.findIndex(
-
-                    tab => tab.id === activeTab
-                );
-
-                const direction =
-
-                    event.key === "ArrowRight" ? 1 : -1;
-
-                const next = (
-
-                    current +
-
-                    direction +
-
-                    TABS.length
-
-                ) % TABS.length;
-
-                selectTab(TABS[next].id);
-
-                $(`econ-button-${TABS[next].id}`).focus();
-            });
-        });
+        $("sim-reset").addEventListener("click", resetSimulator);
     }
 
 
     /* ======================================================
-       19. RENDERIZADO
+       11. RENDERIZADO
     ====================================================== */
 
     function render() {
 
         if (!data) return;
 
-        switch (activeTab) {
-
-            case "annual":
-
-                renderAnnual();
-
-                break;
-
-            case "daily":
-
-                renderDaily();
-
-                renderEstimation();
-
-                break;
-
-            case "robust":
-
-                renderRobustness();
-
-                renderEstimation();
-
-                break;
-
-            case "sensitivity":
-
-                renderSensitivity();
-
-                break;
+        if (activeTab === "dashboard") {
+            renderDashboard();
+        } else {
+            renderSensitivity();
         }
 
         icons();
@@ -3985,10 +3186,11 @@ const EconomicsService = (() => {
 
 
     /* ======================================================
-       20. INICIALIZACIÓN DEL MÓDULO
+       12. INICIALIZACIÓN DEL MÓDULO
     ====================================================== */
 
-    async function open(waste = "TEX") {
+    // options: { scenario, waste } con la selección general de la aplicación.
+    async function open(options = {}) {
 
         const status = $("economics-status");
 
@@ -3996,24 +3198,23 @@ const EconomicsService = (() => {
 
             setupLayout();
 
+            const scenario = String(options.scenario || "");
+
+            if (scenario === "1" || scenario === "2") {
+                $("econ-scenario").value = scenario;
+            }
+
             status.hidden = false;
 
             status.className = "feature-pending";
 
-            status.textContent =
-                "Cargando resultados económicos...";
+            status.textContent = "Cargando resultados económicos...";
 
             await load();
 
-            if (
-                !$("view-economics")
-                    .classList.contains("active")
-            ) {
-
+            if (!$("view-economics").classList.contains("active")) {
                 return;
             }
-
-            $("economic-daily-waste").value = waste;
 
             selectTab(activeTab);
 

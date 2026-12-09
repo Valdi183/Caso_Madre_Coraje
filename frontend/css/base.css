@@ -78,7 +78,7 @@ table {
 
 ::selection {
     background: var(--brand-200);
-    color: var(--brand-900);
+    color: var(--brand-ink);
 }
 
 [hidden] {
