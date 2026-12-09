@@ -38,18 +38,19 @@ const EconomicsService = (() => {
         parcial: "Parcial"
     };
 
+    // Paleta de datos alineada con tokens.css (--brand-* y --data-*).
     const COLORS = {
-        green: "#598b75",
-        route: "#527fae",
-        gold: "#d6a652",
-        blue: "#8273b5",
-        dark: "#10365f",
-        muted: "#596a7d",
-        grid: "#e0e7ef",
-        fija: "#8d99a5",
-        sensores: "#8273b5",
-        estimacion: "#5985b5",
-        parcial: "#104780"
+        green: "#2f9e68",
+        route: "#1557a3",
+        gold: "#e0a93b",
+        blue: "#8a7cc4",
+        dark: "#0a2c55",
+        muted: "#56657b",
+        grid: "#e7ecf2",
+        fija: "#9aa6b6",
+        sensores: "#8a7cc4",
+        estimacion: "#4f9fd1",
+        parcial: "#084284"
     };
 
     const DEFAULTS = {
@@ -650,18 +651,13 @@ const EconomicsService = (() => {
         /* Tablas desplegables */
 
         wrapTable(
-            "daily-economic-table",
-            "Consultar indicadores diarios detallados"
-        );
-
-        wrapTable(
             "economic-table",
             "Consultar resultados económicos completos"
         );
 
         wrapTable(
             "estimation-table",
-            "Consultar métricas estadísticas detalladas"
+            "Consultar la tabla de errores de estimación"
         );
 
         wrapTable(
@@ -758,10 +754,6 @@ const EconomicsService = (() => {
             maintainAspectRatio: false,
 
             indexAxis: horizontal ? "y" : "x",
-
-            animation: {
-                duration: 250
-            },
 
             layout: {
                 padding: 12
@@ -986,6 +978,84 @@ const EconomicsService = (() => {
        06. COMPARACIÓN DIARIA
     ====================================================== */
 
+    /* Tabla comparativa del mismo día: con sensores frente a estimación.
+       better: "lower" si un valor menor es mejor; null si no se compara. */
+
+    function minutesOf(time) {
+        const match = String(time || "").match(/^(\d{1,2}):(\d{2})$/);
+        return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+    }
+
+    function compareTable(a, b) {
+
+        const rows = [
+            { label: "Contenedores recogidos", field: "contenedores", decimals: 0 },
+            { label: "Viajes", field: "viajes", decimals: 0 },
+            { label: "Kg planificados", field: "kg_plan", decimals: 1, unit: " kg" },
+            { label: "Distancia", field: "km", decimals: 2, unit: " km", better: "lower" },
+            { label: "Hora de fin", field: "hora_fin", time: true, better: "lower" },
+            { label: "Coste de ruta", field: "coste_ruta", money: true, better: "lower" },
+            { label: "Desbordes esperados (evaluados con lecturas reales)", field: "desbordes_esperados_reales", decimals: 2, better: "lower" },
+            { label: "Coste esperado de desbordes", field: "coste_desbordes", money: true, better: "lower" },
+            { label: "Coste total diario", field: "coste_total", money: true, better: "lower", total: true }
+        ];
+
+        const show = (row, value) => row.time
+            ? escape(value)
+            : row.money
+                ? money(value)
+                : `${fmt(value, row.decimals)}${row.unit || ""}`;
+
+        const body = rows.map(row => {
+
+            const va = row.time ? minutesOf(a[row.field]) : num(a[row.field]);
+            const vb = row.time ? minutesOf(b[row.field]) : num(b[row.field]);
+            const diff = va !== null && vb !== null ? vb - va : null;
+
+            let diffText = "—";
+
+            if (diff !== null) {
+                diffText = row.time
+                    ? `${signed(diff, 0)} min`
+                    : row.money
+                        ? `${signed(diff)} €`
+                        : `${signed(diff, row.decimals)}${row.unit || ""}`;
+            }
+
+            const best = row.better === "lower" && diff
+                ? (diff > 0 ? "a" : "b")
+                : null;
+
+            const cell = (side, raw) => `
+                <td class="numeric${best === side ? " is-better" : ""}">
+                    ${show(row, raw)}
+                </td>`;
+
+            return `
+                <tr class="${row.total ? "is-total" : ""}">
+                    <th scope="row">${escape(row.label)}</th>
+                    ${cell("a", a[row.field])}
+                    ${cell("b", b[row.field])}
+                    <td class="numeric diff-cell${
+                        best === "a" ? " is-worse" : best === "b" ? " is-gain" : ""
+                    }">${diffText}</td>
+                </tr>`;
+        }).join("");
+
+        return `
+            <table class="data-table economic-data-table compare-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Indicador</th>
+                        <th scope="col" class="numeric">Con sensores</th>
+                        <th scope="col" class="numeric">Sin sensores</th>
+                        <th scope="col" class="numeric">Diferencia</th>
+                    </tr>
+                </thead>
+                <tbody>${body}</tbody>
+            </table>`;
+    }
+
     function renderDaily() {
 
         const waste = $("economic-daily-waste").value;
@@ -1133,87 +1203,7 @@ const EconomicsService = (() => {
 
         html(
             "daily-economic-table",
-
-            table(
-
-                [
-                    "Indicador",
-                    "Con sensores",
-                    "Sin sensores"
-                ],
-
-                [
-                    [
-                        "Contenedores",
-
-                        ...selected.map(r =>
-                            fmt(r.contenedores)
-                        )
-                    ],
-
-                    [
-                        "Viajes",
-
-                        ...selected.map(r =>
-                            fmt(r.viajes)
-                        )
-                    ],
-
-                    [
-                        "Kg planificados",
-
-                        ...selected.map(r =>
-                            fmt(r.kg_plan, 1)
-                        )
-                    ],
-
-                    [
-                        "Distancia",
-
-                        ...selected.map(r =>
-                            `${fmt(r.km, 2)} km`
-                        )
-                    ],
-
-                    [
-                        "Hora de fin",
-
-                        ...selected.map(r => r.hora_fin)
-                    ],
-
-                    [
-                        "Coste de ruta",
-
-                        ...selected.map(r =>
-                            money(r.coste_ruta)
-                        )
-                    ],
-
-                    [
-                        "Desbordes esperados evaluados",
-
-                        ...selected.map(r =>
-                            fmt(r.desbordes_esperados_reales, 2)
-                        )
-                    ],
-
-                    [
-                        "Coste esperado de desbordes",
-
-                        ...selected.map(r =>
-                            money(r.coste_desbordes)
-                        )
-                    ],
-
-                    [
-                        "Coste total diario",
-
-                        ...selected.map(r =>
-                            money(r.coste_total)
-                        )
-                    ]
-                ]
-            )
+            compareTable(sensors, estimation)
         );
     }
 
@@ -1840,7 +1830,11 @@ const EconomicsService = (() => {
 
                         borderRadius: 4,
 
-                        maxBarThickness: 35
+                        barPercentage: 0.72,
+
+                        categoryPercentage: 0.82,
+
+                        maxBarThickness: 58
                     },
 
                     {
@@ -1854,7 +1848,11 @@ const EconomicsService = (() => {
 
                         borderRadius: 4,
 
-                        maxBarThickness: 35
+                        barPercentage: 0.72,
+
+                        categoryPercentage: 0.82,
+
+                        maxBarThickness: 58
                     },
 
                     {
@@ -1868,7 +1866,11 @@ const EconomicsService = (() => {
 
                         borderRadius: 4,
 
-                        maxBarThickness: 35
+                        barPercentage: 0.72,
+
+                        categoryPercentage: 0.82,
+
+                        maxBarThickness: 58
                     }
                 ]
             },
@@ -2053,7 +2055,7 @@ const EconomicsService = (() => {
 
             context.tick.value === 0
 
-                ? "#718096"
+                ? COLORS.fija
 
                 : COLORS.grid;
 
@@ -2350,119 +2352,88 @@ const EconomicsService = (() => {
 
     function renderEstimation() {
 
-        const rows = [...data.estimation].sort(
+        const order = { TEX: 0, ACE: 1 };
 
-            (a, b) =>
-                a.tipo.localeCompare(b.tipo)
+        const rows = [...data.estimation].sort(
+            (a, b) => (order[a.tipo] ?? 9) - (order[b.tipo] ?? 9)
         );
 
         if (!rows.length) {
-
-            throw new Error(
-                "No hay resultados de estimación."
-            );
+            throw new Error("No hay resultados de estimación.");
         }
 
-        const labels = rows.map(row =>
+        const name = tipo => tipo === "ACE"
+            ? "Aceite"
+            : tipo === "TEX" ? "Textil" : tipo;
 
-            row.tipo === "ACE"
+        const selected = $("economic-daily-waste")?.value;
 
-                ? "Aceite"
-
-                : row.tipo === "TEX"
-
-                    ? "Textil"
-
-                    : row.tipo
+        const maxError = Math.max(
+            ...rows.map(row => metric(row, "error_max_pp")),
+            1
         );
 
-        const colors = rows.map(row =>
+        html("estimation-cards", rows.map(row => {
 
-            row.tipo === "ACE"
+            const bias = metric(row, "sesgo_pp");
+            const high = metric(row, "pct_error_mayor_15pp");
+            const worst = metric(row, "error_max_pp");
 
-                ? COLORS.route
+            const biasText = Math.abs(bias) < 0.5
+                ? "Sin sesgo apreciable"
+                : bias < 0
+                    ? "Tiende a estimar menos llenado del real"
+                    : "Tiende a estimar más llenado del real";
 
-                : COLORS.blue
-        );
+            return `
+                <article class="estimation-card${
+                    row.tipo === selected ? " is-selected" : ""
+                }" data-waste="${escape(row.tipo)}">
 
-        const configs = [
+                    <header class="estimation-card-header">
+                        <h4>${escape(name(row.tipo))}</h4>
+                        <span>${fmt(row.contenedores)} contenedores evaluados</span>
+                    </header>
 
-            {
-                id: "mae-chart",
-                field: "MAE_pp",
-                label: "Error absoluto medio",
-                suffix: " pp"
-            },
+                    <div class="estimation-main">
+                        <strong>${fmt(row.MAE_pp, 2)}<small> pp</small></strong>
+                        <span>Error medio por contenedor · ${fmt(row.MAE_kg, 2)} kg</span>
+                    </div>
 
-            {
-                id: "high-error-chart",
-                field: "pct_error_mayor_15pp",
-                label: "Errores superiores a 15 pp",
-                suffix: " %"
-            }
-        ];
+                    <dl class="estimation-stats">
+                        <div>
+                            <dt>Sesgo</dt>
+                            <dd>${signed(bias)} pp</dd>
+                            <small>${escape(biasText)}</small>
+                        </div>
+                        <div>
+                            <dt>Error máximo</dt>
+                            <dd>${fmt(worst, 1)} pp</dd>
+                            <span class="estimation-bar" aria-hidden="true">
+                                <span style="width:${(worst / maxError * 100).toFixed(1)}%"></span>
+                            </span>
+                        </div>
+                    </dl>
 
-        configs.forEach(config => {
+                    <div class="estimation-threshold">
+                        <div>
+                            <span>Contenedores con error mayor de 15 pp</span>
+                            <strong>${fmt(high, 1)} %</strong>
+                        </div>
+                        <span class="estimation-bar is-${high > 10 ? "warning" : "ok"}"
+                              role="img"
+                              aria-label="${fmt(high, 1)} % de contenedores con error mayor de 15 puntos">
+                            <span style="width:${Math.max(high, 1.5).toFixed(1)}%"></span>
+                        </span>
+                    </div>
 
-            const options = chartOptions({
-
-                horizontal: true,
-
-                currency: false,
-
-                legend: false,
-
-                suffix: config.suffix
-            });
-
-            options.scales.x.grace = "25%";
-
-            createChart(config.id, {
-
-                type: "bar",
-
-                data: {
-
-                    labels,
-
-                    datasets: [
-
-                        {
-                            label: config.label,
-
-                            data: rows.map(row =>
-                                metric(row, config.field)
-                            ),
-
-                            backgroundColor: colors,
-
-                            borderRadius: 5,
-
-                            maxBarThickness: 42
-                        }
-                    ]
-                },
-
-                options,
-
-                plugins: [
-
-                    valueLabels({
-
-                        horizontal: true,
-
-                        formatter: value =>
-                            `${fmt(value, 2)}${config.suffix}`
-                    })
-                ]
-            });
-        });
+                </article>`;
+        }).join(""));
 
         html(
             "estimation-table",
 
             table(
-
                 [
                     "Residuo",
                     "Evaluados",
@@ -2473,57 +2444,38 @@ const EconomicsService = (() => {
                     "Error > 15 pp"
                 ],
 
-                rows.map((row, index) => [
-
-                    labels[index],
-
+                rows.map(row => [
+                    name(row.tipo),
                     fmt(row.contenedores),
-
                     `${fmt(row.MAE_pp, 2)} pp`,
-
                     `${fmt(row.MAE_kg, 2)} kg`,
-
                     `${signed(row.sesgo_pp)} pp`,
-
                     `${fmt(row.error_max_pp, 2)} pp`,
-
                     `${fmt(row.pct_error_mayor_15pp, 2)} %`
                 ])
             )
         );
 
         const worst = rows.reduce((a, b) =>
-
-            metric(a, "MAE_pp") >= metric(b, "MAE_pp")
-
-                ? a
-
-                : b
+            metric(a, "MAE_pp") >= metric(b, "MAE_pp") ? a : b
         );
+
+        const best = rows.find(row => row !== worst);
 
         html(
             "estimation-insight",
 
             insight(
-                "Fiabilidad del modelo de llenado",
+                "Dónde aportan más los sensores",
 
-                `El mayor error absoluto medio corresponde a ${
+                `La estimación falla más en ${name(worst.tipo).toLowerCase()} ` +
+                `(${fmt(worst.MAE_pp, 2)} pp de error medio` +
+                (best ? ` frente a ${fmt(best.MAE_pp, 2)} pp en ${name(best.tipo).toLowerCase()}` : "") +
+                "). Por eso el plan sin sensores de ese residuo acumula más " +
+                "desbordes esperados en la comparación del día. " +
+                "La evaluación corresponde únicamente al 23 de noviembre.",
 
-                    worst.tipo === "TEX"
-
-                        ? "textil"
-
-                        : "aceite"
-
-                }, con ${fmt(worst.MAE_pp, 2)} puntos porcentuales. ` +
-
-                "Este resultado permite identificar dónde conviene " +
-
-                "estudiar el valor adicional de las mediciones. " +
-
-                "La evaluación corresponde únicamente al día analizado.",
-
-                "calculator"
+                "lightbulb"
             )
         );
     }
@@ -3974,6 +3926,8 @@ const EconomicsService = (() => {
             case "daily":
 
                 renderDaily();
+
+                renderEstimation();
 
                 break;
 

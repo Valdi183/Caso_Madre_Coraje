@@ -28,7 +28,9 @@ const App = (() => {
 
         loading: false,
 
-        requestId: 0
+        requestId: 0,
+
+        riskExpanded: false
 
     };
 
@@ -185,6 +187,97 @@ const App = (() => {
         if (element) {
             element.textContent = value;
         }
+    }
+
+
+    /* Indicadores con recuento animado al cambiar de escenario o residuo.
+       Se interpreta el texto ya formateado ("2.204,2", "32,89 km",
+       "78,54 €", "11:05") y se anima solo la parte numérica. */
+
+    const kpiValues = new Map();
+
+    const reduceMotion = () =>
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    function parseKPI(text) {
+
+        const value = String(text ?? "").trim();
+
+        const time = value.match(/^(\d{1,2}):(\d{2})$/);
+
+        if (time) {
+            return {
+                value: Number(time[1]) * 60 + Number(time[2]),
+                render: v => {
+                    const m = Math.round(v);
+                    return `${String(Math.floor(m / 60)).padStart(2, "0")}:` +
+                        `${String(m % 60).padStart(2, "0")}`;
+                }
+            };
+        }
+
+        const number = value.match(/^(-?\d[\d.]*(?:,(\d+))?)(.*)$/);
+
+        if (!number) return null;
+
+        const decimals = number[2] ? number[2].length : 0;
+
+        const formatter = new Intl.NumberFormat("es-ES", {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+            useGrouping: "always"
+        });
+
+        return {
+            value: Number(number[1].replace(/\./g, "").replace(",", ".")),
+            render: v => formatter.format(v) + number[3]
+        };
+    }
+
+    function animateKPI(id, finalText) {
+
+        const element = $(id);
+
+        if (!element) return;
+
+        const text = String(finalText ?? "—");
+        const target = parseKPI(text);
+        const from = kpiValues.get(id);
+
+        kpiValues.set(id, target ? target.value : null);
+        cancelAnimationFrame(element._kpiFrame);
+
+        if (!target || reduceMotion() || from === target.value) {
+            element.textContent = text;
+            return;
+        }
+
+        const card = element.closest(".kpi-card");
+
+        if (card) {
+            card.classList.remove("is-updated");
+            void card.offsetWidth;
+            card.classList.add("is-updated");
+        }
+
+        const start = performance.now();
+        const origin = Number.isFinite(from) ? from : 0;
+        const duration = 700;
+
+        const step = now => {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+
+            element.textContent = t < 1
+                ? target.render(origin + (target.value - origin) * eased)
+                : text;
+
+            if (t < 1) {
+                element._kpiFrame = requestAnimationFrame(step);
+            }
+        };
+
+        element._kpiFrame = requestAnimationFrame(step);
     }
 
 
@@ -480,7 +573,7 @@ const App = (() => {
 
         const summary = state.data.summary;
 
-        setText(
+        animateKPI(
 
             "kpi-containers",
 
@@ -498,7 +591,7 @@ const App = (() => {
 
         );
 
-        setText(
+        animateKPI(
 
             "kpi-kg",
 
@@ -506,7 +599,7 @@ const App = (() => {
 
         );
 
-        setText(
+        animateKPI(
 
             "kpi-km",
 
@@ -518,7 +611,7 @@ const App = (() => {
 
         );
 
-        setText(
+        animateKPI(
 
             "kpi-time",
 
@@ -526,7 +619,7 @@ const App = (() => {
 
         );
 
-        setText(
+        animateKPI(
 
             "kpi-cost",
 
@@ -538,7 +631,7 @@ const App = (() => {
 
         );
 
-        setText(
+        animateKPI(
 
             "kpi-overflows",
 
@@ -601,7 +694,7 @@ const App = (() => {
 
         );
 
-        setText(
+        animateKPI(
 
             "driver-kpi-containers",
 
@@ -609,7 +702,7 @@ const App = (() => {
 
         );
 
-        setText(
+        animateKPI(
 
             "driver-kpi-kg",
 
@@ -621,7 +714,7 @@ const App = (() => {
 
         );
 
-        setText(
+        animateKPI(
 
             "driver-kpi-km",
 
@@ -633,7 +726,7 @@ const App = (() => {
 
         );
 
-        setText(
+        animateKPI(
 
             "driver-kpi-trips",
 
@@ -663,7 +756,7 @@ const App = (() => {
             "driver-vehicle",
             "driver-vehicle-capacity"
 
-        ].forEach(id => setText(id, "—"));
+        ].forEach(id => animateKPI(id, "—"));
 
         setText("driver-plan-label", "");
 
@@ -1053,7 +1146,30 @@ const App = (() => {
 
             );
 
-        const rows = pending.map(container => {
+        const RISK_PREVIEW = 10;
+
+        const visible = state.riskExpanded
+            ? pending
+            : pending.slice(0, RISK_PREVIEW);
+
+        const toggle = $("risk-table-toggle");
+
+        if (toggle) {
+            toggle.hidden = pending.length <= RISK_PREVIEW;
+            toggle.setAttribute("aria-expanded", String(Boolean(state.riskExpanded)));
+            toggle.querySelector("span").textContent = state.riskExpanded
+                ? "Mostrar solo los de mayor riesgo"
+                : `Ver los ${pending.length} contenedores pendientes`;
+        }
+
+        setText(
+            "risk-table-count",
+            pending.length
+                ? `Mostrando ${visible.length} de ${pending.length}`
+                : ""
+        );
+
+        const rows = visible.map(container => {
 
             const level = DataService.getLevel(
 
@@ -2491,6 +2607,12 @@ const App = (() => {
             if (!button) return;
             highlightItineraryStop(button.dataset.stopId, false);
             MapService.focusStop("driver-map", button.dataset.stopId);
+        });
+
+        // Tabla de pendientes: mostrar todos o solo los de mayor riesgo.
+        $("risk-table-toggle")?.addEventListener("click", () => {
+            state.riskExpanded = !state.riskExpanded;
+            renderRiskTable();
         });
 
         // Mapa: al pulsar una parada se resalta en la lista.

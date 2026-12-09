@@ -530,6 +530,23 @@
 
                         </div>
 
+                        <div class="table-footer">
+
+                            <span id="risk-table-count"
+                                  class="table-footer-count"></span>
+
+                            <button type="button"
+                                    id="risk-table-toggle"
+                                    class="secondary-button"
+                                    aria-controls="risk-table-body"
+                                    aria-expanded="false"
+                                    hidden>
+                                <i data-lucide="chevrons-up-down"></i>
+                                <span>Ver todos</span>
+                            </button>
+
+                        </div>
+
                     </article>
 
 
@@ -1013,15 +1030,58 @@
 
                         </div>
 
-                        <div id="daily-economic-table"
-                             class="table-wrapper">
+                        <div class="economic-subsection">
+
+                            <div class="economic-subsection-header">
+                                <h3>Indicadores del día</h3>
+                                <p>
+                                    Mismo día y mismas lecturas reales: se marca
+                                    en verde el plan con mejor resultado.
+                                </p>
+                            </div>
+
+                            <div id="daily-economic-table"
+                                 class="table-wrapper">
+                            </div>
+
                         </div>
 
                         <p class="economic-footnote">
                             El coste total diario incluye el coste de ruta
                             y el coste esperado de desbordamiento.
                             No incluye la inversión anual en sensores.
+                            Fuente: outputs/economia/mismo_dia_23nov.csv.
                         </p>
+
+                        <div class="economic-subsection estimation-section">
+
+                            <div class="economic-subsection-header">
+                                <h3>Precisión de la estimación sin sensores</h3>
+                                <p>
+                                    Diferencia entre el nivel estimado por el
+                                    modelo y el nivel real medido el 23 de noviembre.
+                                </p>
+                            </div>
+
+                            <div id="estimation-cards"
+                                 class="estimation-grid">
+                            </div>
+
+                            <div id="estimation-insight"
+                                 class="analysis-insight">
+                            </div>
+
+                            <div id="estimation-table"
+                                 class="table-wrapper">
+                            </div>
+
+                            <p class="economic-footnote">
+                                pp = puntos porcentuales de llenado.
+                                Sesgo negativo: el modelo estima menos llenado del real.
+                                Fuente: outputs/economia/error_estimacion_23nov.csv.
+                            </p>
+
+                        </div>
 
                     </article>
 

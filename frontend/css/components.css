@@ -196,6 +196,24 @@
     box-shadow: var(--shadow-sm);
 }
 
+/* Destello suave al actualizarse el dato (cambio de escenario o residuo) */
+.kpi-card.is-updated::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--brand-400);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: kpi-flash 900ms ease-out;
+}
+
+@keyframes kpi-flash {
+    0% { opacity: 0; }
+    25% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
 .kpi-icon {
     position: absolute;
     top: var(--space-4);
@@ -540,8 +558,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    max-height: 360px;
+    max-height: 440px;
     overflow-y: auto;
+    scrollbar-gutter: stable;
 }
 
 .alert-item {
@@ -941,4 +960,27 @@
     .chart-container.large {
         height: 260px;
     }
+}
+
+
+/* ==========================================================
+   PIE DE TABLA (recuento y "ver todos")
+========================================================== */
+
+.table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+}
+
+.table-footer-count {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+}
+
+.table-footer .secondary-button {
+    margin-left: auto;
 }

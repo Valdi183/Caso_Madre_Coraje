@@ -694,3 +694,9 @@
 .map-note:empty {
     display: none;
 }
+
+/* Avisos de la delegada: se muestran completos, sin barra de desplazamiento */
+#operational-alerts {
+    max-height: none;
+    overflow: visible;
+}

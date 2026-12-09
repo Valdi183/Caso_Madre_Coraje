@@ -11,6 +11,60 @@ const ChartService = (() => {
     let fillChart = null;
 
 
+    /* Tema común de todos los gráficos (operación y economía):
+       tipografía, colores de texto y rejilla, leyendas y tooltips. */
+
+    const THEME = Object.freeze({
+        font: '"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif',
+        heading: 'Manrope, "DM Sans", system-ui, sans-serif',
+        ink: "#16243a",
+        muted: "#56657b",
+        grid: "#e7ecf2",
+        tooltip: "#0a2c55"
+    });
+
+    function applyTheme() {
+
+        if (typeof Chart === "undefined") return;
+
+        const d = Chart.defaults;
+
+        d.font.family = THEME.font;
+        d.font.size = 11;
+        d.color = THEME.muted;
+        d.borderColor = THEME.grid;
+
+        d.animation.duration = 550;
+        d.animation.easing = "easeOutQuart";
+
+        Object.assign(d.plugins.legend.labels, {
+            usePointStyle: true,
+            pointStyle: "circle",
+            boxWidth: 8,
+            boxHeight: 8,
+            padding: 16,
+            color: THEME.muted
+        });
+
+        Object.assign(d.plugins.tooltip, {
+            backgroundColor: THEME.tooltip,
+            titleColor: "#ffffff",
+            bodyColor: "#e2ecf9",
+            padding: 10,
+            cornerRadius: 8,
+            boxPadding: 4,
+            usePointStyle: true,
+            titleFont: { family: THEME.heading, size: 12, weight: "700" },
+            bodyFont: { family: THEME.font, size: 12 }
+        });
+
+        d.elements.bar.borderRadius = 4;
+        d.elements.bar.borderSkipped = "start";
+    }
+
+    applyTheme();
+
+
     /* Texto central del gráfico circular */
 
     const centerTextPlugin = {
@@ -46,7 +100,7 @@ const ChartService = (() => {
 
             ctx.textBaseline = "middle";
 
-            ctx.fillStyle = "#192c26";
+            ctx.fillStyle = THEME.ink;
 
             ctx.font = "800 30px Manrope, sans-serif";
 
@@ -56,7 +110,7 @@ const ChartService = (() => {
                 y - 8
             );
 
-            ctx.fillStyle = "#65756e";
+            ctx.fillStyle = THEME.muted;
 
             ctx.font = "11px DM Sans, sans-serif";
 
@@ -172,7 +226,7 @@ const ChartService = (() => {
 
                     tooltip: {
 
-                        backgroundColor: "#12372d",
+                        backgroundColor: THEME.tooltip,
 
                         padding: 12,
 
@@ -243,6 +297,8 @@ const ChartService = (() => {
 
 
     return Object.freeze({
+
+        theme: THEME,
 
         renderFill,
 
