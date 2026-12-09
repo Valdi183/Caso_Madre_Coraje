@@ -136,7 +136,82 @@
 
 
 /* ==========================================================
-   RECORRIDO: ITINERARIO + MAPA
+   AVISOS DE LA RUTA (junto al mapa)
+========================================================== */
+
+.route-alerts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.route-alerts:empty {
+    display: none;
+}
+
+.route-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    color: var(--text-secondary);
+    background: var(--surface-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-2xs);
+    line-height: 1.5;
+}
+
+.route-alert svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+}
+
+.route-alert strong {
+    display: block;
+    color: var(--text);
+    font-size: var(--text-xs);
+}
+
+.route-alert.warning {
+    background: var(--warning-soft);
+    border-color: var(--warning-line);
+}
+
+.route-alert.warning svg,
+.route-alert.warning strong {
+    color: var(--warning);
+}
+
+.route-alert.danger {
+    background: var(--danger-soft);
+    border-color: var(--danger-line);
+}
+
+.route-alert.danger svg,
+.route-alert.danger strong {
+    color: var(--danger);
+}
+
+.route-alert.info {
+    background: var(--brand-50);
+    border-color: var(--brand-100);
+}
+
+.route-alert.info svg,
+.route-alert.info strong {
+    color: var(--brand-800);
+}
+
+.route-alert.neutral svg {
+    color: var(--text-muted);
+}
+
+
+/* ==========================================================
+   RECORRIDO: SECUENCIA DE PARADAS + MAPA
 ========================================================== */
 
 #view-routes .driver-operations-grid {
@@ -150,7 +225,7 @@
 
 .driver-route-workspace {
     display: grid;
-    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.8fr);
+    grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.9fr);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -161,13 +236,13 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    height: 580px;
+    height: 620px;
     background: var(--surface);
     border-right: 1px solid var(--border);
 }
 
 .driver-itinerary > header {
-    padding: var(--space-4);
+    padding: var(--space-3) var(--space-4);
     border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -176,88 +251,128 @@
     font-weight: 700;
 }
 
-.driver-itinerary p {
-    margin-top: 2px;
-    color: var(--text-secondary);
+.driver-itinerary header p {
+    color: var(--text-muted);
     font-size: var(--text-2xs);
 }
 
 #driver-itinerary-list {
+    position: relative;
     min-height: 0;
-    padding: var(--space-4);
+    padding: 0 var(--space-3) var(--space-3);
     overflow: auto;
+    overscroll-behavior: contain;
 }
 
-.itinerary-trip {
-    margin-bottom: var(--space-4);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--border-subtle);
+.itinerary-trip + .itinerary-trip {
+    margin-top: var(--space-2);
 }
 
-.itinerary-trip:last-child {
-    margin-bottom: 0;
-    border-bottom: 0;
-}
-
+/* Cabecera del viaje fija al desplazar la lista */
 .itinerary-trip-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--space-2);
-    padding-left: var(--space-2);
-    border-left: 3px solid var(--trip-accent);
-    font-size: var(--text-sm);
+    margin: 0 calc(-1 * var(--space-3));
+    padding: var(--space-3) var(--space-3) var(--space-2);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+    font-size: var(--text-2xs);
+    color: var(--text-secondary);
 }
 
-.itinerary-trip-header span {
-    color: var(--text-secondary);
-    font-size: var(--text-2xs);
+.itinerary-trip-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.itinerary-trip-name i {
+    width: 10px;
+    height: 10px;
+    background: var(--trip-accent);
+    border-radius: 3px;
 }
 
 .itinerary-capacity {
     display: flex;
     justify-content: space-between;
     gap: var(--space-2);
-    margin: var(--space-3) 0 6px;
+    margin: var(--space-1) 0 4px;
     color: var(--text-secondary);
     font-size: var(--text-2xs);
 }
 
 .itinerary-stops {
     list-style: none;
-    padding-top: var(--space-3);
+    padding-top: var(--space-2);
+}
+
+.itinerary-stops > li {
+    position: relative;
+}
+
+/* Línea vertical que une las paradas */
+.itinerary-stops > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 22px;
+    top: 38px;
+    bottom: -6px;
+    border-left: 2px solid color-mix(in srgb, var(--trip-accent) 35%, transparent);
+    z-index: 0;
 }
 
 .itinerary-stop {
-    position: relative;
     display: grid;
     grid-template-columns: 30px minmax(0, 1fr) auto;
     align-items: start;
     gap: var(--space-3);
-    padding: var(--space-2) 0;
+    width: 100%;
+    padding: var(--space-2);
+    text-align: left;
 }
 
-.itinerary-stop:not(:last-child)::before {
-    content: "";
-    position: absolute;
-    left: 14px;
-    top: 38px;
-    bottom: -8px;
-    border-left: 2px dotted var(--border-strong);
+.itinerary-stop-button {
+    color: inherit;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+}
+
+.itinerary-stop-button:hover {
+    background: var(--surface-muted);
+}
+
+.itinerary-stop-button.is-selected {
+    background: color-mix(in srgb, var(--trip-accent) 8%, #ffffff);
+    border-color: color-mix(in srgb, var(--trip-accent) 45%, transparent);
 }
 
 .itinerary-number {
+    position: relative;
     z-index: 1;
     display: grid;
     place-items: center;
-    width: 29px;
-    height: 29px;
+    width: 30px;
+    height: 30px;
     color: #ffffff;
     background: var(--trip-accent);
+    border: 2px solid #ffffff;
     border-radius: 50%;
-    font-size: var(--text-2xs);
-    font-weight: 700;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--trip-accent) 40%, transparent);
+    font-family: var(--font-heading);
+    font-size: var(--text-xs);
+    font-weight: 800;
 }
 
 .itinerary-number svg {
@@ -268,46 +383,101 @@
 .itinerary-base .itinerary-number {
     background: var(--brand-900);
     border-radius: var(--radius-sm);
+    box-shadow: none;
 }
 
-.itinerary-stop strong {
-    display: block;
+.itinerary-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.itinerary-body strong {
     font-size: var(--text-sm);
+    font-weight: 700;
 }
 
-.itinerary-stop small {
-    display: block;
+.itinerary-body small {
     color: var(--text-secondary);
     font-size: var(--text-2xs);
-    line-height: 1.55;
     overflow-wrap: anywhere;
 }
 
+.itinerary-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin-top: 3px;
+    color: var(--text-secondary);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.itinerary-metrics > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.itinerary-metrics .legend-dot {
+    width: 8px;
+    height: 8px;
+}
+
+.itinerary-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    margin-top: 4px;
+    padding: 1px 7px;
+    color: var(--warning);
+    background: var(--warning-soft);
+    border-radius: var(--radius-pill);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.itinerary-flag svg {
+    width: 11px;
+    height: 11px;
+}
+
 .itinerary-stop time {
-    color: var(--brand-800);
-    font-size: var(--text-xs);
+    color: var(--text);
+    font-size: var(--text-sm);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
-.itinerary-stop .itinerary-warning {
-    color: var(--warning);
+/* Descarga en la base: separa los viajes */
+.itinerary-discharge {
+    margin-top: var(--space-1);
+    background: var(--brand-50);
+    border: 1px dashed var(--brand-200);
+    border-radius: var(--radius-sm);
+}
+
+.itinerary-discharge .itinerary-body strong {
+    color: var(--brand-800);
 }
 
 .driver-map-area {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    background: var(--surface-muted);
+    background: var(--surface);
 }
 
 #view-routes #driver-map {
-    height: 580px;
+    height: 540px;
     border: 0;
     border-radius: 0;
 }
 
-.driver-map-area .map-legend,
-.driver-map-area .route-legend {
-    padding: var(--space-2) var(--space-4);
+.driver-map-area .map-legend {
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--border-subtle);
 }
 
 .driver-document-description {
@@ -336,7 +506,7 @@
     }
 
     .driver-itinerary {
-        height: 360px;
+        height: 380px;
         border-right: 0;
         border-bottom: 1px solid var(--border);
     }

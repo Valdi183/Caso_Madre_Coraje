@@ -24,7 +24,8 @@
 
 /* Cartografía clara y desaturada: las rutas y los contenedores destacan */
 .map-container .leaflet-tile-pane {
-    filter: grayscale(0.55) saturate(0.7) contrast(0.95) brightness(1.04);
+    filter: grayscale(1) contrast(0.78) brightness(1.1);
+    opacity: 0.85;
 }
 
 .leaflet-container {
@@ -230,13 +231,14 @@
 ========================================================== */
 
 .container-popup {
-    min-width: 215px;
+    min-width: 250px;
 }
 
 .popup-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: var(--space-2);
     margin-bottom: var(--space-3);
     padding-bottom: var(--space-3);
@@ -476,4 +478,219 @@
     height: 10px;
     border-radius: 50%;
     flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   PARADAS NUMERADAS
+   Relleno = nivel de llenado · borde grueso = color del viaje
+========================================================== */
+
+.stop-pin-icon,
+.base-pin-icon,
+.route-arrow-icon,
+.zone-label-icon {
+    background: transparent;
+    border: 0;
+}
+
+.stop-pin {
+    --pin-fill: var(--level-unknown);
+    --pin-text: #ffffff;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    color: var(--pin-text);
+    background: var(--pin-fill);
+    border: 3.5px solid var(--trip, var(--brand-900));
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #ffffff, 0 3px 8px rgba(16, 36, 70, 0.35);
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: transform var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+}
+
+.stop-pin.level-low      { --pin-fill: var(--level-low); }
+.stop-pin.level-medium   { --pin-fill: var(--level-medium); --pin-text: var(--gray-950); }
+.stop-pin.level-high     { --pin-fill: var(--level-high); --pin-text: var(--gray-950); }
+.stop-pin.level-critical { --pin-fill: var(--level-critical); }
+
+/* Nivel estimado (sin sensor): borde discontinuo */
+.stop-pin.is-estimated {
+    border-style: dashed;
+}
+
+.leaflet-marker-icon:hover .stop-pin,
+.leaflet-marker-icon:focus-visible .stop-pin {
+    transform: scale(1.12);
+}
+
+.leaflet-marker-icon:focus-visible {
+    outline: none;
+}
+
+.leaflet-marker-icon:focus-visible .stop-pin,
+.leaflet-marker-icon:focus-visible .base-pin {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px var(--brand-500);
+}
+
+.stop-pin.is-focused {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 6px color-mix(in srgb, var(--trip) 35%, transparent),
+        0 4px 12px rgba(16, 36, 70, 0.4);
+}
+
+/* Base logística */
+.base-pin {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: #ffffff;
+    background: var(--brand-900);
+    border: 2.5px solid #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--brand-900), 0 4px 12px rgba(6, 32, 63, 0.4);
+}
+
+.base-pin svg {
+    width: 19px;
+    height: 19px;
+}
+
+.leaflet-tooltip.base-tooltip {
+    padding: 3px 8px;
+    color: #ffffff;
+    background: var(--brand-900);
+    border: 0;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+}
+
+.leaflet-tooltip.base-tooltip::before {
+    border-right-color: var(--brand-900);
+}
+
+/* Flechas de sentido */
+.route-arrow {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(16, 36, 70, 0.3);
+}
+
+.route-arrow svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* Tooltip de la zona centro */
+.leaflet-tooltip.zone-tooltip {
+    color: #7a4b00;
+    background: #fff4d6;
+    border-color: #f1d998;
+    font-weight: 600;
+}
+
+.map-reset-button {
+    display: grid;
+    place-items: center;
+}
+
+
+/* ==========================================================
+   LEYENDA AGRUPADA
+========================================================== */
+
+.map-legend {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+
+.legend-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+.legend-title {
+    min-width: 40px;
+    color: var(--text) !important;
+    font-weight: 700;
+}
+
+.legend-line.is-straight {
+    height: 0;
+    border-top: 3px dotted var(--gray-600);
+    background: transparent;
+}
+
+.legend-stop {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    background: var(--level-medium);
+    border: 3px solid var(--brand-600);
+    border-radius: 50%;
+}
+
+.legend-stop.is-estimated {
+    border-style: dashed;
+}
+
+.legend-zone {
+    display: inline-block;
+    width: 16px;
+    height: 12px;
+    background: rgba(246, 196, 83, 0.25);
+    border: 1.5px dashed #b7791f;
+    border-radius: 3px;
+}
+
+
+/* ==========================================================
+   POPUP: añadidos
+========================================================== */
+
+.popup-level span small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.popup-text {
+    margin-bottom: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-2xs);
+}
+
+.popup-alert {
+    margin-top: var(--space-3);
+    padding: 6px var(--space-2);
+    color: var(--warning);
+    background: var(--warning-soft);
+    border: 1px solid var(--warning-line);
+    border-radius: var(--radius-xs);
+    font-size: var(--text-2xs);
+    font-weight: 600;
+}
+
+.container-popup[style*="--trip-accent"] .popup-header {
+    border-bottom: 2px solid var(--trip-accent);
+}
+
+.map-note:empty {
+    display: none;
 }

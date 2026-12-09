@@ -1,14 +1,19 @@
 /* ==========================================================
    MADRE CORAJE | GESTIÓN LOGÍSTICA INTELIGENTE
-   export.js - Exportación e impresión de rutas
+   export.js - Hoja de ruta en PDF y CSV, aplazados e impresión
+
+   Todos los datos salen de la planificación del modelo
+   (hoja_ruta_*.csv, estado_*.csv y resumen.csv).
 ========================================================== */
 
 "use strict";
 
 const ExportService = (() => {
 
+    const format = (value, decimals = 0) => DataService.formatNumber(value, decimals);
+
     /* ======================================================
-       01. FILTRAR LAS FILAS DE LA RUTA
+       01. FILAS DE LA RUTA (paradas + descarga de cada viaje)
     ====================================================== */
 
     function getRows(data, selectedTrip = "all") {
@@ -17,1679 +22,734 @@ const ExportService = (() => {
             throw new Error("No hay datos disponibles.");
         }
 
-        return data.trips
-            .filter(trip =>
-                selectedTrip === "all" ||
-                String(trip.id) === String(selectedTrip)
-            )
+        return selectedTrips(data, selectedTrip)
             .flatMap(trip => [
                 ...trip.stops,
-                ...(trip.discharge
-                    ? [trip.discharge]
-                    : [])
+                ...(trip.discharge ? [trip.discharge] : [])
             ]);
     }
 
+    function selectedTrips(data, selectedTrip) {
+        return data.trips.filter(trip =>
+            selectedTrip === "all" || String(trip.id) === String(selectedTrip)
+        );
+    }
+
+    function scenarioLabel(data) {
+        return Number(data.scenario) === 1
+            ? "Escenario 1 · con sensores"
+            : "Escenario 2 · sin sensores (estimación)";
+    }
+
+    function dateLabel() {
+        return DataService.CONFIG.fecha.split("-").reverse().join("/");
+    }
+
 
     /* ======================================================
-       02. FORMATO CSV COMPATIBLE CON EXCEL
+       02. CSV COMPATIBLE CON EXCEL (separador ;)
     ====================================================== */
 
     function numeric(value) {
-
-        if (
-            value === null ||
-            value === undefined ||
-            value === ""
-        ) {
-            return "";
-        }
-
+        if (value === null || value === undefined || value === "") return "";
         const number = Number(value);
-
-        if (!Number.isFinite(number)) {
-            return "";
-        }
-
-        return String(number).replace(".", ",");
+        return Number.isFinite(number) ? String(number).replace(".", ",") : "";
     }
 
-
     function csvCell(value) {
-
         let text = String(value ?? "");
-
-        // Evita interpretar textos como fórmulas de Excel.
-
+        // Evita que Excel interprete textos como fórmulas.
         if (/^[=+\-@\t\r\n]/.test(text)) {
             text = "'" + text;
         }
-
         return '"' + text.replace(/"/g, '""') + '"';
     }
 
-
     function buildCSV(data, selectedTrip = "all") {
 
-        const rows = getRows(data, selectedTrip);
-
-        const byId = new Map(
-            data.containers.map(container => [
-                container.id,
-                container
-            ])
-        );
+        const byId = new Map(data.containers.map(c => [c.id, c]));
+        const scenario = Number(data.scenario) === 1 ? "Con sensores" : "Sin sensores";
 
         const header = [
-            "fecha",
-            "escenario",
-            "residuo",
-            "viaje",
-            "orden",
-            "contenedor",
-            "barrio",
-            "hora_llegada",
-            "kg_esperados",
-            "carga_acumulada",
-            "zona_restringida",
-            "observaciones"
+            "tipo_fila", "fecha", "escenario", "residuo", "viaje", "orden",
+            "contenedor", "barrio", "ubicacion", "hora_llegada",
+            "kg_esperados", "carga_acumulada", "zona_restringida", "observaciones"
         ];
 
-        const lines = [
-            header.map(csvCell).join(";")
-        ];
+        const lines = [header.map(csvCell).join(";")];
 
-        for (const row of rows) {
+        for (const trip of selectedTrips(data, selectedTrip)) {
 
-            const container = byId.get(row.id);
+            for (const row of [...trip.stops, ...(trip.discharge ? [trip.discharge] : [])]) {
 
-            const restricted =
-                Boolean(container?.zona_restringida);
+                const container = byId.get(row.id);
+                const restricted = Boolean(container?.zona_restringida);
 
-            const observations = row.es_base
-
-                ? "Regreso a base y descarga"
-
-                : restricted
-
-                    ? "Ventana de recogida 08:00-11:00"
-
-                    : "";
-
-            const values = [
-
-                DataService.CONFIG.fecha,
-
-                Number(data.scenario) === 1
-                    ? "Con sensores"
-                    : "Sin sensores",
-
-                data.config.nombre,
-
-                row.viaje,
-
-                row.es_base ? "" : row.orden,
-
-                row.id,
-
-                row.es_base
-                    ? data.base.barrio
-                    : row.barrio,
-
-                row.hora_llegada,
-
-                numeric(row.kg_esperados),
-
-                numeric(row.carga_acumulada),
-
-                restricted ? "Sí" : "No",
-
-                observations
-
-            ];
-
-            lines.push(
-                values.map(csvCell).join(";")
-            );
+                lines.push([
+                    row.es_base ? "descarga" : "parada",
+                    DataService.CONFIG.fecha,
+                    scenario,
+                    data.config.nombre,
+                    row.viaje,
+                    row.es_base ? "" : row.orden,
+                    row.es_base ? "BASE" : row.id,
+                    row.es_base ? data.base.barrio : row.barrio,
+                    row.es_base ? "Regreso y descarga" : container?.ubicacion || "",
+                    row.hora_llegada,
+                    numeric(row.kg_esperados),
+                    numeric(row.carga_acumulada),
+                    restricted ? "Sí" : "No",
+                    row.es_base
+                        ? `Descargar el vehículo (${data.config.descargaMin} min)`
+                        : restricted ? "Zona centro: terminar antes de las 11:00" : ""
+                ].map(csvCell).join(";"));
+            }
         }
 
-        return "\uFEFF" + lines.join("\r\n");
+        // Aplazados: obligatorios que no caben en la ruta de hoy.
+        for (const container of data.postponed || []) {
+            lines.push([
+                "aplazado",
+                DataService.CONFIG.fecha,
+                scenario,
+                data.config.nombre,
+                "", "",
+                container.id,
+                container.barrio,
+                container.ubicacion || "",
+                "", "", "",
+                container.zona_restringida ? "Sí" : "No",
+                "Obligatorio no incluido en la ruta: no añadir sin autorización"
+            ].map(csvCell).join(";"));
+        }
+
+        return "﻿" + lines.join("\r\n");
     }
 
+    function saveFile(content, filename, type = "text/csv;charset=utf-8;") {
 
-    /* ======================================================
-       03. DESCARGA DE ARCHIVOS CSV
-    ====================================================== */
-
-    function saveFile(content, filename) {
-
-        const blob = new Blob(
-            [content],
-            {
-                type: "text/csv;charset=utf-8;"
-            }
-        );
-
+        const blob = new Blob([content], { type });
         const url = URL.createObjectURL(blob);
-
         const link = document.createElement("a");
 
         link.href = url;
-
         link.download = filename;
-
         document.body.appendChild(link);
-
         link.click();
-
         link.remove();
 
-        setTimeout(() => {
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 
-            URL.revokeObjectURL(url);
+    function fileBase(data, selectedTrip) {
+        const part = selectedTrip === "all" ? "jornada_completa" : `viaje_${selectedTrip}`;
+        return `Hoja_Ruta_${DataService.CONFIG.fecha}_E${data.scenario}_${data.waste}_${part}`;
+    }
 
-        }, 1000);
-
+    function downloadCSV(data, selectedTrip = "all") {
+        if (!data) throw new Error("No hay una planificación disponible.");
+        saveFile(buildCSV(data, selectedTrip), fileBase(data, selectedTrip) + ".csv");
     }
 
 
     /* ======================================================
-       04. GENERACIÓN DE LA HOJA DE RUTA PDF
+       03. LOGOTIPO (se incrusta en el PDF; si falla, se usa texto)
     ====================================================== */
 
-    function downloadRoute(data, selectedTrip = "all") {
+    let logoPromise = null;
+
+    function loadLogo() {
+
+        if (!logoPromise) {
+            logoPromise = fetch("assets/logo-madre-coraje.png")
+                .then(response => (response.ok ? response.blob() : null))
+                .then(blob => blob && createImageBitmap(blob))
+                .then(bitmap => {
+                    if (!bitmap) return null;
+                    // Se reduce y se aplana sobre blanco para que el PDF pese poco.
+                    const width = 480;
+                    const height = Math.round(bitmap.height * width / bitmap.width);
+                    const canvas = document.createElement("canvas");
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(bitmap, 0, 0, width, height);
+                    return { src: canvas.toDataURL("image/jpeg", 0.9), ratio: height / width };
+                })
+                .catch(() => null);
+        }
+
+        return logoPromise;
+    }
+
+
+    /* ======================================================
+       04. HOJA DE RUTA EN PDF
+    ====================================================== */
+
+    // Paleta del PDF (misma identidad que la web).
+    const C = {
+        brand: [8, 66, 132],
+        brandDark: [11, 55, 107],
+        brandSoft: [241, 246, 253],
+        brandLine: [198, 217, 242],
+        ink: [22, 36, 58],
+        muted: [86, 101, 123],
+        line: [221, 227, 236],
+        zebra: [248, 250, 252],
+        amberBg: [255, 247, 224],
+        amberLine: [241, 217, 152],
+        amberInk: [122, 75, 0],
+        greenBg: [228, 244, 234],
+        greenInk: [31, 122, 77],
+        redBg: [253, 232, 232],
+        redInk: [180, 46, 46]
+    };
+
+    async function downloadRoute(data, selectedTrip = "all") {
 
         if (!data) {
-            throw new Error(
-                "No hay una planificación disponible."
-            );
+            throw new Error("No hay una planificación disponible.");
         }
 
         if (!window.jspdf?.jsPDF) {
-            throw new Error(
-                "No se ha podido cargar el generador PDF."
-            );
+            throw new Error("No se ha podido cargar el generador PDF.");
         }
 
-        const { jsPDF } = window.jspdf;
-
-        const pdfOptions = {
-
-            orientation: "portrait",
-
-            unit: "mm",
-
-            format: "a4"
-
-        };
-
-        const doc = new jsPDF(pdfOptions);
-
-        if (typeof doc.autoTable !== "function") {
-
-            throw new Error(
-                "No se ha cargado AutoTable."
-            );
-
-        }
-
-
-        /* --------------------------------------------------
-           CONFIGURACIÓN VISUAL
-        -------------------------------------------------- */
-
-        const format = DataService.formatNumber;
-
-        const green = [18, 55, 45];
-
-        const secondary = [101, 117, 110];
-
-        const lightGreen = [232, 244, 237];
-
-        const pageWidth = doc.internal.pageSize.getWidth();
-
-        const pageHeight = doc.internal.pageSize.getHeight();
-
-        const margin = 14;
-
-        const contentWidth = pageWidth - margin * 2;
-
-        const bottomMargin = 20;
-
-        const contentBottom = pageHeight - bottomMargin;
-
-        const continuationStart = 30;
-
-        const tableContinuationTop = 42;
-
-        const tripHeaderHeight = 10;
-
-        const tripTableOffset = 13;
-
-
-        /* --------------------------------------------------
-           DATOS DE LA PLANIFICACIÓN
-        -------------------------------------------------- */
-
-        const allTrips = selectedTrip === "all";
-
-        const trips = data.trips.filter(trip =>
-
-            allTrips ||
-
-            String(trip.id) === String(selectedTrip)
-
-        );
+        const trips = selectedTrips(data, selectedTrip);
 
         if (!trips.length) {
-
-            throw new Error(
-                "No hay viajes disponibles para exportar."
-            );
-
+            throw new Error("No hay viajes disponibles para exportar.");
         }
 
-        const byId = new Map(
+        const logo = await loadLogo();
 
-            data.containers.map(container => [
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
-                container.id,
+        if (typeof doc.autoTable !== "function") {
+            throw new Error("No se ha cargado AutoTable.");
+        }
 
-                container
+        const W = doc.internal.pageSize.getWidth();
+        const H = doc.internal.pageSize.getHeight();
+        const M = 14;
+        const CW = W - M * 2;
+        const BOTTOM = H - 18;
+        const CONT_TOP = 26;
 
-            ])
+        const allTrips = selectedTrip === "all";
+        const byId = new Map(data.containers.map(c => [c.id, c]));
+        const vehicle = `${data.config.vehiculo} · ${data.config.nombre}`;
+        const selection = allTrips ? "Jornada completa" : `Viaje ${selectedTrip}`;
+        const decorated = new Set();
 
-        );
-
-        const totalContainers = trips.reduce(
-
-            (sum, trip) =>
-                sum + Number(trip.contenedores || 0),
-
-            0
-
-        );
-
-        const totalKg = trips.reduce(
-
-            (sum, trip) =>
-                sum + Number(trip.kg || 0),
-
-            0
-
-        );
-
-        const selection = allTrips
-
-            ? "Jornada completa"
-
-            : `Viaje ${selectedTrip}`;
-
-        const scenario = Number(data.scenario) === 1
-
-            ? "Con sensores"
-
-            : "Sin sensores";
-
-        const date = DataService.CONFIG.fecha
-            .split("-")
-            .reverse()
-            .join("/");
-
-        const vehicleDescription =
-
-            `${data.config.vehiculo} | ` +
-
-            `${data.config.nombre} | ${scenario}`;
+        const text = (value, x, y, opts = {}) => {
+            const { size = 9, style = "normal", color = C.ink, align = "left" } = opts;
+            doc.setFont("helvetica", style);
+            doc.setFontSize(size);
+            doc.setTextColor(...color);
+            doc.text(String(value), x, y, { align });
+        };
 
 
-        /* --------------------------------------------------
-           04.1. CABECERA PRINCIPAL
-        -------------------------------------------------- */
+        /* ---------- Cabeceras ---------- */
 
         function drawMainHeader() {
 
-            doc.setFillColor(...green);
+            doc.setFillColor(...C.brand);
+            doc.rect(0, 0, W, 2.5, "F");
 
-            doc.rect(
-                0,
-                0,
-                pageWidth,
-                32,
-                "F"
-            );
+            if (logo) {
+                doc.addImage(logo.src, "JPEG", M, 8, 36, 36 * logo.ratio, "logo");
+            } else {
+                text("MADRE CORAJE", M, 18, { size: 16, style: "bold", color: C.brand });
+            }
 
-            doc.setTextColor(255, 255, 255);
+            text("HOJA DE RUTA", W - M, 12, { size: 8, style: "bold", color: C.brand, align: "right" });
+            text(`Lunes ${dateLabel()}`, W - M, 19, { size: 15, style: "bold", align: "right" });
+            text(`${selection} · Delegación de Jerez de la Frontera`, W - M, 25, {
+                size: 8.5, color: C.muted, align: "right"
+            });
 
-            doc.setFont("helvetica", "bold");
+            doc.setDrawColor(...C.line);
+            doc.setLineWidth(0.3);
+            doc.line(M, 31, W - M, 31);
 
-            doc.setFontSize(21);
+            text(vehicle, M, 40, { size: 15, style: "bold" });
+            text(`${scenarioLabel(data)} · Capacidad ${format(data.config.capacidadVehiculo)} kg por viaje`,
+                M, 46, { size: 9, color: C.muted });
 
-            doc.text(
-                "Madre Coraje",
-                margin,
-                13
-            );
-
-            doc.setFont("helvetica", "normal");
-
-            doc.setFontSize(10);
-
-            doc.text(
-
-                "Logística inteligente | Delegación de Jerez",
-
-                margin,
-
-                21
-
-            );
-
-            doc.text(
-
-                date,
-
-                pageWidth - margin,
-
-                13,
-
-                { align: "right" }
-
-            );
-
-
-            // Título del documento.
-
-            doc.setTextColor(...green);
-
-            doc.setFont("helvetica", "bold");
-
-            doc.setFontSize(21);
-
-            doc.text(
-
-                "Hoja de ruta del conductor",
-
-                margin,
-
-                45
-
-            );
-
-            doc.setFont("helvetica", "normal");
-
-            doc.setFontSize(10);
-
-            doc.setTextColor(...secondary);
-
-            doc.text(
-
-                vehicleDescription,
-
-                margin,
-
-                52
-
-            );
-
-            doc.text(
-                selection,
-                margin,
-                58
-            );
-
+            decorated.add(1);
         }
-
-
-        /* --------------------------------------------------
-           04.2. CABECERA DE PÁGINAS ADICIONALES
-        -------------------------------------------------- */
 
         function drawContinuationHeader() {
 
-            doc.setFillColor(...green);
+            const page = doc.internal.getCurrentPageInfo().pageNumber;
+            if (decorated.has(page)) return;
+            decorated.add(page);
 
-            doc.rect(
-
-                0,
-
-                0,
-
-                pageWidth,
-
-                17,
-
-                "F"
-
-            );
-
-            doc.setTextColor(255, 255, 255);
-
-            doc.setFont("helvetica", "bold");
-
-            doc.setFontSize(12);
-
-            doc.text(
-
-                "Madre Coraje | Hoja de ruta",
-
-                margin,
-
-                10.5
-
-            );
-
-            doc.setFont("helvetica", "normal");
-
-            doc.setFontSize(9);
-
-            doc.text(
-
-                date,
-
-                pageWidth - margin,
-
-                10.5,
-
-                { align: "right" }
-
-            );
-
-            doc.setTextColor(...secondary);
-
-            doc.setFontSize(8);
-
-            doc.text(
-
-                `${vehicleDescription} | ${selection}`,
-
-                margin,
-
-                23
-
-            );
-
+            doc.setFillColor(...C.brand);
+            doc.rect(0, 0, W, 2.5, "F");
+            text("Madre Coraje · Hoja de ruta", M, 12, { size: 10, style: "bold", color: C.brand });
+            text(`${vehicle} · ${selection} · ${dateLabel()}`, W - M, 12, {
+                size: 8.5, color: C.muted, align: "right"
+            });
+            doc.setDrawColor(...C.line);
+            doc.setLineWidth(0.3);
+            doc.line(M, 16, W - M, 16);
         }
 
-
-        function addContentPage() {
-
+        function newPage() {
             doc.addPage();
-
             drawContinuationHeader();
+            return CONT_TOP;
+        }
 
-            return continuationStart;
-
+        function ensureSpace(y, needed) {
+            return y + needed > BOTTOM ? newPage() : y;
         }
 
 
-        /* --------------------------------------------------
-           04.3. RESUMEN OPERATIVO
-        -------------------------------------------------- */
+        /* ---------- Indicadores ---------- */
 
-        function drawIndicators() {
+        function drawIndicators(y) {
 
-            const indicators = [
+            const kg = trips.reduce((t, trip) => t + trip.kg, 0);
+            const stops = trips.reduce((t, trip) => t + trip.contenedores, 0);
+            const first = trips[0];
+            const last = trips[trips.length - 1];
 
-                [
-                    "Recogidas",
-                    String(totalContainers)
-                ],
-
-                [
-                    "Carga prevista",
-                    `${format(totalKg, 1)} kg`
-                ],
-
-                [
-                    "Viajes",
-                    String(trips.length)
-                ],
-
-                [
-                    "Capacidad por viaje",
-                    `${format(
-                        data.config.capacidadVehiculo
-                    )} kg`
+            const cards = allTrips
+                ? [
+                    ["Paradas", format(stops)],
+                    ["Carga prevista", `${format(kg, 1)} kg`],
+                    ["Viajes", format(trips.length)],
+                    ["Distancia", `${format(data.summary.km, 1)} km`],
+                    ["Salida", first.salida || "08:00"],
+                    ["Fin previsto", data.summary.hora_fin || "—"]
                 ]
-
-            ];
-
-
-            // En una exportación completa se muestran
-            // los indicadores globales de la jornada.
-
-            if (allTrips) {
-
-                indicators.push(
-
-                    [
-                        "Distancia diaria",
-                        `${format(
-                            data.summary.km,
-                            2
-                        )} km`
-                    ],
-
-                    [
-                        "Fin de jornada",
-                        data.summary.hora_fin || "-"
-                    ]
-
-                );
-
-            } else {
-
-                // Para un viaje individual se muestran
-                // sus horarios, sin confundirlos con
-                // los de toda la jornada.
-
-                const trip = trips[0];
-
-                indicators.push(
-
-                    [
-                        "Primera llegada",
-
-                        trip.stops[0]?.hora_llegada ||
-                        "-"
-                    ],
-
-                    [
-                        "Regreso a base",
-
-                        trip.discharge?.hora_llegada ||
-                        "-"
-                    ]
-
-                );
-
-            }
-
-
-            const gap = 4;
-
-            const cardWidth =
-
-                (contentWidth - gap * 2) / 3;
-
-            const cardHeight = 19;
-
-
-            indicators.forEach(
-                ([label, value], index) => {
-
-                    const x = margin +
-
-                        (index % 3) *
-
-                        (cardWidth + gap);
-
-                    const y = 65 +
-
-                        Math.floor(index / 3) *
-
-                        (cardHeight + gap);
-
-
-                    doc.setFillColor(243, 247, 244);
-
-                    doc.roundedRect(
-
-                        x,
-
-                        y,
-
-                        cardWidth,
-
-                        cardHeight,
-
-                        2,
-
-                        2,
-
-                        "F"
-
-                    );
-
-                    doc.setTextColor(...secondary);
-
-                    doc.setFontSize(8);
-
-                    doc.setFont(
-                        "helvetica",
-                        "normal"
-                    );
-
-                    doc.text(
-
-                        label,
-
-                        x + 4,
-
-                        y + 6
-
-                    );
-
-                    doc.setFont(
-                        "helvetica",
-                        "bold"
-                    );
-
-                    doc.setFontSize(13);
-
-                    doc.setTextColor(...green);
-
-                    doc.text(
-
-                        String(value),
-
-                        x + 4,
-
-                        y + 13
-
-                    );
-
-                }
-            );
-
-        }
-
-
-        /* --------------------------------------------------
-           04.4. CONSTRUIR LAS FILAS DE CADA VIAJE
-        -------------------------------------------------- */
-
-        function buildTripRows(trip) {
-
-            const rows = trip.stops.map(stop => {
-
-                const container = byId.get(stop.id);
-
-                const observations =
-
-                    container?.zona_restringida
-
-                        ? "Zona restringida: 08:00-11:00"
-
-                        : "";
-
-
-                return [
-
-                    String(stop.orden),
-
-                    stop.id,
-
-                    stop.barrio,
-
-                    container?.ubicacion || "-",
-
-                    stop.hora_llegada,
-
-                    format(
-                        stop.kg_esperados,
-                        1
-                    ),
-
-                    format(
-                        stop.carga_acumulada,
-                        1
-                    ),
-
-                    observations
-
+                : [
+                    ["Paradas", format(stops)],
+                    ["Carga prevista", `${format(kg, 1)} kg`],
+                    ["Ocupación", `${format(first.ocupacion, 1)} %`],
+                    ["Salida", first.salida || "—"],
+                    ["Regreso a base", last.discharge?.hora_llegada || "—"],
+                    ["Fin de jornada", data.summary.hora_fin || "—"]
                 ];
 
+            const gap = 3;
+            const w = (CW - gap * (cards.length - 1)) / cards.length;
+            const h = 17;
+
+            cards.forEach(([label, value], i) => {
+                const x = M + i * (w + gap);
+                doc.setFillColor(...C.brandSoft);
+                doc.setDrawColor(...C.brandLine);
+                doc.setLineWidth(0.2);
+                doc.roundedRect(x, y, w, h, 2, 2, "FD");
+                text(label, x + 3, y + 6, { size: 7, color: C.muted });
+                text(value, x + 3, y + 13, { size: 12, style: "bold", color: C.brandDark });
             });
 
+            return y + h + 6;
+        }
+
+
+        /* ---------- Avisos ---------- */
+
+        function drawWarnings(y) {
+
+            const restricted = trips.flatMap(trip => trip.stops)
+                .filter(stop => byId.get(stop.id)?.zona_restringida);
+
+            const items = [];
+
+            items.push(restricted.length
+                ? ["Zona centro antes de las 11:00",
+                   restricted.map(s => `${s.id} (${s.hora_llegada})`).join(", ") +
+                   ". El vaciado debe terminar antes de las 11:00."]
+                : ["Zona centro", "Ninguna parada en la zona centro: no aplica la ventana 08:00–11:00."]);
+
+            const discharges = trips.filter(trip => trip.discharge);
+            if (discharges.length) {
+                items.push(["Descargas en la base",
+                    discharges.map(t => `${t.discharge.hora_llegada} (viaje ${t.id})`).join(", ") +
+                    ` · ${data.config.descargaMin} min cada una.`]);
+            }
+
+            const overloaded = trips.some(trip => trip.kg > trip.capacidad + 0.1);
+            items.push(["Capacidad",
+                overloaded
+                    ? "Algún viaje supera la capacidad nominal: avisar a la delegada."
+                    : `Ningún viaje supera ${format(data.config.capacidadVehiculo)} kg.`]);
+
+            doc.setFontSize(8.5);
+            const wrapped = items.map(([title, body]) =>
+                [title, doc.splitTextToSize(body, CW - 62)]);
+            const h = 8 + wrapped.reduce((t, [, lines]) => t + lines.length * 4 + 1.5, 0);
+
+            y = ensureSpace(y, h);
+
+            doc.setFillColor(...C.amberBg);
+            doc.setDrawColor(...C.amberLine);
+            doc.setLineWidth(0.3);
+            doc.roundedRect(M, y, CW, h, 2, 2, "FD");
+
+            text("AVISOS DE LA JORNADA", M + 4, y + 5.5, { size: 7.5, style: "bold", color: C.amberInk });
+
+            let ly = y + 11;
+            for (const [title, lines] of wrapped) {
+                text(title, M + 4, ly, { size: 8.5, style: "bold", color: C.amberInk });
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(...C.ink);
+                doc.setFontSize(8.5);
+                doc.text(lines, M + 56, ly);
+                ly += lines.length * 4 + 1.5;
+            }
+
+            return y + h + 7;
+        }
+
+
+        /* ---------- Viajes ---------- */
+
+        function tripRows(trip) {
+
+            const rows = [{
+                kind: "start",
+                cells: ["", trip.salida || "—", "BASE", `Salida · ${data.base.barrio}`, "", "", "", ""]
+            }];
+
+            for (const stop of trip.stops) {
+                const c = byId.get(stop.id);
+                rows.push({
+                    kind: c?.zona_restringida ? "restricted" : "stop",
+                    cells: [
+                        String(stop.orden ?? ""),
+                        stop.hora_llegada || "—",
+                        stop.id,
+                        `${stop.barrio || c?.barrio || ""} · ${c?.ubicacion || ""}`,
+                        format(stop.kg_esperados, 1),
+                        format(stop.carga_acumulada, 1),
+                        c?.zona_restringida ? "Zona centro: antes de 11:00" : "",
+                        ""
+                    ]
+                });
+            }
 
             if (trip.discharge) {
-
-                rows.push([
-
-                    "-",
-
-                    "BASE",
-
-                    data.base.barrio,
-
-                    "Regreso y descarga",
-
-                    trip.discharge.hora_llegada,
-
-                    "-",
-
-                    format(
-
-                        trip.discharge.carga_acumulada,
-
-                        1
-
-                    ),
-
-                    "Descargar vehículo"
-
-                ]);
-
+                rows.push({
+                    kind: "discharge",
+                    cells: [
+                        "",
+                        trip.discharge.hora_llegada || "—",
+                        "BASE",
+                        `Descarga · ${data.base.barrio}`,
+                        "",
+                        format(trip.discharge.carga_acumulada ?? trip.kg, 1),
+                        `Descargar (${data.config.descargaMin} min)`,
+                        ""
+                    ]
+                });
             }
 
             return rows;
-
         }
 
+        function drawTripHeader(trip, y) {
 
-        /* --------------------------------------------------
-           04.5. CABECERA DE CADA VIAJE
-        -------------------------------------------------- */
+            doc.setFillColor(...C.brandSoft);
+            doc.roundedRect(M, y, CW, 10, 1.5, 1.5, "F");
+            doc.setFillColor(trip.color);
+            doc.rect(M, y, 2.2, 10, "F");
 
-        function drawTripHeader(
-            trip,
-            y,
-            continued = false
-        ) {
-
-            doc.setFillColor(
-                trip.color || "#5075b6"
+            text(`Viaje ${trip.id}`, M + 6, y + 6.6, { size: 11, style: "bold" });
+            text(
+                `Salida ${trip.salida || "—"} · Regreso ${trip.discharge?.hora_llegada || "—"} · ` +
+                `${trip.contenedores} paradas · ${format(trip.kg, 1)} kg (${format(trip.ocupacion, 0)} % de capacidad)`,
+                W - M - 4, y + 6.6, { size: 8.5, color: C.muted, align: "right" }
             );
 
-            doc.roundedRect(
-
-                margin,
-
-                y,
-
-                contentWidth,
-
-                tripHeaderHeight,
-
-                2,
-
-                2,
-
-                "F"
-
-            );
-
-            doc.setFont("helvetica", "bold");
-
-            doc.setTextColor(255, 255, 255);
-
-            doc.setFontSize(11);
-
-            const title = continued
-
-                ? `VIAJE ${trip.id} - Continuación`
-
-                : `VIAJE ${trip.id}`;
-
-            doc.text(
-
-                title,
-
-                margin + 4,
-
-                y + 6.5
-
-            );
-
-            doc.setFontSize(9);
-
-            doc.text(
-
-                `${format(trip.kg, 1)} kg | ` +
-
-                `${format(trip.ocupacion, 1)} % de capacidad`,
-
-                pageWidth - margin - 4,
-
-                y + 6.5,
-
-                { align: "right" }
-
-            );
-
+            return y + 12;
         }
 
+        function drawTrip(trip, y) {
 
-        /* --------------------------------------------------
-           04.6. CONFIGURACIÓN DE LAS TABLAS
-        -------------------------------------------------- */
+            const rows = tripRows(trip);
 
-        function getTripTableOptions(rows) {
+            // Cabecera + al menos tres filas en la misma página.
+            y = ensureSpace(y, 12 + 8 + 3 * 7);
+            y = drawTripHeader(trip, y);
 
-            return {
-
-                head: [[
-
-                    "Nº",
-
-                    "Contenedor",
-
-                    "Barrio",
-
-                    "Ubicación",
-
-                    "Hora",
-
-                    "Kg",
-
-                    "Carga acum.",
-
-                    "Avisos"
-
-                ]],
-
-                body: rows,
-
-                theme: "striped",
-
-                margin: {
-
-                    top: tableContinuationTop,
-
-                    bottom: bottomMargin,
-
-                    left: margin,
-
-                    right: margin
-
-                },
-
+            doc.autoTable({
+                startY: y,
+                head: [["Nº", "Hora", "Contenedor", "Barrio · ubicación", "Kg", "Carga acum.", "Avisos", "Hecho"]],
+                body: rows.map(r => r.cells),
+                theme: "plain",
+                margin: { top: CONT_TOP + 2, bottom: H - BOTTOM, left: M, right: M },
                 showHead: "everyPage",
-
-                pageBreak: "auto",
-
                 rowPageBreak: "avoid",
-
                 styles: {
-
                     font: "helvetica",
-
-                    fontSize: 8,
-
-                    cellPadding: 2.5,
-
-                    overflow: "linebreak",
-
+                    fontSize: 8.5,
+                    cellPadding: { top: 2.2, bottom: 2.2, left: 2, right: 2 },
+                    textColor: C.ink,
                     valign: "middle",
-
-                    textColor: [25, 44, 38]
-
+                    overflow: "linebreak",
+                    lineColor: C.line,
+                    lineWidth: { bottom: 0.15 }
                 },
-
                 headStyles: {
-
-                    fillColor: green,
-
+                    fillColor: C.brand,
                     textColor: [255, 255, 255],
-
-                    fontStyle: "bold"
-
+                    fontStyle: "bold",
+                    fontSize: 7.5
                 },
-
-                alternateRowStyles: {
-
-                    fillColor: [246, 249, 247]
-
-                },
-
                 columnStyles: {
-
-                    0: {
-                        cellWidth: 9
-                    },
-
-                    1: {
-                        cellWidth: 22
-                    },
-
-                    2: {
-                        cellWidth: 23
-                    },
-
-                    3: {
-                        cellWidth: 38
-                    },
-
-                    4: {
-                        cellWidth: 15
-                    },
-
-                    5: {
-
-                        cellWidth: 14,
-
-                        halign: "right"
-
-                    },
-
-                    6: {
-
-                        cellWidth: 23,
-
-                        halign: "right"
-
-                    },
-
-                    7: {
-                        cellWidth: 38
-                    }
-
+                    0: { cellWidth: 9, halign: "center", fontStyle: "bold" },
+                    1: { cellWidth: 14, fontStyle: "bold" },
+                    2: { cellWidth: 22, fontStyle: "bold" },
+                    3: { cellWidth: 46 },
+                    4: { cellWidth: 15, halign: "right" },
+                    5: { cellWidth: 20, halign: "right" },
+                    6: { cellWidth: 44 },
+                    7: { cellWidth: 12, halign: "center" }
                 },
-
                 didParseCell(hook) {
-
-                    if (hook.section !== "body") {
-                        return;
+                    if (hook.section === "head" && [4, 5].includes(hook.column.index)) {
+                        hook.cell.styles.halign = "right";
                     }
-
-                    if (hook.row.raw[1] === "BASE") {
-
-                        hook.cell.styles.fillColor =
-                            lightGreen;
-
-                        hook.cell.styles.fontStyle =
-                            "bold";
-
-                    } else if (hook.row.raw[7]) {
-
-                        hook.cell.styles.fillColor =
-                            [255, 247, 226];
-
+                    if (hook.section === "head" && [0, 7].includes(hook.column.index)) {
+                        hook.cell.styles.halign = "center";
                     }
-
-                }
-
-            };
-
-        }
-
-
-        /* --------------------------------------------------
-           04.7. MEDICIÓN PREVIA DE LAS TABLAS
-        -------------------------------------------------- */
-
-        /*
-           Se utiliza un documento auxiliar para calcular
-           cuánto ocupa realmente cada tabla.
-
-           Este documento no se descarga ni se incorpora
-           al PDF final.
-
-           La medición incluye las filas, los textos que
-           ocupan varias líneas y la cabecera de la tabla.
-        */
-
-        function measureTripTable(rows) {
-
-            const probe = new jsPDF(pdfOptions);
-
-            const options =
-                getTripTableOptions(rows);
-
-            probe.autoTable({
-
-                ...options,
-
-                startY: 0,
-
-                margin: {
-
-                    top: 0,
-
-                    bottom: 0,
-
-                    left: margin,
-
-                    right: margin
-
-                }
-
+                    if (hook.section !== "body") return;
+                    const kind = rows[hook.row.index].kind;
+                    if (kind === "start" || kind === "discharge") {
+                        hook.cell.styles.fillColor = C.brandSoft;
+                        hook.cell.styles.textColor = C.brandDark;
+                        hook.cell.styles.fontStyle = "bold";
+                    } else if (kind === "restricted") {
+                        hook.cell.styles.fillColor = C.amberBg;
+                        if (hook.column.index === 6) {
+                            hook.cell.styles.textColor = C.amberInk;
+                            hook.cell.styles.fontStyle = "bold";
+                        }
+                    } else if (hook.row.index % 2 === 0) {
+                        hook.cell.styles.fillColor = C.zebra;
+                    }
+                },
+                didDrawCell(hook) {
+                    // Casilla para marcar cada parada y la descarga.
+                    if (hook.section !== "body" || hook.column.index !== 7) return;
+                    if (rows[hook.row.index].kind === "start") return;
+                    const size = 3.6;
+                    doc.setDrawColor(...C.muted);
+                    doc.setLineWidth(0.3);
+                    doc.roundedRect(
+                        hook.cell.x + (hook.cell.width - size) / 2,
+                        hook.cell.y + (hook.cell.height - size) / 2,
+                        size, size, 0.6, 0.6, "S"
+                    );
+                },
+                didDrawPage: drawContinuationHeader
             });
 
-            // Si la tabla supera una página completa,
-            // deberá dividirse necesariamente.
+            return doc.lastAutoTable.finalY + 8;
+        }
 
-            if (probe.getNumberOfPages() > 1) {
 
-                return Infinity;
+        /* ---------- Aplazados ---------- */
 
+        function drawPostponed(y) {
+
+            const postponed = data.postponed || [];
+
+            y = ensureSpace(y, 24);
+
+            text("Contenedores aplazados", M, y + 4, { size: 11, style: "bold" });
+            text("Recogidas obligatorias que no caben en la ruta de hoy. No añadirlos sin autorización de la delegada.",
+                M, y + 9.5, { size: 8, color: C.muted });
+            y += 13;
+
+            if (!postponed.length) {
+                doc.setFillColor(...C.greenBg);
+                doc.roundedRect(M, y, CW, 10, 1.5, 1.5, "F");
+                text("Sin contenedores aplazados: todas las recogidas obligatorias del día están en la ruta.",
+                    M + 4, y + 6.3, { size: 8.5, style: "bold", color: C.greenInk });
+                return y + 17;
             }
 
-            return probe.lastAutoTable.finalY;
+            doc.autoTable({
+                startY: y,
+                head: [["Contenedor", "Barrio", "Ubicación", "Nivel", "Zona centro", "Observación"]],
+                body: postponed.map(c => [
+                    c.id,
+                    c.barrio || "",
+                    c.ubicacion || "",
+                    c.nivel_pct === null ? "—" : `${format(c.nivel_pct, 1)} %`,
+                    c.zona_restringida ? "Sí" : "No",
+                    "Obligatorio no incluido en la ruta"
+                ]),
+                theme: "plain",
+                margin: { top: CONT_TOP + 2, bottom: H - BOTTOM, left: M, right: M },
+                styles: {
+                    font: "helvetica", fontSize: 8.5, textColor: C.ink,
+                    cellPadding: 2.2, lineColor: C.line, lineWidth: { bottom: 0.15 }
+                },
+                headStyles: { fillColor: C.redInk, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 7.5 },
+                bodyStyles: { fillColor: C.redBg },
+                columnStyles: { 0: { fontStyle: "bold", cellWidth: 24 }, 3: { halign: "right", cellWidth: 16 } },
+                didDrawPage: drawContinuationHeader
+            });
 
+            return doc.lastAutoTable.finalY + 8;
         }
 
 
-        /* --------------------------------------------------
-           04.8. INSTRUCCIONES DEL CONDUCTOR
-        -------------------------------------------------- */
+        /* ---------- Instrucciones y observaciones ---------- */
 
-        const instructions = [
+        function drawClosing(y) {
 
-            "Realizar las recogidas en el orden establecido.",
+            const instructions = [
+                "Realizar las recogidas en el orden indicado y marcar cada parada al terminarla.",
+                "En la zona centro, el vaciado debe terminar antes de las 11:00.",
+                "Al final de cada viaje, volver a la base y descargar antes de empezar el siguiente.",
+                "Horas y kilos son previsiones del modelo; anotar abajo cualquier incidencia (contenedor desbordado, acceso cortado...)."
+            ];
 
-            "Respetar las restricciones horarias de cada parada.",
+            doc.setFontSize(8.5);
+            const lines = instructions.map(item => doc.splitTextToSize(item, CW - 6));
+            const listHeight = lines.reduce((t, l) => t + l.length * 4 + 1, 0);
 
-            "Regresar a la base y descargar al finalizar cada viaje.",
+            y = ensureSpace(y, 10 + listHeight + 38);
 
-            "La carga acumulada de las filas BASE corresponde al peso antes de descargar.",
-
-            "Las horas y cantidades indicadas son previsiones del modelo de simulación."
-
-        ];
-
-
-        function getInstructionLines() {
-
-            doc.setFont(
-                "helvetica",
-                "normal"
-            );
-
-            doc.setFontSize(9);
-
-            return doc.splitTextToSize(
-
-                instructions.join("\n"),
-
-                contentWidth
-
-            );
-
-        }
-
-
-        function measureInstructions() {
-
-            const lines = getInstructionLines();
-
-            const lineHeight = 9 * 1.15 /
-
-                doc.internal.scaleFactor;
-
-            return 8 +
-
-                lines.length * lineHeight +
-
-                4;
-
-        }
-
-
-        function drawInstructions(y) {
-
-            const requiredHeight =
-                measureInstructions();
-
-            if (
-                y + requiredHeight >
-                contentBottom
-            ) {
-
-                y = addContentPage();
-
+            text("Instrucciones", M, y + 4, { size: 11, style: "bold" });
+            let ly = y + 10;
+            doc.setFontSize(8.5);
+            for (const l of lines) {
+                doc.setFillColor(...C.brand);
+                doc.circle(M + 1.2, ly - 1.1, 0.7, "F");
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(...C.ink);
+                doc.text(l, M + 4, ly);
+                ly += l.length * 4 + 1;
             }
 
-            doc.setTextColor(...green);
+            // Recuadro para el conductor.
+            const boxY = ly + 4;
+            doc.setDrawColor(...C.line);
+            doc.setLineWidth(0.3);
+            doc.roundedRect(M, boxY, CW, 30, 2, 2, "S");
+            text("Observaciones del conductor", M + 4, boxY + 6, { size: 8, style: "bold", color: C.muted });
+            for (let i = 0; i < 3; i++) {
+                doc.line(M + 4, boxY + 13 + i * 6, M + CW * 0.66, boxY + 13 + i * 6);
+            }
+            text("Firma", M + CW * 0.72, boxY + 6, { size: 8, style: "bold", color: C.muted });
+            doc.line(M + CW * 0.72, boxY + 25, W - M - 4, boxY + 25);
 
-            doc.setFont("helvetica", "bold");
-
-            doc.setFontSize(11);
-
-            doc.text(
-
-                "Instrucciones de recogida",
-
-                margin,
-
-                y
-
-            );
-
-            const wrapped = getInstructionLines();
-
-            doc.setTextColor(...secondary);
-
-            doc.text(
-
-                wrapped,
-
-                margin,
-
-                y + 6
-
-            );
-
+            return boxY + 34;
         }
 
 
-        /* --------------------------------------------------
-           04.9. CONSTRUCCIÓN DEL DOCUMENTO
-        -------------------------------------------------- */
+        /* ---------- Montaje ---------- */
 
         drawMainHeader();
 
-        drawIndicators();
-
-        let y = 117;
-
-
-        for (
-            let index = 0;
-            index < trips.length;
-            index++
-        ) {
-
-            const trip = trips[index];
-
-            const rows = buildTripRows(trip);
-
-            const tableHeight =
-                measureTripTable(rows);
-
-            const isLastTrip =
-
-                index === trips.length - 1;
-
-
-            // Altura completa del bloque de viaje.
-
-            const requiredHeight =
-
-                tripTableOffset +
-
-                tableHeight +
-
-                3;
-
-
-            // En el último viaje intentamos mantener
-            // también las instrucciones en la misma
-            // página, si existe espacio suficiente.
-
-            const instructionsHeight = isLastTrip
-
-                ? 13 + measureInstructions()
-
-                : 0;
-
-
-            const fullBlockHeight =
-
-                requiredHeight +
-
-                instructionsHeight;
-
-
-            const availableHeight =
-
-                contentBottom - y;
-
-
-            const freshPageHeight =
-
-                contentBottom -
-
-                continuationStart;
-
-
-            // Si el viaje completo no cabe en la
-            // página actual, comenzar una nueva.
-
-            if (
-                requiredHeight > availableHeight
-            ) {
-
-                y = addContentPage();
-
-            } else if (
-
-                isLastTrip &&
-
-                index > 0 &&
-
-                fullBlockHeight > availableHeight &&
-
-                fullBlockHeight <= freshPageHeight
-
-            ) {
-
-                // Si el último viaje cabe junto con
-                // las instrucciones en una nueva
-                // página, mantener ambos agrupados.
-
-                y = addContentPage();
-
-            }
-
-
-            // Dibujar la cabecera del viaje únicamente
-            // después de decidir su página.
-
-            drawTripHeader(
-                trip,
-                y
-            );
-
-
-            const options =
-                getTripTableOptions(rows);
-
-
-            doc.autoTable({
-
-                ...options,
-
-                startY: y + tripTableOffset,
-
-                /*
-                   Si un viaje es demasiado largo para
-                   caber en una sola página, se permite
-                   continuar en la siguiente.
-
-                   En ese caso se repiten la cabecera
-                   corporativa y el título del viaje.
-                */
-
-                didDrawPage(hook) {
-
-                    if (hook.pageNumber > 1) {
-
-                        drawContinuationHeader();
-
-                        drawTripHeader(
-
-                            trip,
-
-                            continuationStart,
-
-                            true
-
-                        );
-
-                    }
-
-                }
-
-            });
-
-
-            // Posición real al terminar la tabla.
-
-            y = doc.lastAutoTable.finalY + 13;
-
+        let y = drawIndicators(52);
+        y = drawWarnings(y);
+
+        for (const trip of trips) {
+            y = drawTrip(trip, y);
         }
 
+        y = drawPostponed(y);
+        drawClosing(y);
 
-        /* --------------------------------------------------
-           04.10. INSTRUCCIONES FINALES
-        -------------------------------------------------- */
-
-        drawInstructions(y);
-
-
-        /* --------------------------------------------------
-           04.11. CONTENEDORES APLAZADOS
-        -------------------------------------------------- */
-
-        const postponed = data.postponed || [];
-
-        if (postponed.length > 0) {
-
-            const postponedY = addContentPage();
-
-            doc.setTextColor(...green);
-
-            doc.setFont(
-                "helvetica",
-                "bold"
-            );
-
-            doc.setFontSize(14);
-
-            doc.text(
-
-                "Recogidas aplazadas de la jornada",
-
-                margin,
-
-                postponedY + 5
-
-            );
-
-            doc.setFont(
-                "helvetica",
-                "normal"
-            );
-
-            doc.setFontSize(9);
-
-            doc.setTextColor(...secondary);
-
-            doc.text(
-
-                "No incorporar estas paradas al recorrido asignado.",
-
-                margin,
-
-                postponedY + 12
-
-            );
-
-            doc.autoTable({
-
-                startY: postponedY + 19,
-
-                head: [[
-
-                    "Contenedor",
-
-                    "Barrio",
-
-                    "Ubicación"
-
-                ]],
-
-                body: postponed.map(container => [
-
-                    container.id,
-
-                    container.barrio,
-
-                    container.ubicacion || "-"
-
-                ]),
-
-                theme: "striped",
-
-                styles: {
-
-                    font: "helvetica",
-
-                    fontSize: 9,
-
-                    cellPadding: 3
-
-                },
-
-                headStyles: {
-
-                    fillColor: green,
-
-                    textColor: [255, 255, 255]
-
-                },
-
-                alternateRowStyles: {
-
-                    fillColor: [246, 249, 247]
-
-                },
-
-                showHead: "everyPage",
-
-                rowPageBreak: "avoid",
-
-                margin: {
-
-                    top: continuationStart,
-
-                    left: margin,
-
-                    right: margin,
-
-                    bottom: bottomMargin
-
-                },
-
-                didDrawPage(hook) {
-
-                    if (hook.pageNumber > 1) {
-
-                        drawContinuationHeader();
-
-                    }
-
-                }
-
-            });
-
-        }
-
-
-        /* --------------------------------------------------
-           04.12. PIE DE PÁGINA Y NUMERACIÓN
-        -------------------------------------------------- */
-
+        // Pie y numeración.
         const pages = doc.getNumberOfPages();
 
-        for (
-            let page = 1;
-            page <= pages;
-            page++
-        ) {
-
+        for (let page = 1; page <= pages; page++) {
             doc.setPage(page);
-
-            doc.setDrawColor(210, 224, 215);
-
+            doc.setDrawColor(...C.line);
             doc.setLineWidth(0.3);
-
-            doc.line(
-
-                margin,
-
-                pageHeight - 16,
-
-                pageWidth - margin,
-
-                pageHeight - 16
-
-            );
-
-            doc.setFont(
-                "helvetica",
-                "normal"
-            );
-
-            doc.setFontSize(8);
-
-            doc.setTextColor(...secondary);
-
-            doc.text(
-
-                "Madre Coraje | Documento de planificación",
-
-                margin,
-
-                pageHeight - 10
-
-            );
-
-            doc.text(
-
-                `Página ${page} de ${pages}`,
-
-                pageWidth - margin,
-
-                pageHeight - 10,
-
-                { align: "right" }
-
-            );
-
+            doc.line(M, H - 12, W - M, H - 12);
+            text(`Madre Coraje · ${scenarioLabel(data)} · Datos previstos por el modelo de planificación`,
+                M, H - 7, { size: 7.5, color: C.muted });
+            text(`Página ${page} de ${pages}`, W - M, H - 7, { size: 7.5, color: C.muted, align: "right" });
         }
 
-
-        /* --------------------------------------------------
-           04.13. DESCARGA DIRECTA DEL PDF
-        -------------------------------------------------- */
-
-        const tripName = allTrips
-
-            ? "jornada_completa"
-
-            : `viaje_${selectedTrip}`;
-
-        doc.save(
-
-            `Hoja_Ruta_${DataService.CONFIG.fecha}_` +
-
-            `E${data.scenario}_${data.waste}_${tripName}.pdf`
-
-        );
-
+        doc.save(fileBase(data, selectedTrip) + ".pdf");
     }
 
 
     /* ======================================================
-       05. EXPORTACIÓN DE CONTENEDORES APLAZADOS
+       05. LISTADO DE APLAZADOS (CSV)
     ====================================================== */
 
     function downloadPostponed(data) {
 
         if (!data) {
-
-            throw new Error(
-                "No hay datos disponibles."
-            );
-
+            throw new Error("No hay datos disponibles.");
         }
 
-        const header = [
+        const header = ["fecha", "contenedor", "barrio", "ubicacion", "nivel_pct", "decision", "observaciones"];
+        const lines = [header.map(csvCell).join(";")];
 
-            "fecha",
-
-            "contenedor",
-
-            "barrio",
-
-            "nivel_pct",
-
-            "decision",
-
-            "observaciones"
-
-        ];
-
-        const lines = [
-
-            header.map(csvCell).join(";")
-
-        ];
-
-        for (
-            const container of data.postponed || []
-        ) {
-
+        for (const container of data.postponed || []) {
             lines.push([
-
                 DataService.CONFIG.fecha,
-
                 container.id,
-
                 container.barrio,
-
+                container.ubicacion || "",
                 numeric(container.nivel_pct),
-
                 container.decision,
-
                 "Recogida obligatoria no asignada"
-
             ].map(csvCell).join(";"));
-
         }
 
         saveFile(
-
-            "\uFEFF" + lines.join("\r\n"),
-
-            `aplazados_${DataService.CONFIG.fecha}_` +
-
-            `escenario${data.scenario}_${data.waste}.csv`
-
+            "﻿" + lines.join("\r\n"),
+            `aplazados_${DataService.CONFIG.fecha}_escenario${data.scenario}_${data.waste}.csv`
         );
-
     }
 
 
     /* ======================================================
-       06. IMPRESIÓN Y GUARDADO COMO PDF
+       06. IMPRESIÓN
     ====================================================== */
 
     function printRoute() {
 
-        const sheet =
+        const sheet = document.getElementById("view-sheet");
 
-            document.getElementById("view-sheet");
-
-        if (
-            !sheet?.classList.contains("active")
-        ) {
-
-            throw new Error(
-
-                "Abre primero la hoja de ruta."
-
-            );
-
+        if (!sheet?.classList.contains("active")) {
+            throw new Error("Abre primero la hoja de ruta.");
         }
 
-        document.body.classList.add(
-            "printing-route"
-        );
+        document.body.classList.add("printing-route");
 
-        const cleanup = () => {
+        const cleanup = () => document.body.classList.remove("printing-route");
 
-            document.body.classList.remove(
-
-                "printing-route"
-
-            );
-
-        };
-
-        window.addEventListener(
-
-            "afterprint",
-
-            cleanup,
-
-            { once: true }
-
-        );
+        window.addEventListener("afterprint", cleanup, { once: true });
 
         try {
-
             window.print();
-
         } finally {
-
             cleanup();
-
         }
-
     }
 
 
-    /* ======================================================
-       07. INTERFAZ PÚBLICA
-    ====================================================== */
-
     return Object.freeze({
-
         getRows,
-
         buildCSV,
-
         downloadRoute,
-
+        downloadCSV,
         downloadPostponed,
-
         printRoute
-
     });
 
 })();

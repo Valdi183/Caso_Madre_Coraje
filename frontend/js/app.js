@@ -1608,110 +1608,66 @@ const App = (() => {
 
         const postponed = state.data.postponed;
 
-        const driverPanel = $("postponed-panel");
-
-            if (driverPanel) {
-
-                driverPanel.hidden = postponed.length === 0;
-
-            }
+        setText("postponed-count", postponed.length ? String(postponed.length) : "0");
 
         if (!postponed.length) {
 
             const html = `
-
                 <div class="success-state">
-
-                    No hay contenedores obligatorios
-
-                    aplazados en esta jornada.
-
-                </div>
-
-            `;
+                    <strong>Sin contenedores aplazados.</strong>
+                    Todas las recogidas obligatorias de la jornada están en la ruta.
+                </div>`;
 
             setHTML("postponed-containers", html);
-
             setHTML("delegate-postponed", html);
-
             return;
         }
 
-        // La delegada recibe información de riesgo.
-
+        // La delegada ve el riesgo de cada aplazado.
         setHTML(
-
             "delegate-postponed",
-
-            postponed.map(container =>
-
-                alertItem(
-
-                    "danger",
-
-                    "triangle-alert",
-
-                    `${container.id} · ${container.barrio}`,
-
-                    `Nivel: ${
-                        DataService.formatPercent(
-                            container.nivel_pct
-                        )
-                    }. Riesgo: ${
-                        DataService.formatProbability(
-                            container.p_desborde
-                        )
-                    }.`
-
-                )
-
-            ).join("")
-
+            postponed.map(container => alertItem(
+                "danger",
+                "triangle-alert",
+                `${container.id} · ${container.barrio}`,
+                `Nivel: ${DataService.formatPercent(container.nivel_pct)}. ` +
+                `Riesgo: ${DataService.formatProbability(container.p_desborde)}.`
+            )).join("")
         );
 
-        // El conductor recibe instrucciones,
-        // no datos económicos ni probabilidades.
-
+        // El conductor recibe instrucciones, no probabilidades.
         setHTML(
-
             "postponed-containers",
-
-            postponed.map(container =>
-
-                alertItem(
-
-                    "warning",
-
-                    "container",
-
-                    `${container.id} · ${container.barrio}`,
-
-                    "No asignado al recorrido de hoy. " +
-
-                    "No añadir a la ruta sin autorización."
-
-                )
-
-            ).join("") + `
-
-                <button type="button"
-
-                        id="download-postponed"
-
-                        class="secondary-button"
-
-                        style="margin-top: 15px;">
-
-                    <i data-lucide="download"></i>
-
-                    Descargar listado de aplazados
-
-                </button>
-
-            `
-
+            `<div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Contenedor</th>
+                            <th scope="col">Barrio</th>
+                            <th scope="col">Ubicación</th>
+                            <th scope="col" class="numeric">Nivel</th>
+                            <th scope="col">Indicación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${postponed.map(container => `
+                            <tr class="postponed-row">
+                                <td class="container-id">${escape(container.id)}</td>
+                                <td>${escape(container.barrio)}</td>
+                                <td>${escape(container.ubicacion || "")}</td>
+                                <td class="numeric">${DataService.formatPercent(container.nivel_pct)}</td>
+                                <td>No añadir a la ruta sin autorización</td>
+                            </tr>`).join("")}
+                    </tbody>
+                </table>
+            </div>
+            <button type="button"
+                    id="download-postponed"
+                    class="secondary-button postponed-download">
+                <i data-lucide="download"></i>
+                Descargar listado de aplazados (CSV)
+            </button>`
         );
-
     }
 
 
@@ -1719,208 +1675,241 @@ const App = (() => {
        13. HOJA DE RUTA DEL CONDUCTOR
     ====================================================== */
 
+    function dischargeMinutes() {
+        return state.data?.config.descargaMin ?? 0;
+    }
+
+
+    // Panel lateral: secuencia de paradas por viaje, separadas
+    // por las descargas en la base. Cada parada centra el mapa.
     function renderDriverItinerary() {
+
         if (!state.data) return;
+
         const data = state.data;
         const trips = activeTrips();
         const byId = new Map(data.containers.map(c => [c.id, c]));
+        const discharge = dischargeMinutes();
+
+        const stopItem = (stop, trip) => {
+
+            const container = byId.get(stop.id) || {};
+            const level = DataService.getLevel(container.nivel_pct);
+            const restricted = container.zona_restringida;
+
+            return `
+                <li>
+                    <button type="button"
+                            class="itinerary-stop itinerary-stop-button${restricted ? " is-restricted" : ""}"
+                            data-stop-id="${escape(stop.id)}"
+                            aria-label="Parada ${escape(stop.orden)}: ${escape(stop.id)}, ${escape(stop.barrio || container.barrio || "")}, llegada ${escape(stop.hora_llegada || "")}. Ver en el mapa">
+                        <span class="itinerary-number">${escape(stop.orden)}</span>
+                        <span class="itinerary-body">
+                            <strong>${escape(stop.id)}</strong>
+                            <small>${escape(stop.barrio || container.barrio || "")} · ${escape(container.ubicacion || "")}</small>
+                            <span class="itinerary-metrics">
+                                <span><i class="legend-dot ${level.clase}"></i>${DataService.formatPercent(container.nivel_pct)}</span>
+                                <span>${format(stop.kg_esperados, 1)} kg</span>
+                                <span>Carga ${format(stop.carga_acumulada, 1)} kg</span>
+                            </span>
+                            ${restricted ? '<span class="itinerary-flag"><i data-lucide="clock"></i>Zona centro · antes de 11:00</span>' : ""}
+                        </span>
+                        <time>${escape(stop.hora_llegada || "—")}</time>
+                    </button>
+                </li>`;
+        };
+
         setHTML("driver-itinerary-list", trips.map(trip => `
-            <section class="itinerary-trip" style="--trip-accent:${escape(trip.color || '#527fae')}">
-                <header class="itinerary-trip-header"><strong>Viaje ${escape(trip.id)}</strong><span>${format(trip.kg, 1)} kg · ${escape(trip.contenedores)} paradas</span></header>
-                <div class="itinerary-capacity"><span>Ocupación del vehículo</span><strong>${format(trip.ocupacion, 1)} %</strong></div>
-                <div class="progress-track"><div class="progress-fill" style="width:${Math.max(0, Math.min(100, Number(trip.ocupacion) || 0))}%;background:var(--trip-accent)"></div></div>
+            <section class="itinerary-trip" style="--trip-accent:${escape(trip.color)}" aria-label="Viaje ${escape(trip.id)}">
+
+                <header class="itinerary-trip-header">
+                    <span class="itinerary-trip-name"><i></i>Viaje ${escape(trip.id)}</span>
+                    <span>${escape(trip.contenedores)} paradas · ${format(trip.kg, 1)} kg</span>
+                </header>
+
+                <div class="itinerary-capacity">
+                    <span>Ocupación del vehículo</span>
+                    <strong>${format(trip.ocupacion, 1)} %</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width:${Math.max(0, Math.min(100, Number(trip.ocupacion) || 0))}%;background:var(--trip-accent)"></div>
+                </div>
+
                 <ol class="itinerary-stops">
-                    <li class="itinerary-stop itinerary-base"><span class="itinerary-number"><i data-lucide="warehouse"></i></span><div><strong>Salida de base</strong><small>${escape(data.base.barrio)}</small></div></li>
-                    ${trip.stops.map(stop => `<li class="itinerary-stop"><span class="itinerary-number">${escape(stop.orden)}</span><div><strong>${escape(stop.id)}</strong><small>${escape(stop.barrio || byId.get(stop.id)?.barrio || '')}</small>${byId.get(stop.id)?.zona_restringida ? '<small class="itinerary-warning">Ventana 08:00–11:00</small>' : ''}<small>${format(stop.kg_esperados, 1)} kg previstos · ${format(stop.carga_acumulada, 1)} kg acum.</small></div><time>${escape(stop.hora_llegada || '—')}</time></li>`).join('')}
-                    ${trip.discharge ? `<li class="itinerary-stop itinerary-base"><span class="itinerary-number"><i data-lucide="warehouse"></i></span><div><strong>Regreso y descarga</strong><small>${escape(data.base.barrio)}</small></div><time>${escape(trip.discharge.hora_llegada || '—')}</time></li>` : ''}
+                    <li class="itinerary-stop itinerary-base">
+                        <span class="itinerary-number"><i data-lucide="warehouse"></i></span>
+                        <span class="itinerary-body">
+                            <strong>Salida de la base</strong>
+                            <small>${escape(data.base.barrio)}</small>
+                        </span>
+                        <time>${escape(trip.salida || "—")}</time>
+                    </li>
+                    ${trip.stops.map(stop => stopItem(stop, trip)).join("")}
+                    ${trip.discharge ? `
+                    <li class="itinerary-stop itinerary-base itinerary-discharge">
+                        <span class="itinerary-number"><i data-lucide="package-open"></i></span>
+                        <span class="itinerary-body">
+                            <strong>BASE (descarga)</strong>
+                            <small>Descarga de ${format(trip.discharge.carga_acumulada ?? trip.kg, 1)} kg · ${discharge} min</small>
+                        </span>
+                        <time>${escape(trip.discharge.hora_llegada || "—")}</time>
+                    </li>` : ""}
                 </ol>
-            </section>`).join('') || '<p class="empty-state">No hay viajes planificados.</p>');
+
+            </section>`).join("") || '<p class="empty-state">No hay viajes planificados.</p>');
     }
+
+
+    // Avisos visibles junto al mapa: ventana del centro y descargas.
+    function renderDriverRouteAlerts() {
+
+        if (!state.data) return;
+
+        const data = state.data;
+        const trips = activeTrips();
+        const byId = new Map(data.containers.map(c => [c.id, c]));
+
+        const restricted = trips.flatMap(trip => trip.stops)
+            .filter(stop => byId.get(stop.id)?.zona_restringida);
+
+        const late = restricted.filter(stop => {
+            const time = timeMinutes(stop.hora_llegada);
+            return time === null || time + (data.waste === "TEX" ? 6 : 4) > 11 * 60;
+        });
+
+        const chips = [];
+
+        if (restricted.length) {
+            chips.push(`
+                <div class="route-alert ${late.length ? "danger" : "warning"}">
+                    <i data-lucide="clock"></i>
+                    <span><strong>Zona centro antes de las 11:00</strong>
+                    ${restricted.map(stop => `${escape(stop.id)} (${escape(stop.hora_llegada)})`).join(", ")}</span>
+                </div>`);
+        } else {
+            chips.push(`
+                <div class="route-alert neutral">
+                    <i data-lucide="clock"></i>
+                    <span><strong>Sin paradas en la zona centro</strong>No aplica la ventana 08:00–11:00</span>
+                </div>`);
+        }
+
+        const discharges = trips.filter(trip => trip.discharge);
+
+        if (discharges.length) {
+            chips.push(`
+                <div class="route-alert info">
+                    <i data-lucide="warehouse"></i>
+                    <span><strong>${discharges.length} ${discharges.length === 1 ? "descarga" : "descargas"} en la base</strong>
+                    ${discharges.map(trip => `${escape(trip.discharge.hora_llegada)} (viaje ${escape(trip.id)})`).join(", ")} · ${dischargeMinutes()} min cada una</span>
+                </div>`);
+        }
+
+        chips.push(`
+            <div class="route-alert neutral">
+                <i data-lucide="flag"></i>
+                <span><strong>Fin de jornada ${escape(summaryEnd(data))}</strong>Horario 08:00–15:00</span>
+            </div>`);
+
+        setHTML("driver-route-alerts", chips.join(""));
+    }
+
+
+    // Resalta una parada en la lista (al pulsarla en el mapa o en la lista).
+    function highlightItineraryStop(id, scroll = true) {
+
+        const list = $("driver-itinerary-list");
+        if (!list) return;
+
+        list.querySelectorAll(".itinerary-stop-button.is-selected")
+            .forEach(item => {
+                item.classList.remove("is-selected");
+                item.removeAttribute("aria-current");
+            });
+
+        const item = list.querySelector(`[data-stop-id="${CSS.escape(id)}"]`);
+        if (!item) return;
+
+        item.classList.add("is-selected");
+        item.setAttribute("aria-current", "true");
+
+        if (scroll) {
+            const top = item.offsetTop - list.offsetTop - list.clientHeight / 2 + item.offsetHeight / 2;
+            list.scrollTo({
+                top: Math.max(0, top),
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+            });
+        }
+    }
+
 
     function renderRouteTable() {
 
         if (!state.data) return;
 
         const data = state.data;
-
-        const containers = new Map(
-
-            data.containers.map(container => [
-
-                container.id,
-
-                container
-
-            ])
-
-        );
-
-        const rows = ExportService.getRows(
-
-            data,
-
-            state.trip
-
-        );
+        const byId = new Map(data.containers.map(c => [c.id, c]));
 
         setText(
-
             "sheet-context",
-
-            "23/11/2026 · Jerez de la Frontera · " +
-
-            `${data.config.vehiculo} · ` +
-
-            `${data.config.nombre} · ` +
-
-            `${scenarioName()} · ` +
-
-            `Fin previsto de jornada: ${
-                data.summary.hora_fin || "—"
-            }`
-
+            `Lunes 23/11/2026 · ${data.config.vehiculo} · ${data.config.nombre} · ` +
+            `${scenarioName()} · Fin previsto ${data.summary.hora_fin || "—"}`
         );
 
-        const html = rows.map(row => {
+        const html = activeTrips().map(trip => {
 
-            const container = containers.get(row.id);
-
-            const restricted =
-
-                container?.zona_restringida;
-
-            return `
-
-                <tr class="${
-                    row.es_base
-
-                        ? "base-row"
-
-                        : restricted
-
-                            ? "restricted-row"
-
-                            : ""
-                }">
-
-                    <td>
-
-                        <span class="trip-badge">
-
-                            Viaje ${row.viaje}
-
+            const header = `
+                <tr class="trip-row" style="--trip-accent:${escape(trip.color)}">
+                    <th scope="rowgroup" colspan="7">
+                        <span class="trip-row-name"><i></i>Viaje ${escape(trip.id)}</span>
+                        <span class="trip-row-meta">
+                            Salida ${escape(trip.salida || "—")} ·
+                            regreso ${escape(trip.discharge?.hora_llegada || "—")} ·
+                            ${escape(trip.contenedores)} paradas ·
+                            ${format(trip.kg, 1)} kg (${format(trip.ocupacion, 0)} %)
                         </span>
+                    </th>
+                </tr>`;
 
-                    </td>
+            const stops = trip.stops.map(stop => {
 
-                    <td>
+                const container = byId.get(stop.id);
+                const restricted = container?.zona_restringida;
 
-                        ${row.es_base
+                return `
+                    <tr class="${restricted ? "restricted-row" : ""}">
+                        <td><span class="order-number">${escape(stop.orden)}</span></td>
+                        <td class="time-cell">${escape(stop.hora_llegada || "—")}</td>
+                        <td class="container-id">${escape(stop.id)}</td>
+                        <td>${escape(stop.barrio || container?.barrio || "")}
+                            <small class="cell-sub">${escape(container?.ubicacion || "")}</small></td>
+                        <td class="numeric">${format(stop.kg_esperados, 1)}</td>
+                        <td class="numeric">${format(stop.carga_acumulada, 1)}</td>
+                        <td>${restricted
+                            ? '<span class="badge yellow"><i data-lucide="clock"></i>Zona centro · antes de 11:00</span>'
+                            : ""}</td>
+                    </tr>`;
+            }).join("");
 
-                            ? "—"
+            const discharge = trip.discharge ? `
+                <tr class="base-row">
+                    <td><span class="order-number is-base"><i data-lucide="warehouse"></i></span></td>
+                    <td class="time-cell">${escape(trip.discharge.hora_llegada || "—")}</td>
+                    <td class="container-id">BASE (descarga)</td>
+                    <td>${escape(data.base.barrio)}</td>
+                    <td class="numeric">—</td>
+                    <td class="numeric">${format(trip.discharge.carga_acumulada ?? trip.kg, 1)}</td>
+                    <td><span class="badge blue"><i data-lucide="package-open"></i>Descargar · ${escape(data.config.descargaMin)} min</span></td>
+                </tr>` : "";
 
-                            : `<span class="order-number">
-
-                                   ${row.orden}
-
-                               </span>`
-                        }
-
-                    </td>
-
-                    <td>
-
-                        <div class="route-container-info">
-
-                            <strong>
-
-                                ${escape(row.id)}
-
-                            </strong>
-
-                            ${restricted ? `
-
-                                <small>
-
-                                    Zona restringida · 08:00–11:00
-
-                                </small>
-
-                            ` : ""}
-
-                            ${row.es_base ? `
-
-                                <small>
-
-                                    Regreso y descarga
-
-                                </small>
-
-                            ` : ""}
-
-                        </div>
-
-                    </td>
-
-                    <td>
-
-                        ${escape(
-
-                            row.es_base
-
-                                ? data.base.barrio
-
-                                : row.barrio
-
-                        )}
-
-                    </td>
-
-                    <td>
-
-                        ${escape(row.hora_llegada)}
-
-                    </td>
-
-                    <td>
-
-                        ${format(row.kg_esperados, 1)}
-
-                    </td>
-
-                    <td>
-
-                        ${format(row.carga_acumulada, 1)}
-
-                    </td>
-
-                </tr>
-
-            `;
+            return header + stops + discharge;
 
         }).join("");
 
         setHTML(
-
             "route-table-body",
-
-            html || `
-
-                <tr>
-
-                    <td colspan="7"
-                        class="empty-state">
-
-                        No hay recogidas planificadas.
-
-                    </td>
-
-                </tr>
-
-            `
-
+            html || `<tr><td colspan="7" class="empty-state">No hay recogidas planificadas.</td></tr>`
         );
-
     }
 
 
@@ -1937,53 +1926,17 @@ const App = (() => {
         try {
 
             if (state.view === "dashboard") {
-
-                MapService.render(
-
-                    "map",
-
-                    data,
-
-                    state.trip
-
-                );
-
+                MapService.render("map", data, state.trip, {
+                    legend: "map-legend",
+                    note: "map-note"
+                });
             }
 
             if (state.view === "routes") {
-
-                MapService.render(
-
-                    "driver-map",
-
-                    data,
-
-                    state.trip
-
-                );
-
-                setHTML(
-
-                    "driver-route-legend",
-
-                    activeTrips().map(trip => `
-
-                        <span>
-
-                            <i class="legend-line"
-
-                               style="background:${trip.color}">
-
-                            </i>
-
-                            Viaje ${trip.id}
-
-                        </span>
-
-                    `).join("")
-
-                );
-
+                MapService.render("driver-map", data, state.trip, {
+                    legend: "driver-map-legend",
+                    note: "driver-map-note"
+                });
             }
 
         } catch (error) {
@@ -1991,25 +1944,14 @@ const App = (() => {
             console.error("Error del mapa:", error);
 
             const id = state.view === "routes"
-
-                ? "driver-trip-overview"
-
+                ? "driver-route-alerts"
                 : "trip-overview";
 
             $(id)?.insertAdjacentHTML(
-
                 "beforeend",
-
-                `<div class="error-state">
-
-                    ${escape(error.message)}
-
-                 </div>`
-
+                `<div class="error-state">${escape(error.message)}</div>`
             );
-
         }
-
     }
 
 
@@ -2096,6 +2038,8 @@ const App = (() => {
             renderDriverAlerts();
             renderDriverItinerary();
 
+            renderDriverRouteAlerts();
+
             renderRouteTable();
 
             renderPostponed();
@@ -2131,6 +2075,8 @@ const App = (() => {
 
         $("download-route").disabled = !available;
 
+        if ($("download-route-csv")) $("download-route-csv").disabled = !available;
+
         $("print-route").disabled = !available;
 
         $("open-route-sheet").disabled = !available;
@@ -2138,35 +2084,37 @@ const App = (() => {
     }
 
 
-    function downloadRoute() {
+    async function downloadRoute() {
 
-        if (
+        if (state.profile !== "conductor" || !state.data || state.loading) {
+            return;
+        }
 
-            state.profile !== "conductor" ||
+        const button = $("download-route");
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
 
-            !state.data ||
+        try {
+            await ExportService.downloadRoute(state.data, state.trip);
+        } catch (error) {
+            showDownloadError(error);
+        } finally {
+            button.removeAttribute("aria-busy");
+            updateActionButtons();
+        }
+    }
 
-            state.loading
 
-        ) {
+    function downloadRouteCSV() {
 
+        if (state.profile !== "conductor" || !state.data || state.loading) {
             return;
         }
 
         try {
-
-            ExportService.downloadRoute(
-
-                state.data,
-
-                state.trip
-
-            );
-
+            ExportService.downloadCSV(state.data, state.trip);
         } catch (error) {
-
             showDownloadError(error);
-
         }
     }
 
@@ -2232,7 +2180,8 @@ const App = (() => {
 
             "vehicle-info",
 
-            "driver-route-legend",
+            "driver-itinerary-list",
+            "driver-route-alerts",
 
             "driver-alerts",
 
@@ -2536,6 +2485,20 @@ const App = (() => {
         });
 
 
+        // Itinerario: al pulsar una parada se centra el mapa.
+        $("driver-itinerary-list").addEventListener("click", event => {
+            const button = event.target.closest("[data-stop-id]");
+            if (!button) return;
+            highlightItineraryStop(button.dataset.stopId, false);
+            MapService.focusStop("driver-map", button.dataset.stopId);
+        });
+
+        // Mapa: al pulsar una parada se resalta en la lista.
+        MapService.onSelect((id, mapId) => {
+            if (mapId === "driver-map") highlightItineraryStop(id);
+        });
+
+
         // Descarga de la hoja de ruta.
 
         $("download-route").addEventListener(
@@ -2544,6 +2507,13 @@ const App = (() => {
 
             downloadRoute
 
+        );
+
+
+        // Hoja de ruta en CSV.
+        $("download-route-csv").addEventListener(
+            "click",
+            downloadRouteCSV
         );
 
 

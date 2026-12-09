@@ -28,14 +28,18 @@ const DataService = (() => {
                 nombre: "Textil",
                 vehiculo: "Camión",
                 capacidadVehiculo: 1400,
-                capacidadContenedor: 220
+                capacidadContenedor: 220,
+                descargaMin: 20,
+                vaciadoMin: 6
             },
 
             ACE: {
                 nombre: "Aceite",
                 vehiculo: "Furgoneta",
                 capacidadVehiculo: 600,
-                capacidadContenedor: 130
+                capacidadContenedor: 130,
+                descargaMin: 15,
+                vaciadoMin: 4
             }
         },
 
@@ -66,13 +70,15 @@ const DataService = (() => {
             }
         ],
 
+        // Colores de viaje: distintos de los del nivel de llenado
+        // (verde, amarillo, naranja, rojo) para no confundirlos.
         coloresViajes: [
-            "#3978c6",
-            "#8062bf",
-            "#db813b",
-            "#2795ad",
-            "#c05283",
-            "#287a5a"
+            "#1f5fbf",
+            "#8a3ffc",
+            "#00838f",
+            "#c2185b",
+            "#4e5d78",
+            "#6d4c41"
         ]
 
     });
@@ -510,6 +516,75 @@ const DataService = (() => {
 
 
     /* ======================================================
+       08b. TRAZADO POR CALLES (opcional)
+       GeoJSON precalculado con scripts/trazado_calles.py.
+       Si no existe o no coincide con la hoja de ruta, cada
+       tramo se dibuja como línea recta.
+    ====================================================== */
+
+    async function loadStreetRoutes(scenario, waste) {
+
+        const path = `frontend/data/rutas/escenario${scenario}_${waste}.geojson`;
+
+        try {
+            const response = await fetch(ROOT + path);
+            if (!response.ok) return null;
+            const geojson = await response.json();
+            return Array.isArray(geojson?.features) ? geojson : null;
+        } catch (error) {
+            console.warn(`Trazado por calles no disponible (${path}).`, error);
+            return null;
+        }
+    }
+
+
+    function attachStreetLegs(trips, containers, base, geojson) {
+
+        const position = new Map(containers.map(c => [c.id, [c.lat, c.lon]]));
+        position.set("BASE", [base.lat, base.lon]);
+
+        const features = geojson?.features || [];
+
+        for (const trip of trips) {
+
+            const sequence = ["BASE", ...trip.stops.map(stop => stop.id), "BASE"];
+            let kmStreet = 0;
+            let streetLegs = 0;
+
+            trip.legs = sequence.slice(0, -1).map((from, index) => {
+
+                const to = sequence[index + 1];
+                const feature = features.find(f =>
+                    Number(f.properties?.viaje) === Number(trip.id) &&
+                    f.properties?.desde === from &&
+                    f.properties?.hasta === to
+                );
+                const street = feature?.properties?.fuente === "calle" &&
+                    feature.geometry?.coordinates?.length > 1;
+
+                if (street) {
+                    streetLegs += 1;
+                    kmStreet += Number(feature.properties.km_calle) || 0;
+                }
+
+                return {
+                    from,
+                    to,
+                    source: street ? "calle" : "recta",
+                    // GeoJSON guarda [lon, lat]; Leaflet usa [lat, lon].
+                    coordinates: street
+                        ? feature.geometry.coordinates.map(([lon, lat]) => [lat, lon])
+                        : [position.get(from), position.get(to)]
+                };
+            });
+
+            trip.streetLegs = streetLegs;
+            trip.km_calle = streetLegs === trip.legs.length ? kmStreet : null;
+        }
+    }
+
+
+    /* ======================================================
        09. AGRUPACIÓN DE VIAJES
     ====================================================== */
 
@@ -581,11 +656,35 @@ const DataService = (() => {
                     primera_llegada:
                         stops[0]?.hora_llegada || "",
 
+                    // Salida: 08:00 el primer viaje; los siguientes,
+                    // al terminar la descarga del viaje anterior.
+                    salida: "",
+
                     llegada_base:
                         discharge?.hora_llegada || ""
 
                 };
             });
+    }
+
+
+    function addMinutes(time, minutes) {
+        const match = /^(\d{1,2}):(\d{2})$/.exec(String(time || "").trim());
+        if (!match) return "";
+        const total = Number(match[1]) * 60 + Number(match[2]) + minutes;
+        return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+    }
+
+
+    function setDepartures(trips, waste) {
+        const discharge = CONFIG.residuos[waste].descargaMin;
+        trips.forEach((trip, index) => {
+            const previous = trips[index - 1]?.discharge?.hora_llegada;
+            trip.salida = index === 0
+                ? "08:00"
+                : previous ? addMinutes(previous, discharge) : "";
+        });
+        return trips;
     }
 
 
@@ -803,7 +902,9 @@ const DataService = (() => {
             original,
             containers,
             route,
-            summary
+            summary,
+
+            streetRoutes
         ] = await Promise.all([
 
             loadContainers(),
@@ -812,7 +913,9 @@ const DataService = (() => {
 
             loadRoute(scenario, waste),
 
-            loadSummary(scenario, waste)
+            loadSummary(scenario, waste),
+
+            loadStreetRoutes(scenario, waste)
 
         ]);
 
@@ -853,7 +956,13 @@ const DataService = (() => {
 
             summary,
 
-            trips: groupTrips(route, waste),
+            trips: setDepartures(groupTrips(route, waste), waste),
+
+            // Contenedores de la zona centro (ambos residuos):
+            // sirven para dibujar el área con horario restringido.
+            restrictedPoints: original
+                .filter(c => c.id !== "BASE" && c.zona_restringida)
+                .map(c => [c.lat, c.lon]),
 
             distribution:
                 getDistribution(mergedContainers),
@@ -867,6 +976,16 @@ const DataService = (() => {
             )
 
         };
+
+        attachStreetLegs(
+            data.trips,
+            data.containers,
+            base,
+            streetRoutes
+        );
+
+        data.streetRoutesAvailable = data.trips.length > 0 &&
+            data.trips.every(trip => trip.streetLegs === trip.legs.length);
 
         data.errors = validateData(data);
 

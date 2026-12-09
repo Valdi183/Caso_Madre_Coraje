@@ -101,3 +101,14 @@
         break-inside: avoid;
     }
 }
+
+@media print {
+    #download-route-csv,
+    .postponed-download {
+        display: none !important;
+    }
+
+    .route-table .trip-row th {
+        border-top: 1px solid #999;
+    }
+}

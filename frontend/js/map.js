@@ -1,7 +1,14 @@
-
 /* ==========================================================
    MADRE CORAJE | GESTIÓN LOGÍSTICA INTELIGENTE
    map.js - Cartografía, contenedores y rutas
+
+   - Mapa base de OpenStreetMap aclarado y desaturado por CSS.
+     Sin conexión se dibuja un fondo neutro y todo lo demás
+     (rutas, contenedores, base) sigue funcionando.
+   - Rutas por calles precalculadas (frontend/data/rutas);
+     los tramos sin trazado se dibujan rectos y punteados.
+   - Paradas numeradas: relleno = nivel de llenado,
+     borde grueso del color del viaje = se recoge hoy.
 ========================================================== */
 
 "use strict";
@@ -9,10 +16,26 @@
 const MapService = (() => {
 
     const maps = new Map();
-
     const escape = DataService.escapeHTML;
-
     const format = DataService.formatNumber;
+
+    let selectHandler = null;
+
+    const reducedMotion = () =>
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    const ICONS = {
+        warehouse:
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/>' +
+            '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35a2 2 0 0 1 1.26-1.86l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/>' +
+            '<path d="M6 13h12"/><path d="M6 17h12"/></svg>',
+        arrow:
+            '<svg viewBox="0 0 16 16" aria-hidden="true">' +
+            '<path d="M4 3l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2.6" ' +
+            'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
 
 
     /* ======================================================
@@ -30,218 +53,118 @@ const MapService = (() => {
         }
 
         const map = L.map(id, {
-
             zoomControl: true,
-
             scrollWheelZoom: false,
-
             preferCanvas: true
-
         }).setView([36.69, -6.13], 13);
 
-
-        // Cartografía real de OpenStreetMap.
-
+        // Mapa base de OpenStreetMap; el CSS lo aclara y desatura para que
+        // destaquen rutas y contenedores (operations.css · .leaflet-tile-pane).
         const tiles = L.tileLayer(
-
             "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-
             {
                 maxZoom: 19,
-
                 attribution:
-                    '&copy; <a href="https://www.openstreetmap.org/copyright">' +
-                    'OpenStreetMap</a> contributors'
+                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             }
-
         ).addTo(map);
 
+        // Sin conexión: fondo neutro y un aviso discreto.
+        const warning = L.control({ position: "bottomleft" });
 
-        // Sin conexión no cargan las teselas: los contenedores y las rutas
-        // se siguen dibujando; se avisa de que falta el mapa base.
-
-        let tileErrors = 0;
-
-        tiles.on("tileerror", () => {
-
-            tileErrors += 1;
-
-            if (tileErrors === 4) {
-
-                map.getContainer().classList.add("map-offline");
-
-                map.attributionControl.addAttribution(
-                    "Sin conexión: mapa base no disponible"
-                );
-
-            }
-
-        });
-
-
-        // Capas independientes para las rutas,
-        // los contenedores y las recogidas seleccionadas.
-
-        map.createPane("routesPane");
-
-        map.getPane("routesPane").style.zIndex = 410;
-
-
-        map.createPane("containersPane");
-
-        map.getPane("containersPane").style.zIndex = 420;
-
-
-        map.createPane("selectedContainersPane");
-
-        map.getPane("selectedContainersPane").style.zIndex = 430;
-
-
-        const routeLayer = L.layerGroup().addTo(map);
-
-        const markerLayer = L.layerGroup().addTo(map);
-
-        const labelLayer = L.layerGroup().addTo(map);
-
-
-        const context = {
-
-            map,
-
-            routeLayer,
-
-            markerLayer,
-
-            labelLayer,
-
-            bounds: null,
-
-            basePosition: null,
-
-            stopLabels: [],
-
-            layoutFrame: null
-
-        };
-
-
-        // Aviso si no se puede cargar la cartografía.
-
-        const warning = L.control({
-            position: "bottomleft"
-        });
-
-        warning.onAdd = function () {
-
-            const div = L.DomUtil.create(
-                "div", "map-warning"
-            );
-
-            div.textContent =
-                "No se ha podido cargar parte de la cartografía.";
-
+        warning.onAdd = () => {
+            const div = L.DomUtil.create("div", "map-warning");
+            div.textContent = "Sin conexión: se muestra el recorrido sin mapa base.";
             return div;
         };
 
+        let tileErrors = 0;
         let warningVisible = false;
 
         tiles.on("tileerror", () => {
-
-            if (!warningVisible) {
-
+            tileErrors += 1;
+            if (tileErrors >= 4 && !warningVisible) {
+                map.getContainer().classList.add("map-offline");
                 warning.addTo(map);
-
                 warningVisible = true;
-
             }
         });
 
-        tiles.on("load", () => {
-
-            if (
-                warningVisible &&
-                !tiles.getContainer()
-                    ?.querySelector(
-                        ".leaflet-tile:not(.leaflet-tile-loaded)"
-                    )
-            ) {
-
+        // Solo una tesela cargada de verdad indica que vuelve a haber conexión
+        // («load» también se dispara cuando todas las teselas han fallado).
+        tiles.on("tileload", () => {
+            if (warningVisible) {
+                map.getContainer().classList.remove("map-offline");
                 warning.remove();
-
                 warningVisible = false;
-
+                tileErrors = 0;
             }
         });
 
-
-        // Control para volver a centrar el mapa.
-
-        const resetControl = L.control({
-            position: "topright"
+        // Capas en orden: zona centro < rutas < flechas < contenedores < paradas.
+        [
+            ["zonePane", 390],
+            ["routesPane", 410],
+            ["arrowsPane", 415],
+            ["containersPane", 420],
+            ["stopsPane", 640]
+        ].forEach(([name, z]) => {
+            map.createPane(name);
+            map.getPane(name).style.zIndex = z;
         });
 
-        resetControl.onAdd = function () {
+        map.getPane("arrowsPane").style.pointerEvents = "none";
 
-            const button = L.DomUtil.create(
-                "button", "map-reset-button"
-            );
+        const context = {
+            id,
+            map,
+            zoneLayer: L.layerGroup().addTo(map),
+            routeLayer: L.layerGroup().addTo(map),
+            markerLayer: L.layerGroup().addTo(map),
+            bounds: null,
+            markers: new Map(),
+            focusedId: null
+        };
 
+        // Botón para volver a encuadrar.
+        const resetControl = L.control({ position: "topright" });
+
+        resetControl.onAdd = () => {
+            const button = L.DomUtil.create("button", "map-reset-button");
             button.type = "button";
-
-            button.textContent = "⌖";
-
-            button.title = "Centrar mapa";
-
-            button.setAttribute(
-                "aria-label",
-                "Centrar mapa"
-            );
-
+            button.title = "Encuadrar la ruta";
+            button.setAttribute("aria-label", "Encuadrar la ruta");
+            button.innerHTML =
+                '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
+                'stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+                '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>' +
+                '<path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>' +
+                '<circle cx="12" cy="12" r="3"/></svg>';
             L.DomEvent.disableClickPropagation(button);
-
             L.DomEvent.on(button, "click", () => {
-
-                fitMap(context);
-
+                map.closePopup();
+                fitMap(context, true);
             });
-
             return button;
         };
 
         resetControl.addTo(map);
 
+        map.on("popupclose", () => setFocused(context, null));
 
-        // Actualizar las etiquetas cuando cambia
-        // el zoom o el desplazamiento del mapa.
-
-        map.on("zoomend moveend resize", () => {
-
-            scheduleLabelLayout(context);
-
-        });
-
-
-        // El mapa se adapta al plegado del menú lateral.
-
+        // El mapa se adapta al plegado del menú lateral o al cambio de vista.
         if (typeof ResizeObserver !== "undefined") {
-
+            let lastWidth = 0;
             context.observer = new ResizeObserver(() => {
-
-                if (map.getContainer().offsetWidth > 0) {
-
-                    map.invalidateSize({
-                        pan: false
-                    });
-
-                    scheduleLabelLayout(context);
-
+                const width = map.getContainer().offsetWidth;
+                if (width > 0 && width !== lastWidth) {
+                    const wasHidden = lastWidth === 0;
+                    lastWidth = width;
+                    map.invalidateSize({ pan: false });
+                    if (wasHidden) fitMap(context);
                 }
-
             });
-
-            context.observer.observe(
-                map.getContainer()
-            );
+            context.observer.observe(map.getContainer());
         }
 
         maps.set(id, context);
@@ -251,1078 +174,201 @@ const MapService = (() => {
 
 
     /* ======================================================
-       02. AJUSTE DEL ENCUADRE
+       02. ENCUADRE
     ====================================================== */
 
-    function fitMap(context) {
+    function fitMap(context, animate = false) {
 
         const map = context.map;
-
         const container = map.getContainer();
 
-        if (
-            container.offsetWidth === 0 ||
-            container.offsetHeight === 0
-        ) {
+        if (!container.offsetWidth || !container.offsetHeight) {
             return;
         }
 
-        map.invalidateSize({
-            pan: false
-        });
+        map.invalidateSize({ pan: false });
 
-        if (
-            context.bounds &&
-            context.bounds.isValid()
-        ) {
-
+        if (context.bounds?.isValid()) {
             const size = map.getSize();
-
-            const padding = Math.max(
-                30,
-                Math.min(
-                    65,
-                    Math.round(
-                        Math.min(size.x, size.y) * 0.10
-                    )
-                )
-            );
-
-            map.fitBounds(
-
-                context.bounds,
-
-                {
-
-                    paddingTopLeft: [
-                        padding,
-                        padding + 15
-                    ],
-
-                    paddingBottomRight: [
-                        padding,
-                        padding
-                    ],
-
-                    maxZoom: 15,
-
-                    animate: false
-
-                }
-
-            );
-
-        }
-
-        scheduleLabelLayout(context);
-    }
-
-
-    /* ======================================================
-       03. DISTRIBUCIÓN INTELIGENTE DE ETIQUETAS
-    ====================================================== */
-
-    function scheduleLabelLayout(context) {
-
-        if (context.layoutFrame !== null) {
-
-            cancelAnimationFrame(
-                context.layoutFrame
-            );
-
-        }
-
-        context.layoutFrame = requestAnimationFrame(() => {
-
-            context.layoutFrame = null;
-
-            layoutStopLabels(context);
-
-        });
-    }
-
-
-    // Comprueba si dos rectángulos se superponen.
-
-    function intersects(a, b, margin = 3) {
-
-        return (
-
-            a.left < b.right + margin &&
-
-            a.right > b.left - margin &&
-
-            a.top < b.bottom + margin &&
-
-            a.bottom > b.top - margin
-
-        );
-    }
-
-
-    // Crea un rectángulo centrado en un punto.
-
-    function createRectangle(x, y, width, height) {
-
-        return {
-
-            left: x - width / 2,
-
-            right: x + width / 2,
-
-            top: y - height / 2,
-
-            bottom: y + height / 2
-
-        };
-    }
-
-
-    // Comprueba si una etiqueta queda dentro del mapa.
-
-    function isInsideMap(rectangle, size) {
-
-        const margin = 5;
-
-        return (
-
-            rectangle.left >= margin &&
-
-            rectangle.top >= margin &&
-
-            rectangle.right <= size.x - margin &&
-
-            rectangle.bottom <= size.y - margin
-
-        );
-    }
-
-
-    function layoutStopLabels(context) {
-
-        const map = context.map;
-
-        const mapContainer = map.getContainer();
-
-        if (
-            mapContainer.offsetWidth === 0 ||
-            mapContainer.offsetHeight === 0
-        ) {
-            return;
-        }
-
-        context.labelLayer.clearLayers();
-
-        if (!context.stopLabels.length) return;
-
-
-        const size = map.getSize();
-
-        const occupied = [];
-
-        const obstacles = [];
-
-
-        // Reservar el espacio ocupado por la base.
-
-        if (context.basePosition) {
-
-            const basePoint = map.latLngToContainerPoint(
-                context.basePosition
-            );
-
-            obstacles.push(
-
-                createRectangle(
-                    basePoint.x,
-                    basePoint.y,
-                    34,
-                    34
-                )
-
-            );
-        }
-
-
-        // Reservar el espacio ocupado por los controles.
-
-        obstacles.push({
-
-            left: 0,
-
-            right: 48,
-
-            top: 0,
-
-            bottom: 90
-
-        });
-
-        obstacles.push({
-
-            left: size.x - 55,
-
-            right: size.x,
-
-            top: 0,
-
-            bottom: 55
-
-        });
-
-
-        // Proteger también los marcadores de las paradas.
-
-        const stopPoints = context.stopLabels.map(item => ({
-
-            ...item,
-
-            point: map.latLngToContainerPoint(
-                item.latlng
-            )
-
-        }));
-
-
-        for (const item of stopPoints) {
-
-            obstacles.push(
-
-                createRectangle(
-
-                    item.point.x,
-
-                    item.point.y,
-
-                    24,
-
-                    24
-
-                )
-
-            );
-        }
-
-
-        // Ordenar según la secuencia de visita.
-
-        stopPoints.sort(
-
-            (a, b) =>
-                Number(a.orden) - Number(b.orden)
-
-        );
-
-
-        for (const item of stopPoints) {
-
-            const point = item.point;
-
-            const label = String(item.orden);
-
-
-            // No dibujar etiquetas de puntos fuera
-            // del área visible del mapa.
-
-            if (
-
-                point.x < 0 ||
-
-                point.x > size.x ||
-
-                point.y < 0 ||
-
-                point.y > size.y
-
-            ) {
-                continue;
-            }
-
-
-            const width = Math.max(
-                24,
-                label.length * 8 + 12
-            );
-
-            const height = 24;
-
-
-            // Probar distintas posiciones alrededor
-            // de cada marcador sin alterar sus coordenadas.
-
-            const candidates = [
-
-                [0, -27],
-
-                [0, 27],
-
-                [29, 0],
-
-                [-29, 0],
-
-                [27, -25],
-
-                [-27, -25],
-
-                [27, 25],
-
-                [-27, 25],
-
-                [0, -43],
-
-                [0, 43],
-
-                [44, 0],
-
-                [-44, 0],
-
-                [42, -38],
-
-                [-42, -38],
-
-                [42, 38],
-
-                [-42, 38],
-
-                [0, -60],
-
-                [0, 60],
-
-                [60, 0],
-
-                [-60, 0]
-
-            ];
-
-
-            let chosen = null;
-
-
-            // Buscar una posición que no se superponga
-            // con la base, los marcadores u otras etiquetas.
-
-            for (const [dx, dy] of candidates) {
-
-                const x = point.x + dx;
-
-                const y = point.y + dy;
-
-                const rectangle = createRectangle(
-                    x,
-                    y,
-                    width,
-                    height
-                );
-
-                if (!isInsideMap(rectangle, size)) {
-                    continue;
-                }
-
-                const collision = [
-
-                    ...occupied,
-
-                    ...obstacles
-
-                ].some(other =>
-
-                    intersects(rectangle, other)
-
-                );
-
-                if (!collision) {
-
-                    chosen = {
-
-                        x,
-
-                        y,
-
-                        dx,
-
-                        dy,
-
-                        rectangle
-
-                    };
-
-                    break;
-
-                }
-
-            }
-
-
-            // Si el zoom es demasiado bajo y no existe
-            // espacio libre, seleccionar la alternativa
-            // con el menor número de superposiciones.
-
-            if (!chosen) {
-
-                let bestScore = Infinity;
-
-                for (const [dx, dy] of candidates) {
-
-                    const x = point.x + dx;
-
-                    const y = point.y + dy;
-
-                    const rectangle = createRectangle(
-                        x,
-                        y,
-                        width,
-                        height
-                    );
-
-                    if (!isInsideMap(rectangle, size)) {
-                        continue;
-                    }
-
-                    const obstacleCount =
-                        obstacles.filter(other =>
-
-                            intersects(rectangle, other)
-
-                        ).length;
-
-                    const labelCount =
-                        occupied.filter(other =>
-
-                            intersects(rectangle, other)
-
-                        ).length;
-
-                    const score =
-
-                        obstacleCount * 10 +
-
-                        labelCount * 5 +
-
-                        Math.hypot(dx, dy) * 0.01;
-
-                    if (score < bestScore) {
-
-                        bestScore = score;
-
-                        chosen = {
-
-                            x,
-
-                            y,
-
-                            dx,
-
-                            dy,
-
-                            rectangle
-
-                        };
-
-                    }
-
-                }
-
-            }
-
-            if (!chosen) continue;
-
-
-            occupied.push(
-                chosen.rectangle
-            );
-
-
-            const labelLatLng =
-                map.containerPointToLatLng([
-
-                    chosen.x,
-
-                    chosen.y
-
-                ]);
-
-
-            // Línea auxiliar que conecta el número
-            // de parada con su marcador geográfico real.
-
-            L.polyline(
-
-                [
-
-                    item.latlng,
-
-                    labelLatLng
-
-                ],
-
-                {
-
-                    pane: "selectedContainersPane",
-
-                    color: "#52685c",
-
-                    weight: 1.2,
-
-                    opacity: 0.75,
-
-                    interactive: false
-
-                }
-
-            ).addTo(context.labelLayer);
-
-
-            const icon = L.divIcon({
-
-                className: "custom-stop-label",
-
-                html: `
-
-                    <div class="map-stop-number">
-
-                        ${escape(label)}
-
-                    </div>
-
-                `,
-
-                iconSize: [
-                    width,
-                    height
-                ],
-
-                iconAnchor: [
-                    width / 2,
-                    height / 2
-                ]
-
+            const padding = Math.max(28, Math.min(56, Math.round(Math.min(size.x, size.y) * 0.08)));
+            map.fitBounds(context.bounds, {
+                padding: [padding, padding],
+                maxZoom: 15,
+                animate: animate && !reducedMotion()
             });
-
-
-            // La etiqueta se coloca de forma independiente
-            // del marcador real.
-
-            const labelMarker = L.marker(
-
-                labelLatLng,
-
-                {
-
-                    icon,
-
-                    interactive: false,
-
-                    keyboard: false,
-
-                    zIndexOffset: 1500
-
-                }
-
-            );
-
-            labelMarker.addTo(
-                context.labelLayer
-            );
-
         }
-
     }
 
 
     /* ======================================================
-       04. INFORMACIÓN DEL CONTENEDOR - DELEGADA
+       03. FORMATOS
     ====================================================== */
 
-    function createPopup(container, data) {
+    function formatDate(value) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
+        return match ? `${match[3]}/${match[2]}/${match[1]}` : (value || "—");
+    }
 
-        const level = DataService.getLevel(
-            container.nivel_pct
-        );
+    function levelClass(container) {
+        return DataService.getLevel(container.nivel_pct).clase;
+    }
 
-        const percentage =
+    function isEstimated(container, data) {
+        return Number(data.scenario) === 2 || container.nivel_imputado;
+    }
 
-            container.nivel_pct === null
 
-                ? 0
+    /* ======================================================
+       04. POPUP DEL CONTENEDOR (mismo contenido en las dos vistas)
+    ====================================================== */
 
-                : Math.max(
+    function popupRow(label, value, extraClass = "") {
+        return `
+            <div class="popup-row ${extraClass}">
+                <span>${escape(label)}</span>
+                <strong>${value}</strong>
+            </div>`;
+    }
 
-                    0,
+    function createPopup(container, data, stop, trip) {
 
-                    Math.min(
-                        container.nivel_pct,
-                        100
-                    )
+        const level = DataService.getLevel(container.nivel_pct);
+        const percentage = container.nivel_pct === null
+            ? 0
+            : Math.max(0, Math.min(container.nivel_pct, 100));
 
-                );
-
-        const decisionLabels = {
-
-            obligatorio: "Recogida obligatoria",
-
-            opcional: "Recogida opcional",
-
-            no: "No prioritario"
-
+        const decisions = {
+            obligatorio: ["Obligatoria", "red"],
+            opcional: ["Opcional", "yellow"],
+            no: ["No necesaria", "gray"]
         };
-
-        const decision =
-
-            decisionLabels[container.decision] ||
-
-            "No disponible";
+        const [decisionText, decisionColor] =
+            decisions[container.decision] || ["—", "gray"];
 
         const status = container.aplazado
-
-            ? "Aplazado"
-
+            ? `<span class="badge red">Aplazado</span>`
             : container.recogido
+                ? `<span class="badge blue">Viaje ${escape(container.viaje ?? stop?.viaje ?? "")}` +
+                  `${stop ? ` · parada ${escape(stop.orden)}` : ""}</span>`
+                : `<span class="badge gray">No se recoge hoy</span>`;
 
-                ? `Viaje ${container.viaje}`
+        const nextDate = data.waste === "TEX" ? "mié 25/11" : "lun 30/11";
 
-                : "No recogido hoy";
+        const origin = Number(data.scenario) === 2
+            ? "Estimado por el modelo"
+            : container.nivel_imputado
+                ? "Sensor sin lectura (imputado)"
+                : "Lectura del sensor";
 
-
-        const nextDate =
-
-            data.waste === "TEX"
-
-                ? "25/11/2026"
-
-                : "30/11/2026";
-
-
-        const stop = data.route.find(
-
-            row => row.id === container.id
-
-        );
-
+        const risk = container.p_desborde === null
+            ? "—"
+            : DataService.formatProbability(container.p_desborde);
 
         return `
-
-            <div class="container-popup">
+            <div class="container-popup" ${trip ? `style="--trip-accent:${trip.color}"` : ""}>
 
                 <div class="popup-header">
-
                     <div>
-
-                        <h3>
-                            ${escape(container.id)}
-                        </h3>
-
-                        <p>
-
-                            ${escape(container.barrio)}
-
-                            ·
-
-                            ${escape(container.ubicacion)}
-
-                        </p>
-
+                        <h3>${escape(container.id)}</h3>
+                        <p>${escape(container.barrio)} · ${escape(container.ubicacion)}</p>
                     </div>
-
-                    <span class="badge ${
-
-                        container.aplazado
-
-                            ? "red"
-
-                            : container.recogido
-
-                                ? "green"
-
-                                : "gray"
-
-                    }">
-
-                        ${escape(status)}
-
-                    </span>
-
+                    ${status}
                 </div>
-
 
                 <div class="popup-level">
-
-                    <span>Nivel de llenado</span>
-
+                    <span>Nivel de llenado<small>${escape(origin)}</small></span>
                     <strong style="color:${level.color}">
-
-                        ${DataService.formatPercent(
-                            container.nivel_pct
-                        )}
-
+                        ${DataService.formatPercent(container.nivel_pct)}
                     </strong>
-
                 </div>
-
 
                 <div class="progress-track">
-
-                    <div class="progress-fill"
-
-                         style="
-
-                            width:${percentage}%;
-
-                            background:${level.color};
-
-                         ">
-
-                    </div>
-
+                    <div class="progress-fill ${level.clase}" style="width:${percentage}%"></div>
                 </div>
-
 
                 <div class="popup-details">
-
-                    ${popupRow(
-
-                        "Origen del nivel",
-
-                        container.origen_nivel
-
-                    )}
-
-                    ${popupRow(
-
-                        "Estado",
-
-                        level.nombre
-
-                    )}
-
-                    ${popupRow(
-
-                        "Kg esperados",
-
-                        container.kg_esperados === null
-
-                            ? "—"
-
-                            : `${format(
-                                container.kg_esperados,
-                                1
-                            )} kg`
-
-                    )}
-
-                    ${popupRow(
-
-                        "Riesgo si no se recoge",
-
-                        DataService.formatProbability(
-                            container.p_desborde
-                        )
-
-                    )}
-
-                    ${popupRow(
-
-                        "Nivel proyectado",
-
-                        DataService.formatPercent(
-                            container.nivel_proyectado_pct
-                        )
-
-                    )}
-
-                    ${popupRow(
-
-                        "Siguiente oportunidad",
-
-                        nextDate
-
-                    )}
-
-                    ${popupRow(
-
-                        "Decisión",
-
-                        decision
-
-                    )}
-
-                    ${popupRow(
-
-                        "Zona restringida",
-
-                        container.zona_restringida
-
-                            ? "08:00 – 11:00"
-
-                            : "No"
-
-                    )}
-
-                    ${stop ? popupRow(
-
-                        "Orden de recogida",
-
-                        stop.orden
-
-                    ) : ""}
-
-                    ${stop ? popupRow(
-
-                        "Hora de llegada",
-
-                        stop.hora_llegada
-
-                    ) : ""}
-
-                    ${Number(data.scenario) === 2 ? popupRow(
-
-                        "Última recogida",
-
-                        container.ultima_recogida || "—"
-
-                    ) : ""}
-
-                    ${Number(data.scenario) === 2 ? popupRow(
-
-                        "Incertidumbre (σ log)",
-
-                        format(container.sigma_log, 3)
-
-                    ) : ""}
-
+                    ${popupRow("Prob. de desbordar si no se recoge", escape(risk))}
+                    ${popupRow(`Nivel previsto (${nextDate})`,
+                        escape(DataService.formatPercent(container.nivel_proyectado_pct)))}
+                    ${popupRow("Decisión", `<span class="badge ${decisionColor}">${decisionText}</span>`)}
+                    ${popupRow("Kg esperados",
+                        container.kg_esperados === null ? "—" : `${format(container.kg_esperados, 1)} kg`)}
+                    ${stop ? popupRow("Hora de llegada", escape(stop.hora_llegada || "—")) : ""}
+                    ${stop ? popupRow("Carga acumulada",
+                        stop.carga_acumulada == null ? "—" : `${format(stop.carga_acumulada, 1)} kg`) : ""}
+                    ${Number(data.scenario) === 2 ? popupRow("Última recogida",
+                        escape(formatDate(container.ultima_recogida))) : ""}
+                    ${Number(data.scenario) === 2 ? popupRow("Incertidumbre (σ log)",
+                        container.sigma_log === null ? "—" : format(container.sigma_log, 3)) : ""}
                 </div>
 
+                ${container.zona_restringida ? `
+                    <div class="popup-alert">
+                        Zona centro: la recogida debe terminar antes de las 11:00.
+                    </div>` : ""}
 
-                <div class="popup-footer">
-
-                    El riesgo de desbordamiento representa
-
-                    la probabilidad antes de la siguiente
-
-                    oportunidad de recogida si no se vacía hoy.
-
-                </div>
-
-            </div>
-
-        `;
-    }
-
-
-    function popupRow(label, value) {
-
-        return `
-
-            <div class="popup-row">
-
-                <span>
-                    ${escape(label)}
-                </span>
-
-                <strong>
-                    ${escape(value)}
-                </strong>
-
-            </div>
-
-        `;
+            </div>`;
     }
 
 
     /* ======================================================
-       05. INFORMACIÓN DEL CONTENEDOR - CONDUCTOR
+       05. ZONA CENTRO (horario restringido)
+       Envolvente convexa de los contenedores marcados como
+       zona restringida, ampliada ligeramente: es orientativa.
     ====================================================== */
 
-    function createDriverPopup(container, data) {
-
-        const stop = data.route.find(
-
-            row => row.id === container.id
-
-        );
-
-        const level = DataService.getLevel(
-
-            container.nivel_pct
-
-        );
-
-        const percentage =
-
-            container.nivel_pct === null
-
-                ? 0
-
-                : Math.max(
-
-                    0,
-
-                    Math.min(
-                        container.nivel_pct,
-                        100
-                    )
-
-                );
-
-
-        return `
-
-            <div class="container-popup">
-
-                <div class="popup-header">
-
-                    <div>
-
-                        <h3>
-                            ${escape(container.id)}
-                        </h3>
-
-                        <p>
-
-                            ${escape(container.barrio)}
-
-                            ·
-
-                            ${escape(container.ubicacion)}
-
-                        </p>
-
-                    </div>
-
-                    <span class="badge green">
-
-                        Recogida asignada
-
-                    </span>
-
-                </div>
-
-
-                <div class="popup-level">
-
-                    <span>Nivel de llenado</span>
-
-                    <strong style="color:${level.color}">
-
-                        ${DataService.formatPercent(
-                            container.nivel_pct
-                        )}
-
-                    </strong>
-
-                </div>
-
-
-                <div class="progress-track">
-
-                    <div class="progress-fill"
-
-                         style="
-
-                            width:${percentage}%;
-
-                            background:${level.color};
-
-                         ">
-
-                    </div>
-
-                </div>
-
-
-                <div class="popup-details">
-
-                    ${popupRow(
-
-                        "Origen del nivel",
-
-                        container.origen_nivel
-
-                    )}
-
-                    ${popupRow(
-
-                        "Viaje",
-
-                        stop?.viaje ?? "—"
-
-                    )}
-
-                    ${popupRow(
-
-                        "Orden de visita",
-
-                        stop?.orden ?? "—"
-
-                    )}
-
-                    ${popupRow(
-
-                        "Hora de llegada",
-
-                        stop?.hora_llegada || "—"
-
-                    )}
-
-                    ${popupRow(
-
-                        "Kg esperados",
-
-                        stop?.kg_esperados == null
-
-                            ? "—"
-
-                            : `${format(
-                                stop.kg_esperados,
-                                1
-                            )} kg`
-
-                    )}
-
-                    ${popupRow(
-
-                        "Carga acumulada",
-
-                        stop?.carga_acumulada == null
-
-                            ? "—"
-
-                            : `${format(
-                                stop.carga_acumulada,
-                                1
-                            )} kg`
-
-                    )}
-
-                    ${popupRow(
-
-                        "Zona restringida",
-
-                        container.zona_restringida
-
-                            ? "08:00 – 11:00"
-
-                            : "No"
-
-                    )}
-
-                </div>
-
-
-                <div class="popup-footer">
-
-                    ${container.zona_restringida
-
-                        ? "Respetar la ventana horaria de recogida."
-
-                        : "Realizar la recogida en el orden asignado."
-
-                    }
-
-                </div>
-
-            </div>
-
-        `;
+    function convexHull(points) {
+
+        const pts = [...points].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+        if (pts.length < 3) return pts;
+
+        const cross = (o, a, b) =>
+            (a[1] - o[1]) * (b[0] - o[0]) - (a[0] - o[0]) * (b[1] - o[1]);
+
+        const lower = [];
+        for (const p of pts) {
+            while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+            lower.push(p);
+        }
+        const upper = [];
+        for (const p of [...pts].reverse()) {
+            while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+            upper.push(p);
+        }
+        return lower.slice(0, -1).concat(upper.slice(0, -1));
+    }
+
+    function drawRestrictedZone(context, data) {
+
+        const hull = convexHull(data.restrictedPoints || []);
+        if (hull.length < 3) return;
+
+        const lat = hull.reduce((t, p) => t + p[0], 0) / hull.length;
+        const lon = hull.reduce((t, p) => t + p[1], 0) / hull.length;
+        // Se amplía un 25 % y ~120 m para que los contenedores queden dentro.
+        const ring = hull.map(([a, b]) => {
+            const dLat = a - lat;
+            const dLon = b - lon;
+            const norm = Math.hypot(dLat, dLon) || 1;
+            return [
+                lat + dLat * 1.25 + (dLat / norm) * 0.0011,
+                lon + dLon * 1.25 + (dLon / norm) * 0.0013
+            ];
+        });
+
+        L.polygon(ring, {
+            pane: "zonePane",
+            color: "#b7791f",
+            weight: 1.5,
+            dashArray: "6 6",
+            fillColor: "#f6c453",
+            fillOpacity: 0.12
+        })
+            .bindTooltip("Zona centro: recogida entre las 08:00 y las 11:00", {
+                sticky: true,
+                className: "zone-tooltip"
+            })
+            .addTo(context.zoneLayer);
     }
 
 
@@ -1332,748 +378,420 @@ const MapService = (() => {
 
     function drawBase(context, data) {
 
-        const position = [
-
-            data.base.lat,
-
-            data.base.lon
-
-        ];
-
-        context.basePosition = position;
-
-
-        // Marcador compacto para reducir el solapamiento
-        // con los contenedores cercanos a la nave.
-
         const icon = L.divIcon({
-
-            className: "custom-base-icon",
-
-            html: `
-
-                <div class="base-marker compact-base-marker">
-
-                    B
-
-                </div>
-
-            `,
-
-            iconSize: [28, 28],
-
-            iconAnchor: [14, 14],
-
-            popupAnchor: [0, -14]
-
+            className: "base-pin-icon",
+            html: `<div class="base-pin">${ICONS.warehouse}</div>`,
+            iconSize: [36, 36],
+            iconAnchor: [18, 18],
+            popupAnchor: [0, -18]
         });
 
-        const marker = L.marker(
-
-            position,
-
-            {
-
-                icon,
-
-                zIndexOffset: 1000,
-
-                title: "Base logística",
-
-                alt: "Base logística"
-
-            }
-
-        );
-
+        const marker = L.marker([data.base.lat, data.base.lon], {
+            icon,
+            pane: "stopsPane",
+            zIndexOffset: 3000,
+            title: "Base logística",
+            alt: "Base logística",
+            keyboard: true
+        });
 
         marker.bindPopup(`
-
             <div class="container-popup">
-
                 <div class="popup-header">
-
                     <div>
-
                         <h3>Base logística</h3>
-
-                        <p>
-                            ${escape(data.base.barrio)}
-                        </p>
-
+                        <p>${escape(data.base.barrio)}</p>
                     </div>
-
+                    <span class="badge blue">Salida y descarga</span>
                 </div>
+                <p class="popup-text">${escape(data.base.ubicacion)}</p>
+                ${popupRow("Descarga", `${data.waste === "TEX" ? 20 : 15} min al final de cada viaje`)}
+            </div>`, { maxWidth: 300 });
 
-                <p>
-                    ${escape(data.base.ubicacion)}
-                </p>
-
-                ${popupRow(
-
-                    "Función",
-
-                    "Salida, regreso y descarga"
-
-                )}
-
-            </div>
-
-        `);
-
-        marker.bindTooltip(
-
-            "Base logística",
-
-            {
-
-                direction: "bottom",
-
-                offset: [0, 14]
-
-            }
-
-        );
+        marker.bindTooltip("Base logística · " + escape(data.base.barrio), {
+            direction: "top",
+            offset: [0, -18]
+        });
 
         marker.addTo(context.markerLayer);
-
     }
 
 
     /* ======================================================
-       07. RUTAS POR VIAJES
+       07. RUTAS POR VIAJE (por calles o rectas)
     ====================================================== */
 
-    function drawRoutes(context, data, trips) {
+    function pixelAngle(map, a, b) {
+        const pa = map.options.crs.latLngToPoint(L.latLng(a), 15);
+        const pb = map.options.crs.latLngToPoint(L.latLng(b), 15);
+        return Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;
+    }
 
-        const byId = new Map(
+    // Punto a mitad de recorrido de una línea y su dirección.
+    function midpoint(map, coords) {
 
-            data.containers.map(
+        const crs = map.options.crs;
+        const pts = coords.map(c => crs.latLngToPoint(L.latLng(c), 15));
+        const seg = [];
+        let total = 0;
 
-                container => [
+        for (let i = 1; i < pts.length; i++) {
+            const d = pts[i].distanceTo(pts[i - 1]);
+            seg.push(d);
+            total += d;
+        }
 
-                    container.id,
+        if (total < 30) return null; // tramo demasiado corto para una flecha
 
-                    container
+        let target = total / 2;
 
-                ]
+        for (let i = 0; i < seg.length; i++) {
+            if (target <= seg[i] && seg[i] > 0) {
+                const t = target / seg[i];
+                const p = L.point(
+                    pts[i].x + (pts[i + 1].x - pts[i].x) * t,
+                    pts[i].y + (pts[i + 1].y - pts[i].y) * t
+                );
+                return {
+                    latlng: crs.pointToLatLng(p, 15),
+                    angle: pixelAngle(map, coords[i], coords[i + 1])
+                };
+            }
+            target -= seg[i];
+        }
+        return null;
+    }
 
-            )
+    function drawRoutes(context, trips) {
 
-        );
-
-        const base = [
-
-            data.base.lat,
-
-            data.base.lon
-
-        ];
-
+        const map = context.map;
 
         for (const trip of trips) {
 
-            const coordinates = [
+            for (const leg of trip.legs || []) {
 
-                base,
+                const straight = leg.source !== "calle";
 
-                ...trip.stops.map(stop => {
-
-                    const container =
-                        byId.get(stop.id);
-
-                    if (!container) {
-
-                        throw new Error(
-
-                            `No se encuentra el contenedor ${stop.id}.`
-
-                        );
-
-                    }
-
-                    return [
-
-                        container.lat,
-
-                        container.lon
-
-                    ];
-
-                }),
-
-                base
-
-            ];
-
-
-            // Contorno blanco para facilitar la lectura.
-
-            L.polyline(
-
-                coordinates,
-
-                {
-
+                // Contorno blanco para que la línea se lea sobre el mapa.
+                L.polyline(leg.coordinates, {
                     pane: "routesPane",
-
                     color: "#ffffff",
-
-                    weight: 7,
-
-                    opacity: 0.85,
-
+                    weight: 8,
+                    opacity: 0.9,
+                    lineJoin: "round",
+                    lineCap: "round",
                     interactive: false
+                }).addTo(context.routeLayer);
 
-                }
-
-            ).addTo(context.routeLayer);
-
-
-            // Línea principal del viaje.
-            // Representa la secuencia de recogida,
-            // no un recorrido navegable por carretera.
-
-            const line = L.polyline(
-
-                coordinates,
-
-                {
-
+                const line = L.polyline(leg.coordinates, {
                     pane: "routesPane",
-
                     color: trip.color,
-
-                    weight: 4,
-
+                    weight: 4.5,
                     opacity: 0.95,
+                    lineJoin: "round",
+                    lineCap: "round",
+                    dashArray: straight ? "1 9" : null
+                });
 
-                    lineJoin: "round"
+                line.bindTooltip(
+                    `<strong>Viaje ${escape(trip.id)}</strong> · ` +
+                    `${leg.from === "BASE" ? "Base" : escape(leg.from)} → ` +
+                    `${leg.to === "BASE" ? "Base" : escape(leg.to)}` +
+                    (straight ? "<br><small>Tramo sin trazado por calles</small>" : ""),
+                    { sticky: true }
+                );
 
+                line.addTo(context.routeLayer);
+
+                // Flecha de sentido en la mitad del tramo.
+                const mid = midpoint(map, leg.coordinates);
+
+                if (mid) {
+                    L.marker(mid.latlng, {
+                        pane: "arrowsPane",
+                        interactive: false,
+                        keyboard: false,
+                        icon: L.divIcon({
+                            className: "route-arrow-icon",
+                            html: `<span class="route-arrow" style="color:${trip.color};` +
+                                  `transform:rotate(${mid.angle.toFixed(1)}deg)">${ICONS.arrow}</span>`,
+                            iconSize: [18, 18],
+                            iconAnchor: [9, 9]
+                        })
+                    }).addTo(context.routeLayer);
                 }
-
-            );
-
-            line.bindTooltip(`
-
-                <strong>Viaje ${escape(trip.id)}</strong><br>
-
-                ${format(trip.contenedores)} contenedores<br>
-
-                ${format(trip.kg, 1)} kg previstos
-
-            `, {
-
-                sticky: true
-
-            });
-
-            line.addTo(context.routeLayer);
-
+            }
         }
-
     }
 
 
     /* ======================================================
-       08. MARCADORES DE CONTENEDORES
+       08. CONTENEDORES Y PARADAS
     ====================================================== */
+
+    function setFocused(context, id) {
+
+        if (context.focusedId) {
+            context.markers.get(context.focusedId)?.getElement?.()
+                ?.querySelector(".stop-pin")?.classList.remove("is-focused");
+        }
+
+        context.focusedId = id;
+
+        if (id) {
+            context.markers.get(id)?.getElement?.()
+                ?.querySelector(".stop-pin")?.classList.add("is-focused");
+        }
+    }
 
     function drawContainers(context, data, trips, driver) {
 
-        const visibleStops = new Map();
-
+        const stopTrip = new Map();
         for (const trip of trips) {
-
             for (const stop of trip.stops) {
-
-                visibleStops.set(
-
-                    stop.id,
-
-                    stop
-
-                );
-
+                stopTrip.set(stop.id, { stop, trip });
             }
-
         }
 
+        const filtered = trips.length !== data.trips.length;
 
-        // Dibujar primero los contenedores secundarios.
-        // Después se representan las recogidas programadas
-        // en una capa superior.
+        // 1) Contenedores que no son parada visible: puntos pequeños.
+        for (const container of data.containers) {
 
-        const orderedContainers = [
+            if (stopTrip.has(container.id)) continue;
 
-            ...data.containers
+            const level = DataService.getLevel(container.nivel_pct);
+            const muted = driver || filtered;
 
-        ].sort((a, b) =>
+            const marker = L.circleMarker([container.lat, container.lon], {
+                pane: "containersPane",
+                radius: driver ? 4.5 : 6,
+                fillColor: level.color,
+                fillOpacity: muted ? 0.45 : 0.9,
+                color: container.recogido ? "#26364d" : "#ffffff",
+                weight: container.recogido ? 2.5 : 1.5,
+                opacity: muted ? 0.6 : 1
+            });
 
-            Number(visibleStops.has(a.id)) -
-
-            Number(visibleStops.has(b.id))
-
-        );
-
-
-        for (const container of orderedContainers) {
-
-            const stop = visibleStops.get(
-
-                container.id
-
+            marker.bindPopup(createPopup(container, data, null, null), { maxWidth: 320, autoPanPadding: [24, 24] });
+            marker.bindTooltip(
+                `${escape(container.id)} · ${DataService.formatPercent(container.nivel_pct)}`
             );
-
-
-            // En la vista del conductor se muestran
-            // únicamente las paradas asignadas.
-
-            if (driver && !stop) continue;
-
-
-            const level = DataService.getLevel(
-
-                container.nivel_pct
-
-            );
-
-            const selected = Boolean(stop);
-
-            const estimated =
-
-                Number(data.scenario) === 2 ||
-
-                container.nivel_imputado;
-
-            const muted =
-
-                trips.length !== data.trips.length &&
-
-                !selected;
-
-
-            const position = [
-
-                container.lat,
-
-                container.lon
-
-            ];
-
-
-            const marker = L.circleMarker(
-
-                position,
-
-                {
-
-                    pane: selected
-
-                        ? "selectedContainersPane"
-
-                        : "containersPane",
-
-                    radius: selected ? 9 : 6,
-
-                    fillColor: level.color,
-
-                    fillOpacity: muted ? 0.28 : 0.93,
-
-                    color: container.recogido
-
-                        ? "#243f36"
-
-                        : estimated
-
-                            ? "#65756e"
-
-                            : "#ffffff",
-
-                    weight: container.recogido ? 3 : 1.5,
-
-                    dashArray: estimated ? "3 3" : null,
-
-                    opacity: muted ? 0.5 : 1
-
-                }
-
-            );
-
-
-            marker.bindPopup(
-
-                driver
-
-                    ? createDriverPopup(container, data)
-
-                    : createPopup(container, data),
-
-                {
-
-                    maxWidth: 310
-
-                }
-
-            );
-
-
-            if (selected) {
-
-                // Guardar las paradas para colocar
-                // sus etiquetas después del encuadre.
-
-                context.stopLabels.push({
-
-                    id: container.id,
-
-                    orden: stop.orden,
-
-                    viaje: stop.viaje,
-
-                    latlng: L.latLng(position)
-
-                });
-
-
-                // Mostrar información breve al pasar
-                // el cursor sobre el marcador.
-
-                marker.bindTooltip(
-
-                    `Parada ${escape(stop.orden)} · ` +
-
-                    `${escape(container.id)}`,
-
-                    {
-
-                        direction: "auto",
-
-                        permanent: false
-
-                    }
-
-                );
-
-            } else {
-
-                marker.bindTooltip(
-
-                    `${escape(container.id)} · ` +
-
-                    DataService.formatPercent(
-
-                        container.nivel_pct
-
-                    )
-
-                );
-
+            marker.on("click", () => selectHandler?.(container.id, context.id));
+            marker.addTo(context.markerLayer);
+            context.markers.set(container.id, marker);
+        }
+
+        // 2) Paradas de la ruta: marcador numerado.
+        for (const [id, { stop, trip }] of stopTrip) {
+
+            const container = data.containers.find(c => c.id === id);
+            if (!container) {
+                throw new Error(`No se encuentra el contenedor ${id}.`);
             }
+
+            const estimated = isEstimated(container, data);
+            const order = stop.orden ?? "";
+
+            const icon = L.divIcon({
+                className: "stop-pin-icon",
+                html: `
+                    <div class="stop-pin level-${levelClass(container)}${estimated ? " is-estimated" : ""}"
+                         style="--trip:${trip.color}">
+                        <span>${escape(order)}</span>
+                    </div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15],
+                popupAnchor: [0, -16]
+            });
+
+            const marker = L.marker([container.lat, container.lon], {
+                icon,
+                pane: "stopsPane",
+                zIndexOffset: 1000 - Number(order || 0),
+                title: `Parada ${order} · ${container.id}`,
+                alt: `Parada ${order} · ${container.id}`,
+                keyboard: true,
+                riseOnHover: true
+            });
+
+            marker.bindPopup(createPopup(container, data, stop, trip), { maxWidth: 320, autoPanPadding: [24, 24] });
+            marker.bindTooltip(
+                `<strong>${escape(order)}. ${escape(container.id)}</strong> · ${escape(stop.hora_llegada || "")}`,
+                { direction: "top", offset: [0, -14] }
+            );
+
+            marker.on("click", () => {
+                setFocused(context, id);
+                selectHandler?.(id, context.id);
+            });
 
             marker.addTo(context.markerLayer);
-
+            context.markers.set(id, marker);
         }
-
     }
 
 
     /* ======================================================
-       09. LEYENDA DINÁMICA
+       09. LEYENDA Y NOTA
     ====================================================== */
 
-    function renderLegend(trips, data) {
+    function renderLegend(elementId, data, trips) {
 
-        const element =
-
-            document.getElementById("route-legend");
-
+        const element = document.getElementById(elementId);
         if (!element) return;
 
+        const straight = trips.some(trip => (trip.legs || []).some(leg => leg.source !== "calle"));
+        const unknown = data.distribution.some(l => l.clase === "unknown" && l.cantidad > 0);
 
         element.innerHTML = `
+            <div class="legend-group" aria-label="Nivel de llenado">
+                <span class="legend-title">Nivel</span>
+                <span><i class="legend-dot low"></i>&lt; 50 %</span>
+                <span><i class="legend-dot medium"></i>50–75 %</span>
+                <span><i class="legend-dot high"></i>75–90 %</span>
+                <span><i class="legend-dot critical"></i>≥ 90 %</span>
+                ${unknown ? '<span><i class="legend-dot unknown"></i>Sin dato</span>' : ""}
+            </div>
+            <div class="legend-group" aria-label="Ruta">
+                <span class="legend-title">Ruta</span>
+                ${trips.map(trip => `
+                    <span><i class="legend-line" style="background:${trip.color}"></i>Viaje ${escape(trip.id)}</span>
+                `).join("")}
+                ${straight ? '<span><i class="legend-line is-straight"></i>Tramo recto</span>' : ""}
+                <span><i class="legend-stop"></i>Parada (borde grueso: se recoge)</span>
+                ${Number(data.scenario) === 2 || data.containers.some(c => c.nivel_imputado)
+                    ? '<span><i class="legend-stop is-estimated"></i>Nivel estimado</span>' : ""}
+                <span><i class="legend-base"></i>Base</span>
+                <span><i class="legend-zone"></i>Zona centro</span>
+            </div>`;
+    }
 
-            ${trips.map(trip => `
+    function renderNote(elementId, data, trips) {
 
-                <span>
+        const element = document.getElementById(elementId);
+        if (!element) return;
 
-                    <i class="legend-line"
+        const kmModel = data.summary.km;
+        const allStreet = trips.length && trips.every(t => t.km_calle !== null);
+        const kmStreet = trips.reduce((t, trip) => t + (trip.km_calle || 0), 0);
+        const filtered = trips.length !== data.trips.length;
 
-                       style="background:${trip.color}">
+        const official = filtered
+            ? "Los km y costes oficiales son los del modelo para toda la jornada"
+            : `Distancia oficial del modelo: ${format(kmModel, 2)} km`;
 
-                    </i>
-
-                    Viaje ${escape(trip.id)}
-
-                </span>
-
-            `).join("")}
-
-
-            <span>
-
-                <i class="legend-base"></i>
-
-                Base logística
-
-            </span>
-
-
-            <span>
-
-                <i class="legend-dot selected"></i>
-
-                Recogida programada
-
-            </span>
-
-
-            <span>
-
-                <i class="legend-dot estimated"></i>
-
-                Nivel estimado
-
-            </span>
-
-
-            ${data.distribution.some(
-
-                level =>
-
-                    level.clase === "unknown" &&
-
-                    level.cantidad > 0
-
-            ) ? `
-
-                <span>
-
-                    <i class="legend-dot unknown"></i>
-
-                    Sin dato válido
-
-                </span>
-
-            ` : ""}
-
-        `;
-
+        element.innerHTML = allStreet
+            ? `<i data-lucide="info"></i><span>Trazado por calles orientativo (OpenStreetMap, ` +
+              `${format(kmStreet, 1)} km${filtered ? " en los viajes mostrados" : ""}). ` +
+              `${official}; los km por calle no se usan en los cálculos.</span>`
+            : `<i data-lucide="info"></i><span>Las líneas unen las paradas en orden de visita` +
+              `${trips.some(t => t.streetLegs) ? " (por calles donde hay trazado; punteadas, en línea recta)" : ""}. ` +
+              `${official}.</span>`;
     }
 
 
     /* ======================================================
-       10. ACTUALIZACIÓN DEL MAPA
+       10. RENDERIZADO
     ====================================================== */
 
-    function render(id, data, selectedTrip = "all") {
+    function render(id, data, selectedTrip = "all", options = {}) {
 
         const context = createMap(id);
-
         const driver = id === "driver-map";
 
-
-        const trips = data.trips.filter(
-
-            trip =>
-
-                selectedTrip === "all" ||
-
-                String(trip.id) === String(selectedTrip)
-
+        const trips = data.trips.filter(trip =>
+            selectedTrip === "all" || String(trip.id) === String(selectedTrip)
         );
 
-
-        // Limpiar la planificación anterior.
-
+        context.map.closePopup();
+        context.zoneLayer.clearLayers();
         context.routeLayer.clearLayers();
-
         context.markerLayer.clearLayers();
+        context.markers = new Map();
+        context.focusedId = null;
 
-        context.labelLayer.clearLayers();
+        const showZone = !driver || trips.some(trip =>
+            trip.stops.some(stop => data.containers.find(c => c.id === stop.id)?.zona_restringida)
+        );
 
-        context.stopLabels = [];
+        if (showZone) drawRestrictedZone(context, data);
 
-        context.basePosition = null;
+        drawRoutes(context, trips);
+        drawContainers(context, data, trips, driver);
+        drawBase(context, data);
 
+        // Encuadre: toda la red (delegada) o la ruta visible (conductor / viaje elegido).
+        const points = [[data.base.lat, data.base.lon]];
 
-        if (context.layoutFrame !== null) {
-
-            cancelAnimationFrame(
-
-                context.layoutFrame
-
-            );
-
-            context.layoutFrame = null;
-
+        if (!driver && selectedTrip === "all") {
+            data.containers.forEach(c => points.push([c.lat, c.lon]));
         }
 
-
-        // Representar la nueva planificación.
-
-        drawRoutes(
-
-            context,
-
-            data,
-
-            trips
-
-        );
-
-        drawContainers(
-
-            context,
-
-            data,
-
-            trips,
-
-            driver
-
-        );
-
-        drawBase(
-
-            context,
-
-            data
-
-        );
-
-
-        // Si hay un viaje seleccionado, centrar el mapa
-        // en sus paradas y en la base logística.
-
-        const ids = new Set(
-
-            trips.flatMap(
-
-                trip => trip.stops.map(
-
-                    stop => stop.id
-
-                )
-
-            )
-
-        );
-
-
-        const locations = data.containers.filter(
-
-            container =>
-
-                (!driver && selectedTrip === "all") ||
-
-                ids.has(container.id)
-
-        );
-
-
-        const points = [
-
-            [
-
-                data.base.lat,
-
-                data.base.lon
-
-            ],
-
-            ...locations.map(container => [
-
-                container.lat,
-
-                container.lon
-
-            ])
-
-        ];
-
+        trips.forEach(trip => (trip.legs || []).forEach(leg => points.push(...leg.coordinates)));
 
         context.bounds = L.latLngBounds(points);
 
+        requestAnimationFrame(() => fitMap(context));
 
-        // Ajustar primero el encuadre y después distribuir
-        // las etiquetas según la posición final del mapa.
-
-        requestAnimationFrame(() => {
-
-            fitMap(context);
-
-        });
-
-
-        if (!driver) {
-
-            renderLegend(trips, data);
-
-        }
-
+        if (options.legend) renderLegend(options.legend, data, trips);
+        if (options.note) renderNote(options.note, data, trips);
     }
 
 
     /* ======================================================
-       11. LIMPIEZA
+       11. SELECCIÓN DESDE FUERA (lista ↔ mapa)
+    ====================================================== */
+
+    function focusStop(id, containerId) {
+
+        const context = maps.get(id);
+        const marker = context?.markers.get(containerId);
+        if (!marker) return;
+
+        const map = context.map;
+        const target = marker.getLatLng();
+        const zoom = Math.max(map.getZoom(), 15);
+
+        setFocused(context, containerId);
+
+        if (reducedMotion()) {
+            map.setView(target, zoom, { animate: false });
+            marker.openPopup();
+        } else {
+            map.once("moveend", () => marker.openPopup());
+            map.flyTo(target, zoom, { duration: 0.5 });
+        }
+    }
+
+    function onSelect(handler) {
+        selectHandler = handler;
+    }
+
+
+    /* ======================================================
+       12. LIMPIEZA
     ====================================================== */
 
     function clear() {
-
         maps.forEach(context => {
-
+            context.zoneLayer.clearLayers();
             context.routeLayer.clearLayers();
-
             context.markerLayer.clearLayers();
-
-            context.labelLayer.clearLayers();
-
-            context.stopLabels = [];
-
-            context.basePosition = null;
-
+            context.markers = new Map();
             context.bounds = null;
-
-
-            if (context.layoutFrame !== null) {
-
-                cancelAnimationFrame(
-
-                    context.layoutFrame
-
-                );
-
-                context.layoutFrame = null;
-
-            }
-
+            context.focusedId = null;
         });
-
-
-        const legend =
-
-            document.getElementById("route-legend");
-
-        if (legend) {
-
-            legend.replaceChildren();
-
-        }
-
+        ["map-legend", "driver-map-legend", "map-note", "driver-map-note"]
+            .forEach(id => document.getElementById(id)?.replaceChildren());
     }
 
 
-    /* ======================================================
-       12. INTERFAZ PÚBLICA
-    ====================================================== */
-
     return Object.freeze({
-
         render,
-
+        focusStop,
+        onSelect,
         clear
-
     });
 
 })();

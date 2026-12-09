@@ -34,3 +34,106 @@
 #view-sheet .data-table td {
     padding: var(--space-3) var(--space-4);
 }
+
+
+/* ==========================================================
+   TABLA AGRUPADA POR VIAJE
+========================================================== */
+
+.route-table .trip-row th {
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    text-align: left;
+    font-weight: 400;
+    white-space: normal;
+}
+
+.route-table tbody tr.trip-row:first-child th {
+    border-top: 0;
+}
+
+.route-table .trip-row:hover {
+    background: transparent;
+}
+
+.trip-row-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-right: var(--space-3);
+    font-family: var(--font-heading);
+    font-size: var(--text-md);
+    font-weight: 800;
+    color: var(--text);
+}
+
+.trip-row-name i {
+    width: 12px;
+    height: 12px;
+    background: var(--trip-accent);
+    border-radius: 3px;
+}
+
+.trip-row-meta {
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+}
+
+.route-table .time-cell {
+    font-weight: 700;
+}
+
+.cell-sub {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--text-2xs);
+}
+
+.order-number.is-base {
+    color: #ffffff;
+    background: var(--brand-900);
+}
+
+.order-number svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* ==========================================================
+   APLAZADOS
+========================================================== */
+
+.count-pill {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    margin-left: 6px;
+    padding: 0 6px;
+    color: var(--text-secondary);
+    background: var(--surface-sunken);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.postponed-row {
+    background: #fff8f8;
+}
+
+.postponed-download {
+    margin-top: var(--space-4);
+}
+
+.success-state strong {
+    margin-right: 4px;
+}
+
+@media (max-width: 560px) {
+    #route-document .panel-header {
+        flex-wrap: wrap;
+    }
+}

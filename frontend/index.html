@@ -420,47 +420,13 @@
 
                             <div id="map"
                                  class="map-container"
+                                 role="region"
                                  aria-label="Mapa de operaciones de Jerez">
                             </div>
 
-                            <div class="map-legend">
+                            <div class="map-legend" id="map-legend"></div>
 
-                                <span>
-                                    <i class="legend-dot low"></i>
-                                    &lt; 50 %
-                                </span>
-
-                                <span>
-                                    <i class="legend-dot medium"></i>
-                                    50–&lt;75 %
-                                </span>
-
-                                <span>
-                                    <i class="legend-dot high"></i>
-                                    75–&lt;90 %
-                                </span>
-
-                                <span>
-                                    <i class="legend-dot critical"></i>
-                                    ≥ 90 %
-                                </span>
-
-                            </div>
-
-                            <div class="route-legend"
-                                 id="route-legend">
-                            </div>
-
-                            <p class="map-note">
-
-                                <i data-lucide="info"></i>
-
-                                Cartografía de Jerez con ubicaciones
-                                del caso de simulación. Las líneas
-                                representan el orden de las visitas,
-                                no itinerarios por carretera.
-
-                            </p>
+                            <p class="map-note" id="map-note"></p>
 
                         </article>
 
@@ -757,67 +723,35 @@
 
                             </div>
 
-                            <div id="driver-trip-overview"
-                                 class="trip-overview"
-                                 aria-live="polite">
+                            <!-- Avisos visibles de la ruta -->
+                            <div id="driver-route-alerts"
+                                 class="route-alerts"
+                                 aria-label="Avisos de la ruta">
                             </div>
 
                             <div class="driver-route-workspace">
-                                <aside class="driver-itinerary" aria-label="Itinerario de recogida"><header><h3>Itinerario de recogida</h3><p>Paradas en orden de visita</p></header><div id="driver-itinerary-list" aria-live="polite"></div></aside>
+
+                                <aside class="driver-itinerary"
+                                       aria-labelledby="itinerary-title">
+                                    <header>
+                                        <h3 id="itinerary-title">Secuencia de paradas</h3>
+                                        <p>Pulsa una parada para verla en el mapa</p>
+                                    </header>
+                                    <div id="driver-itinerary-list"></div>
+                                </aside>
+
                                 <div class="driver-map-area">
-                            <div id="driver-map"
-                                 class="map-container"
-                                 aria-label="Mapa de la ruta del conductor">
-                            </div>
-
-                            <div class="map-legend">
-
-                                <span>
-                                    <i class="legend-dot low"></i>
-                                    &lt; 50 %
-                                </span>
-
-                                <span>
-                                    <i class="legend-dot medium"></i>
-                                    50–&lt;75 %
-                                </span>
-
-                                <span>
-                                    <i class="legend-dot high"></i>
-                                    75–&lt;90 %
-                                </span>
-
-                                <span>
-                                    <i class="legend-dot critical"></i>
-                                    ≥ 90 %
-                                </span>
-
-                                <span>
-                                    <i class="legend-base"></i>
-                                    Base logística
-                                </span>
-
-                                <span>
-                                    <i class="legend-dot estimated"></i>
-                                    Nivel estimado
-                                </span>
+                                    <div id="driver-map"
+                                         class="map-container"
+                                         role="region"
+                                         aria-label="Mapa de la ruta del conductor">
+                                    </div>
+                                    <div class="map-legend" id="driver-map-legend"></div>
+                                </div>
 
                             </div>
 
-                            <div class="route-legend"
-                                 id="driver-route-legend">
-                            </div>
-
-                            </div></div>
-                            <p class="map-note">
-
-                                <i data-lucide="info"></i>
-
-                                Los números indican el orden de visita.
-                                Las líneas son esquemáticas y no
-                                constituyen instrucciones de navegación.
-
-                            </p>
+                            <p class="map-note" id="driver-map-note"></p>
 
                         </article>
 
@@ -892,97 +826,79 @@
                         </div>
 
                         <div class="panel-header">
-
                             <div>
                                 <h2>Hoja de ruta del conductor</h2>
-                                <p id="sheet-context">
-                                    Planificación de la jornada.
-                                </p>
+                                <p id="sheet-context">Planificación de la jornada.</p>
                             </div>
-
-                            <i data-lucide="clipboard-list"></i>
-
+                            <button type="button"
+                                    class="secondary-button"
+                                    id="download-route-csv"
+                                    disabled>
+                                <i data-lucide="file-spreadsheet"></i>
+                                Descargar CSV
+                            </button>
                         </div>
 
                         <div class="trip-toolbar">
-
                             <div class="trip-toolbar-heading">
                                 <span>Recorrido seleccionado</span>
+                                <small>La descarga en PDF o CSV incluye solo lo seleccionado</small>
                             </div>
-
                             <div id="sheet-trip-buttons"
                                  class="trip-buttons"
                                  role="group"
                                  aria-label="Filtrar hoja de ruta">
                             </div>
-
                         </div>
 
                         <div id="sheet-trip-overview"
                              class="trip-overview">
                         </div>
 
-                        <!-- Tabla de visitas -->
-
+                        <!-- Tabla de visitas, agrupada por viaje -->
                         <div class="table-wrapper">
-
-                            <table class="data-table"
+                            <table class="data-table route-table"
                                    aria-label="Hoja de ruta del conductor">
-
                                 <thead>
-
                                     <tr>
-                                        <th scope="col">Viaje</th>
-                                        <th scope="col">Orden</th>
+                                        <th scope="col">Nº</th>
+                                        <th scope="col">Hora</th>
                                         <th scope="col">Contenedor</th>
-                                        <th scope="col">Barrio</th>
-                                        <th scope="col">Hora de llegada</th>
-                                        <th scope="col">Kg esperados</th>
-                                        <th scope="col">Carga acumulada</th>
+                                        <th scope="col">Barrio · ubicación</th>
+                                        <th scope="col" class="numeric">Kg esperados</th>
+                                        <th scope="col" class="numeric">Carga acumulada</th>
+                                        <th scope="col">Avisos</th>
                                     </tr>
-
                                 </thead>
-
                                 <tbody id="route-table-body"></tbody>
-
                             </table>
-
                         </div>
 
                         <p class="map-note">
-
                             <i data-lucide="warehouse"></i>
-
-                            Cada viaje comienza y termina en la base.
-                            Las filas de descarga indican el regreso
-                            del vehículo. La carga acumulada en dichas
-                            filas corresponde al peso antes de descargar.
-                            La hora de fin de jornada incluye la última
-                            descarga.
-
+                            Cada viaje sale de la base y termina con una descarga en ella.
+                            La carga acumulada de las filas de descarga es el peso antes de descargar.
+                            La hora de fin de jornada incluye la última descarga.
                         </p>
 
                     </article>
 
 
-                    <!-- Aplazamientos, si existen -->
-
+                    <!-- Aplazados: siempre visible, aunque no haya ninguno -->
                     <article class="panel"
-                             id="postponed-panel"
-                             hidden>
+                             id="postponed-panel">
 
                         <div class="panel-header">
-
                             <div>
-                                <h2>Contenedores aplazados</h2>
+                                <h2>Contenedores aplazados
+                                    <span class="count-pill" id="postponed-count">0</span>
+                                </h2>
                                 <p>
-                                    Recogidas obligatorias no incluidas.
-                                    No forman parte de la ruta asignada.
+                                    Recogidas obligatorias que no caben en la ruta de hoy.
+                                    No forman parte del recorrido asignado.
                                 </p>
                             </div>
-
                             <i data-lucide="triangle-alert"></i>
-
                         </div>
 
                         <div id="postponed-containers"></div>
