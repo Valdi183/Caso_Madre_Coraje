@@ -5878,3 +5878,37 @@ h4 {
         linear-gradient(90deg, #dfe8e2 1px, transparent 1px);
     background-size: 40px 40px;
 }
+
+/* Planificador del conductor — identidad azul original */
+@media screen {
+#view-routes .driver-operations-grid {grid-template-columns:minmax(0,1fr);gap:18px}
+#view-routes .driver-operations-grid > .operations-side {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.driver-route-workspace {display:grid;grid-template-columns:minmax(260px, .85fr) minmax(0, 1.65fr);gap:0;border:1px solid #dfe6ee;border-radius:14px;overflow:hidden;background:#fff}
+.driver-itinerary {min-width:0;background:#fff;border-right:1px solid #dfe6ee;display:flex;flex-direction:column;height:570px}
+.driver-itinerary > header {padding:18px;border-bottom:1px solid #e5ebf1}
+.driver-itinerary h3 {font-size:16px;color:#18365c}
+.driver-itinerary p {font-size:12px;color:#657386;margin-top:3px}
+#driver-itinerary-list {overflow:auto;min-height:0;padding:14px}
+.itinerary-trip {padding-bottom:18px;margin-bottom:16px;border-bottom:1px solid #e5ebf1}
+.itinerary-trip:last-child {border-bottom:0;margin-bottom:0}
+.itinerary-trip-header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-left:3px solid var(--trip-accent);padding-left:9px;color:#18365c;font-size:13px}
+.itinerary-trip-header span {font-size:11px;color:#657386}
+.itinerary-capacity {display:flex;justify-content:space-between;gap:8px;font-size:11px;margin:12px 0 5px;color:#657386}
+.itinerary-stops {list-style:none;padding:12px 0 0;margin:0}
+.itinerary-stop {display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;position:relative;padding:10px 0;align-items:start}
+.itinerary-stop:not(:last-child)::before {content:"";position:absolute;left:14px;top:37px;bottom:-10px;border-left:2px solid #dce5ef}
+.itinerary-number {width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:var(--trip-accent);color:white;font-size:11px;font-weight:700;z-index:1}
+.itinerary-number svg {width:15px;height:15px}
+.itinerary-base .itinerary-number {background:#19385c}
+.itinerary-stop strong {display:block;font-size:13px;color:#20364f}
+.itinerary-stop small {display:block;font-size:11px;line-height:1.55;color:#657386;overflow-wrap:anywhere}
+.itinerary-stop time {font-size:12px;font-weight:700;color:#284d79;font-variant-numeric:tabular-nums}
+.itinerary-stop .itinerary-warning {color:#a56a16}
+.driver-map-area {min-width:0;background:#f8fafc}
+#view-routes #driver-map {height:570px;border:0;border-radius:0}
+.driver-map-area .map-legend,.driver-map-area .route-legend {padding:10px 14px}
+/* Desaturar solo el fondo cartográfico, nunca los marcadores */
+#view-routes .leaflet-tile-pane {filter:saturate(.38) contrast(.94) brightness(1.035)}
+@media(max-width:1050px){.driver-route-workspace{grid-template-columns:1fr}.driver-itinerary{height:360px;border-right:0;border-bottom:1px solid #dfe6ee}#view-routes #driver-map{height:460px}}
+@media(max-width:650px){#view-routes .driver-operations-grid > .operations-side{grid-template-columns:1fr}#view-routes #driver-map{height:380px}}
+}

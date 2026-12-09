@@ -1769,6 +1769,24 @@ const App = (() => {
        13. HOJA DE RUTA DEL CONDUCTOR
     ====================================================== */
 
+    function renderDriverItinerary() {
+        if (!state.data) return;
+        const data = state.data;
+        const trips = activeTrips();
+        const byId = new Map(data.containers.map(c => [c.id, c]));
+        setHTML("driver-itinerary-list", trips.map(trip => `
+            <section class="itinerary-trip" style="--trip-accent:${escape(trip.color || '#527fae')}">
+                <header class="itinerary-trip-header"><strong>Viaje ${escape(trip.id)}</strong><span>${format(trip.kg, 1)} kg · ${escape(trip.contenedores)} paradas</span></header>
+                <div class="itinerary-capacity"><span>Ocupación del vehículo</span><strong>${format(trip.ocupacion, 1)} %</strong></div>
+                <div class="progress-track"><div class="progress-fill" style="width:${Math.max(0, Math.min(100, Number(trip.ocupacion) || 0))}%;background:var(--trip-accent)"></div></div>
+                <ol class="itinerary-stops">
+                    <li class="itinerary-stop itinerary-base"><span class="itinerary-number"><i data-lucide="warehouse"></i></span><div><strong>Salida de base</strong><small>${escape(data.base.barrio)}</small></div></li>
+                    ${trip.stops.map(stop => `<li class="itinerary-stop"><span class="itinerary-number">${escape(stop.orden)}</span><div><strong>${escape(stop.id)}</strong><small>${escape(stop.barrio || byId.get(stop.id)?.barrio || '')}</small>${byId.get(stop.id)?.zona_restringida ? '<small class="itinerary-warning">Ventana 08:00–11:00</small>' : ''}<small>${format(stop.kg_esperados, 1)} kg previstos · ${format(stop.carga_acumulada, 1)} kg acum.</small></div><time>${escape(stop.hora_llegada || '—')}</time></li>`).join('')}
+                    ${trip.discharge ? `<li class="itinerary-stop itinerary-base"><span class="itinerary-number"><i data-lucide="warehouse"></i></span><div><strong>Regreso y descarga</strong><small>${escape(data.base.barrio)}</small></div><time>${escape(trip.discharge.hora_llegada || '—')}</time></li>` : ''}
+                </ol>
+            </section>`).join('') || '<p class="empty-state">No hay viajes planificados.</p>');
+    }
+
     function renderRouteTable() {
 
         if (!state.data) return;
@@ -2126,6 +2144,7 @@ const App = (() => {
             renderDriverKPIs();
 
             renderDriverAlerts();
+            renderDriverItinerary();
 
             renderRouteTable();
 
