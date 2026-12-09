@@ -1773,3 +1773,13 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Texto de las cifras con contraste suficiente (AA); los gráficos
+   mantienen los colores de datos más claros. */
+.policy-card[data-policy="estimacion"] .policy-card-cost strong {
+    color: #2b7bb3;
+}
+
+.policy-card[data-policy="sensores"] .policy-card-cost strong {
+    color: #6f5fb3;
+}

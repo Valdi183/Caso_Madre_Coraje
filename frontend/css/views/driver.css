@@ -551,3 +551,23 @@
         font-size: var(--text-2xl);
     }
 }
+
+
+/* Móvil: primero el mapa y después la secuencia completa de paradas,
+   sin una segunda barra de desplazamiento dentro de la página. */
+@media (max-width: 650px) {
+    .driver-route-workspace .driver-itinerary {
+        order: 2;
+        height: auto;
+        border-top: 1px solid var(--border);
+        border-bottom: 0;
+    }
+
+    #driver-itinerary-list {
+        overflow: visible;
+    }
+
+    .itinerary-trip-header {
+        position: static;
+    }
+}

@@ -137,3 +137,85 @@
         flex-wrap: wrap;
     }
 }
+
+
+/* ==========================================================
+   MÓVIL: cada parada se muestra como una ficha compacta
+   (sin desplazamiento horizontal de la tabla).
+========================================================== */
+
+@media (max-width: 640px) {
+
+    #view-sheet .route-table thead {
+        display: none;
+    }
+
+    #view-sheet .route-table,
+    #view-sheet .route-table tbody {
+        display: block;
+    }
+
+    #view-sheet .route-table tbody tr:not(.trip-row) {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr) auto;
+        grid-template-areas:
+            "num id   time"
+            "num place place"
+            "num kg   load"
+            "num flag flag";
+        gap: 2px var(--space-3);
+        padding: var(--space-3);
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    #view-sheet .route-table tbody tr.trip-row {
+        display: block;
+    }
+
+    #view-sheet .route-table .trip-row th {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        white-space: normal;
+    }
+
+    #view-sheet .route-table td {
+        padding: 0;
+        border: 0;
+        white-space: normal;
+        text-align: left;
+    }
+
+    #view-sheet .route-table td:nth-child(1) { grid-area: num; align-self: start; }
+    #view-sheet .route-table td:nth-child(2) { grid-area: time; justify-self: end; }
+    #view-sheet .route-table td:nth-child(3) { grid-area: id; }
+    #view-sheet .route-table td:nth-child(4) { grid-area: place; color: var(--text-secondary); }
+    #view-sheet .route-table td:nth-child(5) { grid-area: kg; }
+    #view-sheet .route-table td:nth-child(6) { grid-area: load; justify-self: end; }
+    #view-sheet .route-table td:nth-child(7) { grid-area: flag; margin-top: var(--space-1); }
+
+    #view-sheet .route-table td:nth-child(5)::before {
+        content: "Kg esperados ";
+        color: var(--text-muted);
+        font-size: var(--text-2xs);
+    }
+
+    #view-sheet .route-table td:nth-child(6)::before {
+        content: "Carga ";
+        color: var(--text-muted);
+        font-size: var(--text-2xs);
+    }
+
+    #view-sheet .route-table .cell-sub {
+        display: inline;
+    }
+
+    #view-sheet .route-table .cell-sub::before {
+        content: " · ";
+    }
+
+    #view-sheet .route-table td:nth-child(7):not(:has(*)),
+    #view-sheet .route-table .base-row td:nth-child(5) {
+        display: none;
+    }
+}

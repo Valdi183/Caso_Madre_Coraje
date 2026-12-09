@@ -26,7 +26,7 @@ python run.py
 
 - La aplicación **no se puede abrir con doble clic** en `frontend/index.html`: el navegador bloquea la lectura de los CSV desde `file://`. Si se hace, la propia página muestra cómo arrancarla.
 - **Publicable en GitHub Pages** (rama `main`, carpeta raíz): la raíz redirige a `frontend/`. Es la misma aplicación estática, sin servidor.
-- **Funciona sin conexión**: las librerías y tipografías están copiadas en `frontend/vendor/`. Lo único que necesita internet es el fondo del mapa (OpenStreetMap); sin conexión, los contenedores y las rutas se siguen dibujando sobre un fondo neutro.
+- **Funciona sin conexión**: las librerías y tipografías están copiadas en `frontend/vendor/`. Lo único que necesita internet es el fondo del mapa (OpenStreetMap); sin conexión, los contenedores y las rutas por calles (precalculadas en `frontend/data/rutas/`) se siguen dibujando sobre un fondo neutro.
 
 ### Estructura
 
@@ -36,6 +36,7 @@ python run.py
 | `config/params.yaml` | Todos los parámetros del caso (base del análisis de sensibilidad) |
 | `outputs/` | Resultados en CSV y figuras, por pregunta |
 | `frontend/` | Aplicación web (P5): mapa, rutas por viaje, indicadores, hojas de ruta en PDF y análisis económico |
+| `scripts/` | `trazado_calles.py`: precalcula con OSRM el dibujo por calles de las rutas para la web (solo visual; los km oficiales son los del modelo) |
 | `data/raw/` | Datos originales del caso, sin modificar |
 | `presentacion/` | Diapositivas de la exposición (HTML autocontenido; también en `/presentacion/presentacion.html` de la web) |
 | `docs/` | `assignment/ENUNCIADO.pdf` (enunciado), `SUPUESTOS.md` (supuestos del modelo), `formulacion.md` (modelo matemático), `FRONT.md` (datos de la aplicación) |
@@ -57,7 +58,7 @@ El enunciado completo está en [`docs/assignment/ENUNCIADO.pdf`](docs/assignment
 | **2. Escenario 1** | Se recoge un contenedor si su probabilidad de desbordar antes de la siguiente ruta es al menos del 5 %. Las rutas se resuelven con un VRP de varios viajes y ventana horaria en el Centro (OR-Tools; el MILP exacto llega a la misma solución). El 23-nov: textil, 11 contenedores en 2 viajes (32,9 km, 78,5 €); aceite, 6 en 1 viaje (22,4 km, 38,3 €). Sin aplazados. | [`outputs/escenario1/`](outputs/escenario1/), [`docs/formulacion.md`](docs/formulacion.md) |
 | **3. Escenario 2** | Modelo de llenado por contenedor con estacionalidad, tendencia, desbordes censurados (Tobit), pesos ausentes y *shrinkage* para los contenedores con poco histórico. En la validación (desde sep-2026), el error medio es de 17,9 kg en textil y 5,5 kg en aceite, un 30–37 % menos que la referencia ingenua. El 23-nov: 11 contenedores de textil y 6 de aceite. | [`outputs/escenario2/`](outputs/escenario2/) |
 | **4. ¿Sensores?** | En la simulación de un año con 5 semillas, el coste medio es: rutas fijas 20.984 €, sensores en los 90 contenedores 18.563 €, estimación sin sensores 14.991 € y sensores en 8 contenedores de textil 14.934 €. **No compensa sensorizar toda la red**: cuesta unos 3.570 € más al año que la estimación. Sensorizar solo los 8 contenedores de textil empata con la estimación, ya que la diferencia es menor que la variabilidad entre semillas. | [`outputs/economia/`](outputs/economia/) |
-| **5. Producto** | Aplicación web con mapa, nivel medido o estimado, rutas por viaje, selectores de escenario y residuo, indicadores, desbordes esperados, hoja de ruta en PDF y simulador económico. | [`frontend/`](frontend/), [aplicación en vivo](https://valdi183.github.io/Caso_Madre_Coraje/) |
+| **5. Producto** | Aplicación web con una vista para la delegada y otra para el conductor: mapa con nivel medido o estimado, rutas por calles y por viaje, selectores de escenario y residuo, indicadores, desbordes esperados, hoja de ruta en PDF y CSV, comparación de políticas y simulador económico. | [`frontend/`](frontend/), [aplicación en vivo](https://valdi183.github.io/Caso_Madre_Coraje/) |
 | **6. Sensibilidad** | La decisión cambia si el coste de un desborde se multiplica por 4,25 (127 € en textil y 85 € en aceite): a partir de ahí compensa sensorizar los 90. Los 8 sensores de textil son rentables mientras la instalación cueste menos de 200 €. Con una furgoneta de aceite de menos de 582 kg, el 23-nov haría falta un segundo viaje. | [`outputs/economia/multisemilla/`](outputs/economia/multisemilla/) |
 
 ## Datos

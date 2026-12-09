@@ -955,6 +955,8 @@
 
     .trip-filter {
         flex: 1;
+        padding: 0 var(--space-2);
+        white-space: nowrap;
     }
 
     .chart-container.large {

@@ -2607,6 +2607,14 @@ const App = (() => {
             if (!button) return;
             highlightItineraryStop(button.dataset.stopId, false);
             MapService.focusStop("driver-map", button.dataset.stopId);
+
+            // En móvil el mapa queda encima de la lista: se lleva a la vista.
+            if (window.matchMedia("(max-width: 650px)").matches) {
+                $("driver-map").scrollIntoView({
+                    behavior: reduceMotion() ? "auto" : "smooth",
+                    block: "center"
+                });
+            }
         });
 
         // Tabla de pendientes: mostrar todos o solo los de mayor riesgo.
