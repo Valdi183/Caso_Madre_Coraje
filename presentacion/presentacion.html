@@ -1900,6 +1900,840 @@ tr.highlight {
     }
 }
 
+/* =====================================================
+   CORRECCIONES FINALES DE MAQUETACIÓN
+===================================================== */
+
+/* ESTRUCTURA GENERAL */
+
+.slide {
+    padding: 44px 66px 32px;
+    gap: 18px;
+}
+
+/* Eliminar nombres y encabezados secundarios */
+
+.slide-header > .eyebrow,
+.slide-footer .speaker,
+.closing-thanks > span {
+    display: none;
+}
+
+.slide-content {
+    gap: 16px;
+}
+
+.slide-content > * {
+    flex-shrink: 0;
+}
+
+.slide-content > .diagnosis-layout,
+.slide-content > .math-layout,
+.slide-content > .validation-layout,
+.slide-content > .demo-layout,
+.slide-content > .economic-layout,
+.slide-content > .sensitivity-layout,
+.slide-content > .model-cards {
+    flex: 1 0 auto;
+}
+
+.slide-footer {
+    padding-top: 12px;
+}
+
+
+/* =====================================================
+   DIAPOSITIVA 2 · DIAGNÓSTICO
+===================================================== */
+
+.diagnosis-layout table {
+    margin-top: 12px;
+    font-size: 19px;
+}
+
+.diagnosis-layout th,
+.diagnosis-layout td {
+    padding: 9px 13px;
+}
+
+.diagnosis-layout .bar-row {
+    margin: 13px 0;
+}
+
+.diagnosis-layout .card {
+    padding: 20px 24px;
+}
+
+.diagnosis-note {
+    padding: 12px 18px;
+}
+
+
+/* =====================================================
+   DIAPOSITIVA 4 · FORMULACIÓN MATEMÁTICA
+===================================================== */
+
+.objective {
+    padding: 17px 24px;
+}
+
+.objective-label {
+    margin-bottom: 10px;
+}
+
+.math-layout .card {
+    padding: 18px 24px;
+}
+
+.math-list {
+    margin-top: 8px;
+}
+
+.math-row {
+    min-height: 43px;
+}
+
+.constraint-row {
+    min-height: 38px;
+}
+
+.math-layout .tag {
+    padding: 6px 12px;
+    font-size: 16px;
+}
+
+.solver-item {
+    padding: 12px 18px;
+}
+
+
+/* =====================================================
+   DIAPOSITIVA 5 · ESCENARIO SIN SENSORES
+===================================================== */
+
+.model-formula {
+    padding: 18px 26px;
+}
+
+.model-formula .objective-label {
+    margin-bottom: 10px;
+}
+
+.model-note {
+    margin-top: 14px;
+}
+
+.model-cards {
+    gap: 14px;
+}
+
+.model-cards .card {
+    padding: 16px 22px;
+}
+
+.model-cards p {
+    font-size: 19px;
+    line-height: 1.32;
+}
+
+
+/* =====================================================
+   DIAPOSITIVA 6 · VALIDACIÓN Y RESULTADOS
+===================================================== */
+
+.validation-left {
+    gap: 12px;
+}
+
+.validation-card {
+    padding: 16px 22px;
+    gap: 14px;
+    flex: 1 0 auto;
+}
+
+.validation-card .metric-value {
+    font-size: 39px;
+    margin: 5px 0;
+}
+
+.validation-card .tag {
+    padding: 6px 12px;
+}
+
+.validation-card p {
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+.results-card {
+    padding: 18px 22px;
+}
+
+.results-card table {
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+.results-card th,
+.results-card td {
+    padding: 8px 10px;
+}
+
+.results-card .tag {
+    font-size: 15px;
+    padding: 6px 10px;
+}
+
+.validation-bottom {
+    padding: 13px 22px;
+}
+
+
+/* =====================================================
+   DIAPOSITIVA 7 · DEMOSTRACIÓN WEB
+===================================================== */
+
+.demo-card {
+    padding: 20px 26px;
+}
+
+.demo-card h3 {
+    margin: 10px 0 5px;
+}
+
+.demo-card > p {
+    margin-bottom: 12px;
+}
+
+.mock-window {
+    height: 145px;
+}
+
+.feature-list {
+    margin-top: 10px;
+}
+
+.feature-list li {
+    padding: 8px 0;
+    font-size: 19px;
+}
+
+.demo-link {
+    padding: 14px 28px;
+}
+
+
+/* =====================================================
+   DIAPOSITIVA 8 · EVALUACIÓN ECONÓMICA
+===================================================== */
+
+.economic-layout .card {
+    padding: 18px 22px;
+}
+
+.economic-chart-head {
+    margin: 12px 0 8px;
+}
+
+.economic-row {
+    margin: 11px 0;
+    font-size: 18px;
+}
+
+.stacked-track {
+    height: 27px;
+}
+
+.sensor-summary {
+    padding: 12px 18px;
+    margin-top: 12px;
+}
+
+.sensor-summary strong {
+    font-size: 32px;
+}
+
+.daily-section {
+    margin: 10px 0;
+}
+
+.daily-grid {
+    margin-top: 6px;
+}
+
+.daily-value {
+    padding: 8px 12px;
+}
+
+.daily-value strong {
+    font-size: 26px;
+    margin-top: 3px;
+}
+
+.sensor-bottom .insight {
+    padding: 13px 18px;
+}
+
+.sensor-bottom .insight strong {
+    font-size: 20px;
+}
+
+
+/* =====================================================
+   DIAPOSITIVA 9 · ANÁLISIS DE SENSIBILIDAD
+===================================================== */
+
+.sensitivity-chart {
+    padding: 18px 24px;
+    gap: 8px;
+}
+
+.sensitivity-chart svg {
+    flex: 0 0 auto;
+    height: 265px;
+}
+
+.sensitivity-side {
+    gap: 12px;
+}
+
+.sensitivity-side .card {
+    padding: 17px 22px;
+    flex: 1 0 auto;
+}
+
+.sensitivity-side .metric-value {
+    font-size: 40px;
+    margin: 6px 0;
+}
+
+.sensitivity-side .card p {
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.threshold-result {
+    padding: 12px 16px;
+}
+
+
+/* =====================================================
+   AJUSTE GENERAL DE CUADROS INFORMATIVOS
+===================================================== */
+
+.insight {
+    padding: 14px 20px;
+}
+
+.insight p {
+    font-size: 18px;
+}
+
+
+/* =====================================================
+   ELIMINACIÓN DE ANIMACIONES ILUSTRATIVAS
+===================================================== */
+
+/* Mantener estáticos los grafos de ejemplo */
+
+.cover .route-line,
+.demo-layout .route-line {
+    animation: none !important;
+    stroke-dashoffset: 0;
+}
+
+/* Eliminar los vehículos animados de la portada */
+
+#truck-textile,
+#truck-oil {
+    display: none;
+}
+
+/* Eliminar el movimiento continuo de las flechas */
+
+.flow-arrow {
+    animation: none;
+}
+
+
+/* =====================================================
+   PORTADA · DISEÑO DEFINITIVO
+===================================================== */
+
+/* Distribución general de la portada */
+
+.cover .cover-layout {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    gap: 65px;
+}
+
+/* Centrar el bloque izquierdo */
+
+.cover .cover-layout > div:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Logo más grande y centrado */
+
+.cover .cover-logo {
+    width: 340px;
+    height: 175px;
+    padding: 20px;
+    margin: 0 auto 30px;
+    border-radius: 18px;
+}
+
+.cover .cover-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Título principal */
+
+.cover h1 {
+    font-size: 70px;
+    line-height: 1.08;
+    letter-spacing: -3px;
+    text-align: center;
+}
+
+.cover .eyebrow {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 17px;
+}
+
+/* Descripción */
+
+.cover .cover-description {
+    max-width: 780px;
+    font-size: 24px;
+    line-height: 1.45;
+    text-align: center;
+    margin: 25px auto 15px;
+}
+
+/* Eliminar etiquetas Textil y Aceite */
+
+.cover .tags {
+    display: none !important;
+}
+
+/* Nombres de los autores */
+
+.cover .authors {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 23px;
+}
+
+/* Eliminar indicadores inferiores del grafo */
+
+.cover .cover-metrics {
+    display: none !important;
+}
+
+/* Eliminar texto explicativo del grafo */
+
+.cover .cover-network > p {
+    display: none !important;
+}
+
+/* Panel derecho integrado en el fondo */
+
+.cover .cover-network {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 565px;
+
+    padding: 10px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Eliminar la cuadrícula del fondo del grafo */
+
+.cover #cover-graph > rect[fill="url(#grid-pattern)"] {
+    display: none;
+}
+
+/* Ampliar el grafo */
+
+.cover #cover-graph {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Mantener las rutas completas visibles */
+
+.cover #cover-graph .route-line {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+    stroke-width: 5;
+}
+
+/* Recuperar los puntos que recorren las rutas */
+
+.cover #truck-textile,
+.cover #truck-oil {
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    r: 8px;
+
+    animation: none !important;
+    filter: drop-shadow(0 0 7px rgba(255,255,255,0.7));
+}
+
+/* Animación suave de los nodos principales */
+
+.cover #cover-graph g[stroke="white"] circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: coverNodePulse 3s ease-in-out infinite;
+}
+
+.cover #cover-graph g[stroke="white"] circle:nth-child(2n) {
+    animation-delay: 0.6s;
+}
+
+.cover #cover-graph g[stroke="white"] circle:nth-child(3n) {
+    animation-delay: 1.2s;
+}
+
+@keyframes coverNodePulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.12);
+        opacity: 0.8;
+    }
+}
+
+/* Resplandor suave de las rutas */
+
+.cover #cover-graph .route-line:first-of-type {
+    filter: drop-shadow(0 0 5px rgba(169,193,230,0.35));
+}
+
+.cover #cover-graph .route-line:nth-of-type(2) {
+    filter: drop-shadow(0 0 5px rgba(216,189,118,0.35));
+}
+
+/* Accesibilidad */
+
+@media (prefers-reduced-motion: reduce) {
+    .cover #cover-graph g[stroke="white"] circle {
+        animation: none !important;
+    }
+
+    .cover #truck-textile,
+    .cover #truck-oil {
+        display: none !important;
+    }
+}
+
+/* =====================================================
+   REDISEÑO DE LA DIAPOSITIVA FINAL
+===================================================== */
+
+.slide.final-slide .slide-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.final-slide .closing-headline {
+    font-size: 57px;
+    line-height: 1.12;
+    letter-spacing: -2px;
+    max-width: 1350px;
+    margin: 0 auto;
+}
+
+.final-slide .closing-layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 20px;
+}
+
+/* RESULTADOS PRINCIPALES */
+
+.final-slide .conclusion-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 8px 0 16px;
+}
+
+.final-slide .conclusion-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 18px 26px;
+    text-align: center;
+}
+
+.final-slide .conclusion-card + .conclusion-card {
+    border-left: 1px solid rgba(255,255,255,0.17);
+}
+
+.final-slide .conclusion-card strong {
+    display: block;
+    font-size: 68px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    color: #ffffff;
+}
+
+.final-slide .conclusion-card:last-child strong {
+    color: #d7c18a;
+}
+
+.final-slide .conclusion-card h3 {
+    font-size: 24px;
+    margin-bottom: 10px;
+    color: #ffffff;
+}
+
+.final-slide .conclusion-card p {
+    font-size: 19px;
+    line-height: 1.4;
+    color: #cbd8eb;
+    max-width: 360px;
+    margin: 0 auto;
+}
+
+/* SECCIÓN DE ESCALABILIDAD */
+
+.final-slide .scale-section {
+    background: transparent;
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.20);
+    border-radius: 0;
+    padding: 25px 0 0;
+}
+
+.final-slide .scale-top {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 28px;
+}
+
+.final-slide .scale-top h3 {
+    font-size: 31px;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.final-slide .scale-subtitle {
+    font-size: 19px;
+    color: #bfcee4;
+    line-height: 1.4;
+}
+
+/* TARJETAS DE BASES Y CONTENEDORES */
+
+.final-slide .scale-numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.final-slide .scale-stat {
+    padding: 20px 24px;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.23);
+    border-radius: 15px;
+    text-align: center;
+}
+
+.final-slide .scale-stat-label {
+    display: block;
+    color: #c4d2e7;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.final-slide .scale-stat strong {
+    display: block;
+    font-size: 42px;
+    line-height: 1.2;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.final-slide .scale-stat strong span {
+    display: inline;
+    font-size: inherit;
+    color: #a9bddb;
+    margin: 0 6px;
+}
+
+/* FLUJO DE IMPLANTACIÓN */
+
+.final-slide .scale-flow {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) 24px
+        minmax(0, 1fr) 24px
+        minmax(0, 1fr) 24px
+        minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+}
+
+.final-slide .scale-node {
+    background: transparent;
+    border: none;
+    padding: 8px 12px;
+    text-align: center;
+}
+
+.final-slide .scale-icon {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    background: rgba(255,255,255,0.09);
+    border-radius: 14px;
+    color: #c6d6ee;
+}
+
+.final-slide .scale-icon svg {
+    width: 28px;
+    height: 28px;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+
+.final-slide .scale-node strong {
+    display: block;
+    font-size: 22px;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.final-slide .scale-node p {
+    font-size: 17px;
+    line-height: 1.4;
+    color: #c4d2e7;
+}
+
+.final-slide .scale-flow .arrow {
+    font-size: 28px;
+    color: #a9bddb;
+    text-align: center;
+}
+
+.final-slide .scale-disclaimer {
+    color: #aebed6;
+    font-size: 14px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* CIERRE */
+
+.final-slide .closing-thanks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 5px;
+    text-align: center;
+}
+
+.final-slide .closing-thanks strong {
+    font-size: 42px;
+    letter-spacing: -1px;
+    color: #ffffff;
+}
+
+.final-slide .closing-thanks .closing-question {
+    display: block;
+    font-size: 20px;
+    color: #bdcce4;
+}
+
+.final-slide .closing-thanks .closing-authors {
+    display: block;
+    font-size: 16px;
+    color: #bdcce4;
+    margin-top: 4px;
+}
+
+/* ANIMACIÓN DE ENTRADA */
+
+@keyframes finalEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.final-slide.active .conclusion-card {
+    animation: finalEntrance 0.65s ease both;
+}
+
+.final-slide.active .conclusion-card:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.final-slide.active .conclusion-card:nth-child(3) {
+    animation-delay: 0.30s;
+}
+
+.final-slide.active .scale-section {
+    animation: finalEntrance 0.65s ease 0.40s both;
+}
+
+.final-slide.active .closing-thanks {
+    animation: finalEntrance 0.65s ease 0.55s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .final-slide.active .conclusion-card,
+    .final-slide.active .scale-section,
+    .final-slide.active .closing-thanks {
+        animation: none;
+    }
+}
+
 </style>
 </head>
 
@@ -4305,31 +5139,32 @@ tr.highlight {
      VÍCTOR
 ===================================================== -->
 
-<section class="slide dark"
-         data-title="Escalabilidad y conclusiones"
+<!-- ====================================================
+     DIAPOSITIVA 10
+     CONCLUSIONES Y ESCALABILIDAD
+===================================================== -->
+
+<section class="slide dark final-slide"
+         data-title="Conclusiones y escalabilidad"
          data-speaker="Víctor"
          data-time="40 segundos">
 
     <header class="slide-header">
 
-        <span class="eyebrow">
-            09 · Conclusiones y escalabilidad
-        </span>
-
         <h2 class="closing-headline">
-
             El valor está en decidir
             <span>mejor cuándo recoger.</span>
-
         </h2>
 
     </header>
 
     <div class="slide-content closing-layout">
 
+        <!-- RESULTADOS PRINCIPALES -->
+
         <div class="conclusion-metrics">
 
-            <article class="conclusion-card reveal">
+            <article class="conclusion-card">
 
                 <strong>≈6.000 €</strong>
 
@@ -4342,8 +5177,7 @@ tr.highlight {
 
             </article>
 
-            <article class="conclusion-card reveal"
-                     style="--delay: 0.12s">
+            <article class="conclusion-card">
 
                 <strong>−82,6 %</strong>
 
@@ -4356,58 +5190,63 @@ tr.highlight {
 
             </article>
 
-            <article class="conclusion-card reveal"
-                     style="--delay: 0.24s">
+            <article class="conclusion-card">
 
                 <strong>8 / 90</strong>
 
                 <h3>Sensores selectivos</h3>
 
                 <p>
-                    Mejor servicio con un coste prácticamente
-                    igual al de no instalar sensores.
+                    Mejor servicio con un coste
+                    prácticamente igual al de no sensorizar.
                 </p>
 
             </article>
 
         </div>
 
-        <div class="scale-section reveal"
-             style="--delay: 0.35s">
+        <!-- ESCALABILIDAD -->
+
+        <div class="scale-section">
 
             <div class="scale-top">
 
                 <div>
 
                     <h3>
-                        Del prototipo a toda la organización
+                        De Jerez a toda la organización
                     </h3>
 
-                    <p style="color: #c4d2e7;
-                              margin-top: 8px;
-                              font-size: 17px;">
-
-                        Propuesta de implantación en la red real.
-
+                    <p class="scale-subtitle">
+                        Propuesta de implantación
+                        en la red logística real de Madre Coraje.
                     </p>
 
                 </div>
 
                 <div class="scale-numbers">
 
-                    <div>
+                    <div class="scale-stat">
 
-                        <strong>1 → 20</strong>
+                        <span class="scale-stat-label">
+                            Bases logísticas
+                        </span>
 
-                        <span>Bases logísticas</span>
+                        <strong>
+                            1 <span>→</span> 20
+                        </strong>
 
                     </div>
 
-                    <div>
+                    <div class="scale-stat">
 
-                        <strong>90 → 1.512</strong>
+                        <span class="scale-stat-label">
+                            Contenedores
+                        </span>
 
-                        <span>Contenedores</span>
+                        <strong>
+                            90 <span>→</span> 1.512
+                        </strong>
 
                     </div>
 
@@ -4415,24 +5254,64 @@ tr.highlight {
 
             </div>
 
+            <!-- PROCESO DE AMPLIACIÓN -->
+
             <div class="scale-flow">
+
+                <!-- DATOS -->
 
                 <div class="scale-node">
 
-                    <strong>01 · Datos</strong>
+                    <div class="scale-icon">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <ellipse cx="12" cy="5"
+                                     rx="8" ry="3"/>
+
+                            <path d="M4 5v14
+                                     c0 1.7 3.6 3 8 3
+                                     s8-1.3 8-3V5"/>
+
+                            <path d="M4 12
+                                     c0 1.7 3.6 3 8 3
+                                     s8-1.3 8-3"/>
+
+                        </svg>
+
+                    </div>
+
+                    <strong>Datos</strong>
 
                     <p>
-                        Base de datos centralizada,
+                        Base centralizada,
                         histórico y sensores.
                     </p>
 
                 </div>
 
-                <div class="arrow flow-arrow">→</div>
+                <div class="arrow">→</div>
+
+                <!-- PREDICCIÓN -->
 
                 <div class="scale-node">
 
-                    <strong>02 · Predicción</strong>
+                    <div class="scale-icon">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <path d="M3 3v18h18"/>
+
+                            <polyline
+                                points="6,16 11,10 15,13 21,5"/>
+
+                            <path d="M16 5h5v5"/>
+
+                        </svg>
+
+                    </div>
+
+                    <strong>Predicción</strong>
 
                     <p>
                         Modelo jerárquico
@@ -4441,11 +5320,29 @@ tr.highlight {
 
                 </div>
 
-                <div class="arrow flow-arrow">→</div>
+                <div class="arrow">→</div>
+
+                <!-- OPTIMIZACIÓN -->
 
                 <div class="scale-node">
 
-                    <strong>03 · Optimización</strong>
+                    <div class="scale-icon">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <circle cx="5" cy="5" r="3"/>
+
+                            <circle cx="19" cy="19" r="3"/>
+
+                            <path d="M8 5h8
+                                     a4 4 0 0 1 0 8H8
+                                     a3 3 0 0 0 0 6h8"/>
+
+                        </svg>
+
+                    </div>
+
+                    <strong>Optimización</strong>
 
                     <p>
                         VRP en paralelo por nave
@@ -4454,11 +5351,29 @@ tr.highlight {
 
                 </div>
 
-                <div class="arrow flow-arrow">→</div>
+                <div class="arrow">→</div>
+
+                <!-- OPERACIONES -->
 
                 <div class="scale-node">
 
-                    <strong>04 · Operaciones</strong>
+                    <div class="scale-icon">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <rect x="6" y="2"
+                                  width="12" height="20"
+                                  rx="3"/>
+
+                            <path d="M10 5h4"/>
+
+                            <path d="M10 19h4"/>
+
+                        </svg>
+
+                    </div>
+
+                    <strong>Operaciones</strong>
 
                     <p>
                         Plataforma central y
@@ -4469,22 +5384,24 @@ tr.highlight {
 
             </div>
 
-            <p style="font-size: 14px;
-                      color: #b9c9e2;
-                      margin-top: 17px;">
-
-                Propuesta de ampliación: no se ha ejecutado
-                una simulación sobre los 1.512 contenedores reales.
-
+            <p class="scale-disclaimer">
+                Propuesta de ampliación: pendiente de validación
+                sobre los 1.512 contenedores reales.
             </p>
 
         </div>
 
+        <!-- CIERRE DE LA PRESENTACIÓN -->
+
         <div class="closing-thanks">
 
-            <strong>Gracias · ¿Preguntas?</strong>
+            <strong>Muchas gracias.</strong>
 
-            <span>
+            <span class="closing-question">
+                ¿Preguntas?
+            </span>
+
+            <span class="closing-authors">
                 Lucía Cantos · Víctor Valdivia
             </span>
 
@@ -4495,17 +5412,10 @@ tr.highlight {
     <footer class="slide-footer">
 
         <span>
-
-            Madre Coraje · Resultados medios
-            de cinco simulaciones
-
+            Madre Coraje · Resultados medios de cinco simulaciones
         </span>
 
         <div class="footer-right">
-
-            <span class="speaker">
-                Víctor Valdivia
-            </span>
 
             <span class="slide-number"></span>
 
