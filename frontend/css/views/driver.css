@@ -1,0 +1,383 @@
+/* ==========================================================
+   views/driver.css · Vista del conductor («Mi jornada»)
+========================================================== */
+
+/* ==========================================================
+   CABECERA: VEHÍCULO Y HORARIO
+========================================================== */
+
+.driver-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-6);
+    overflow: hidden;
+    color: #ffffff;
+    background: linear-gradient(120deg, var(--brand-900) 0%, var(--brand-700) 70%, var(--brand-600) 100%);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+/* Motivo del logotipo como marca de agua */
+.driver-hero::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    top: -30px;
+    width: 180px;
+    height: 180px;
+    background: url("../../assets/logo-icono.png") center / contain no-repeat;
+    filter: brightness(0) invert(1);
+    opacity: 0.06;
+    pointer-events: none;
+}
+
+.driver-hero-main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.driver-vehicle-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-lg);
+}
+
+.driver-vehicle-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.driver-hero-eyebrow {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--brand-200);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.driver-hero h2 {
+    color: #ffffff;
+    font-size: var(--text-2xl);
+    font-weight: 800;
+}
+
+.driver-hero p {
+    color: var(--brand-200);
+    font-size: var(--text-xs);
+}
+
+.driver-plan-label {
+    display: inline-block;
+    margin-top: var(--space-2);
+    padding: 2px var(--space-2);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-2xs);
+}
+
+.driver-plan-label:empty {
+    display: none;
+}
+
+.driver-shift {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-3) var(--space-5);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-md);
+}
+
+.driver-shift small {
+    display: block;
+    color: var(--brand-200);
+    font-size: var(--text-2xs);
+}
+
+.driver-shift strong {
+    display: block;
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-size: var(--text-3xl);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+.driver-shift > svg {
+    width: 18px;
+    height: 18px;
+    color: var(--brand-300);
+}
+
+
+/* ==========================================================
+   INDICADORES
+========================================================== */
+
+.driver-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+
+/* ==========================================================
+   RECORRIDO: ITINERARIO + MAPA
+========================================================== */
+
+#view-routes .driver-operations-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#view-routes .driver-operations-grid > .operations-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.driver-route-workspace {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.8fr);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.driver-itinerary {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 580px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+}
+
+.driver-itinerary > header {
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.driver-itinerary h3 {
+    font-size: var(--text-md);
+    font-weight: 700;
+}
+
+.driver-itinerary p {
+    margin-top: 2px;
+    color: var(--text-secondary);
+    font-size: var(--text-2xs);
+}
+
+#driver-itinerary-list {
+    min-height: 0;
+    padding: var(--space-4);
+    overflow: auto;
+}
+
+.itinerary-trip {
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.itinerary-trip:last-child {
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+.itinerary-trip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-left: var(--space-2);
+    border-left: 3px solid var(--trip-accent);
+    font-size: var(--text-sm);
+}
+
+.itinerary-trip-header span {
+    color: var(--text-secondary);
+    font-size: var(--text-2xs);
+}
+
+.itinerary-capacity {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 6px;
+    color: var(--text-secondary);
+    font-size: var(--text-2xs);
+}
+
+.itinerary-stops {
+    list-style: none;
+    padding-top: var(--space-3);
+}
+
+.itinerary-stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+}
+
+.itinerary-stop:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 38px;
+    bottom: -8px;
+    border-left: 2px dotted var(--border-strong);
+}
+
+.itinerary-number {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    color: #ffffff;
+    background: var(--trip-accent);
+    border-radius: 50%;
+    font-size: var(--text-2xs);
+    font-weight: 700;
+}
+
+.itinerary-number svg {
+    width: 15px;
+    height: 15px;
+}
+
+.itinerary-base .itinerary-number {
+    background: var(--brand-900);
+    border-radius: var(--radius-sm);
+}
+
+.itinerary-stop strong {
+    display: block;
+    font-size: var(--text-sm);
+}
+
+.itinerary-stop small {
+    display: block;
+    color: var(--text-secondary);
+    font-size: var(--text-2xs);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.itinerary-stop time {
+    color: var(--brand-800);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.itinerary-stop .itinerary-warning {
+    color: var(--warning);
+}
+
+.driver-map-area {
+    min-width: 0;
+    background: var(--surface-muted);
+}
+
+#view-routes #driver-map {
+    height: 580px;
+    border: 0;
+    border-radius: 0;
+}
+
+.driver-map-area .map-legend,
+.driver-map-area .route-legend {
+    padding: var(--space-2) var(--space-4);
+}
+
+.driver-document-description {
+    margin-bottom: var(--space-4);
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    line-height: 1.7;
+}
+
+#driver-alerts {
+    max-height: 480px;
+}
+
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 1050px) {
+    .driver-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .driver-route-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .driver-itinerary {
+        height: 360px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    #view-routes #driver-map {
+        height: 460px;
+    }
+}
+
+@media (max-width: 860px) {
+    .driver-shift {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 650px) {
+    #view-routes .driver-operations-grid > .operations-side {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #view-routes #driver-map {
+        height: 380px;
+    }
+}
+
+@media (max-width: 560px) {
+    .driver-hero {
+        padding: var(--space-4);
+    }
+
+    .driver-vehicle-icon {
+        width: 46px;
+        height: 46px;
+    }
+
+    .driver-hero h2 {
+        font-size: var(--text-xl);
+    }
+
+    .driver-shift strong {
+        font-size: var(--text-2xl);
+    }
+}

@@ -1,0 +1,36 @@
+/* ==========================================================
+   views/sheet.css · Hoja de ruta del conductor (pantalla)
+   La versión impresa está en print.css
+========================================================== */
+
+.route-document {
+    min-width: 0;
+}
+
+.print-brand {
+    display: none;
+}
+
+.sheet-instructions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.sheet-instructions:empty {
+    display: none;
+}
+
+#sheet-trip-overview {
+    margin-bottom: var(--space-5);
+}
+
+#view-sheet .table-wrapper {
+    margin-top: var(--space-4);
+}
+
+#view-sheet .data-table th,
+#view-sheet .data-table td {
+    padding: var(--space-3) var(--space-4);
+}

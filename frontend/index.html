@@ -9,7 +9,7 @@
 
     <title>Madre Coraje | Gestión Logística</title>
     <link rel="icon" type="image/png"
-      href="assets/logo-madre-coraje.png">
+      href="assets/logo-icono.png">
 
     <!-- Tipografías -->
     <!-- Copia local: la app funciona sin conexión -->
@@ -18,12 +18,22 @@
     <!-- Leaflet -->
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 
-    <!-- Estilos propios -->
-    <link rel="stylesheet" href="css/styles.css">
+    <!-- Estilos propios: variables, base, estructura, componentes y vistas -->
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/views/operations.css">
+    <link rel="stylesheet" href="css/views/driver.css">
+    <link rel="stylesheet" href="css/views/sheet.css">
+    <link rel="stylesheet" href="css/views/economics.css">
+    <link rel="stylesheet" href="css/print.css">
 
 </head>
 
 <body data-profile="delegada">
+
+    <a class="skip-link" href="#main">Saltar al contenido</a>
 
     <div class="app-layout">
 
@@ -31,74 +41,42 @@
              01. MENÚ LATERAL
         ========================================== -->
 
-        <aside class="sidebar" id="sidebar">
+        <aside class="sidebar" id="sidebar" aria-label="Menú principal">
 
             <div class="brand">
-
-                <div class="brand-icon">
-                    <img
-                        src="assets/logo-madre-coraje.png"
-                        alt="Madre Coraje"
-                        class="brand-logo"
-                    >
-                </div>
-
-                <div class="brand-text">
-                    <h2>Madre Coraje</h2>
-                    <span>Logística inteligente</span>
-                </div>
-
+                <img src="assets/logo-madre-coraje.png"
+                     alt="Madre Coraje"
+                     class="brand-logo">
+                <img src="assets/logo-icono.png"
+                     alt=""
+                     aria-hidden="true"
+                     class="brand-mark">
+                <span class="brand-product">Logística de recogida</span>
             </div>
 
-            <div class="workspace">
-
-                <i data-lucide="warehouse"></i>
-
-                <div>
-                    <small>Delegación</small>
-                    <strong>Jerez de la Frontera</strong>
-                </div>
-
-            </div>
-
-            <!-- Perfil activo -->
-
-            <div class="sidebar-profile">
-
-                <div class="sidebar-profile-icon"
-                     id="sidebar-profile-icon">
-                    <i data-lucide="user-round"></i>
-                </div>
-
-                <div class="sidebar-profile-text">
-                    <small>Perfil activo</small>
-                    <strong id="sidebar-profile-name">Delegada</strong>
-                    <span id="sidebar-profile-description">
-                        Gestión y supervisión
-                    </span>
-                </div>
-
-            </div>
-
-            <!-- Navegación dinámica según perfil -->
-
+            <!-- Vistas de cada perfil (las genera app.js) -->
             <nav class="navigation"
                  id="profile-navigation"
                  aria-label="Navegación principal">
             </nav>
 
-            <div class="sidebar-footer">
+            <div class="sidebar-bottom">
 
-                <div class="project-status">
-                    <span class="status-dot"></span>
-                    Caso de simulación
+                <div class="workspace">
+                    <i data-lucide="map-pin"></i>
+                    <div>
+                        <small>Delegación</small>
+                        <strong>Jerez de la Frontera</strong>
+                    </div>
                 </div>
 
-                <span>Madre Coraje · 2026</span>
-
-                <small>
-                    Optimización de la recogida de residuos
-                </small>
+                <div class="sidebar-footer">
+                    <span class="project-status">
+                        <span class="status-dot"></span>
+                        Caso de simulación · 2026
+                    </span>
+                    <small>Optimización de la recogida de textil y aceite</small>
+                </div>
 
             </div>
 
@@ -109,7 +87,7 @@
              02. CONTENIDO PRINCIPAL
         ========================================== -->
 
-        <main class="main-content">
+        <main class="main-content" id="main" tabindex="-1">
 
             <!-- Barra superior -->
 
@@ -120,23 +98,16 @@
                     <button type="button"
                             class="icon-button"
                             id="toggle-sidebar"
+                            aria-controls="sidebar"
                             aria-label="Abrir o cerrar menú">
-                        <i data-lucide="menu"></i>
+                        <i data-lucide="panel-left"></i>
                     </button>
 
-                    <span class="breadcrumb">
-
-                        <span id="breadcrumb-profile">
-                            Delegada
-                        </span>
-
+                    <nav class="breadcrumb" aria-label="Ubicación">
+                        <span id="breadcrumb-profile">Delegada</span>
                         <i data-lucide="chevron-right"></i>
-
-                        <strong id="breadcrumb-current">
-                            Supervisión operativa
-                        </strong>
-
-                    </span>
+                        <strong id="breadcrumb-current">Supervisión operativa</strong>
+                    </nav>
 
                 </div>
 
@@ -144,31 +115,29 @@
 
                     <div class="date-display">
                         <i data-lucide="calendar-days"></i>
-                        23 noviembre 2026
+                        <span>Lunes, 23 nov 2026</span>
                     </div>
 
-                    <!-- Selector de perfil -->
-
-                    <div class="profile-switch">
-
-                        <div class="profile-switch-icon"
-                             id="topbar-profile-icon">
+                    <!-- Perfil: qué ve la delegada y qué ve el conductor -->
+                    <div class="role-switch"
+                         id="role-switch"
+                         role="radiogroup"
+                         aria-label="Ver la aplicación como">
+                        <button type="button"
+                                role="radio"
+                                aria-checked="true"
+                                data-profile="delegada">
                             <i data-lucide="user-round"></i>
-                        </div>
-
-                        <div class="profile-switch-content">
-
-                            <label for="profile-select">
-                                Visualizar como
-                            </label>
-
-                            <select id="profile-select">
-                                <option value="delegada">Delegada</option>
-                                <option value="conductor">Conductor</option>
-                            </select>
-
-                        </div>
-
+                            <span>Delegada</span>
+                        </button>
+                        <button type="button"
+                                role="radio"
+                                aria-checked="false"
+                                tabindex="-1"
+                                data-profile="conductor">
+                            <i data-lucide="truck"></i>
+                            <span>Conductor</span>
+                        </button>
                     </div>
 
                 </div>
@@ -182,19 +151,17 @@
 
                 <section class="page-heading">
 
-                    <div>
+                    <div class="page-heading-main">
 
-                        <span class="eyebrow" id="page-eyebrow">
-                            GESTIÓN Y SUPERVISIÓN
-                        </span>
+                        <div class="page-icon" id="page-icon" aria-hidden="true">
+                            <i data-lucide="layout-dashboard"></i>
+                        </div>
 
-                        <h1 id="page-title">
-                            Supervisión operativa
-                        </h1>
-
-                        <p id="page-description">
-                            Estado de la red y planificación diaria.
-                        </p>
+                        <div>
+                            <span class="eyebrow" id="page-eyebrow">GESTIÓN Y SUPERVISIÓN</span>
+                            <h1 id="page-title">Supervisión operativa</h1>
+                            <p id="page-description">Estado de la red y planificación diaria.</p>
+                        </div>
 
                     </div>
 
@@ -227,51 +194,35 @@
                      03. FILTROS DE SIMULACIÓN
                 ====================================== -->
 
-                <section class="filter-panel"
-                         id="global-filters">
+                <section class="filter-bar"
+                         id="global-filters"
+                         aria-label="Filtros de la simulación">
 
-                    <div class="filter-group"
+                    <div class="filter-pill"
                          id="scenario-filter">
-
-                        <label for="scenario-select">
-                            <i data-lucide="layers"></i>
-                            Escenario de recogida
-                        </label>
-
+                        <i data-lucide="layers"></i>
+                        <label for="scenario-select">Escenario</label>
                         <select id="scenario-select">
-                            <option value="1">
-                                Escenario 1 · Con sensores
-                            </option>
-                            <option value="2">
-                                Escenario 2 · Sin sensores
-                            </option>
+                            <option value="1">Con sensores</option>
+                            <option value="2">Sin sensores (estimación)</option>
                         </select>
-
                     </div>
 
-                    <div class="filter-group"
+                    <div class="filter-pill"
                          id="waste-filter">
-
-                        <label for="waste-select"
-                               id="waste-label">
-                            <i data-lucide="recycle"></i>
-                            Tipo de residuo
-                        </label>
-
+                        <i data-lucide="recycle"></i>
+                        <label for="waste-select" id="waste-label">Residuo</label>
                         <select id="waste-select">
                             <option value="TEX">Textil</option>
                             <option value="ACE">Aceite</option>
                         </select>
-
                     </div>
 
                     <div class="filter-status"
                          id="data-status"
                          role="status">
-
                         <span class="status-dot"></span>
                         Pendiente de cargar datos
-
                     </div>
 
                 </section>
@@ -279,14 +230,11 @@
                 <div class="simulation-note"
                      id="simulation-note"
                      hidden>
-
                     <i data-lucide="info"></i>
-
                     <span>
                         Los selectores permiten demostrar los distintos
                         planes de recogida calculados para esta jornada.
                     </span>
-
                 </div>
 
 

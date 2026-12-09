@@ -1,0 +1,103 @@
+/* ==========================================================
+   print.css · Impresión de la hoja de ruta
+========================================================== */
+
+@media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    body {
+        background: #ffffff;
+        color: #000000;
+    }
+
+    .app-layout {
+        display: block;
+    }
+
+    .sidebar,
+    .topbar,
+    .page-heading,
+    .filter-bar,
+    .simulation-note,
+    .main-footer,
+    .trip-toolbar,
+    .heading-actions,
+    .map-container,
+    .primary-button,
+    .secondary-button,
+    .skip-link {
+        display: none !important;
+    }
+
+    body.printing-route .view {
+        display: none !important;
+    }
+
+    body.printing-route #view-sheet {
+        display: block !important;
+    }
+
+    .print-brand {
+        display: block;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--brand-700);
+        color: var(--brand-700);
+        font-family: var(--font-heading);
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .page-content {
+        max-width: none;
+        padding: 0;
+    }
+
+    .panel {
+        margin-bottom: 20px;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+    }
+
+    .trip-overview,
+    .sheet-instructions {
+        break-inside: avoid;
+    }
+
+    .table-wrapper {
+        overflow: visible;
+        border: none;
+    }
+
+    .data-table {
+        font-size: 10px;
+    }
+
+    .data-table thead {
+        display: table-header-group;
+    }
+
+    .data-table thead th {
+        position: static;
+    }
+
+    #view-sheet .data-table td,
+    #view-sheet .data-table th {
+        padding: 8px;
+        white-space: normal;
+    }
+
+    .data-table tr {
+        break-inside: avoid;
+    }
+}

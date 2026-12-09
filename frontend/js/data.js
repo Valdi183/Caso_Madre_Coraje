@@ -43,25 +43,25 @@ const DataService = (() => {
             {
                 nombre: "Bajo",
                 max: 50,
-                color: "#29966d",
+                color: "#2f9e68",
                 clase: "low"
             },
             {
                 nombre: "Moderado",
                 max: 75,
-                color: "#e9bf36",
+                color: "#e5b82a",
                 clase: "medium"
             },
             {
                 nombre: "Alto",
                 max: 90,
-                color: "#ee913a",
+                color: "#ec8530",
                 clase: "high"
             },
             {
                 nombre: "Crítico",
                 max: Infinity,
-                color: "#dc4545",
+                color: "#d63c3c",
                 clase: "critical"
             }
         ],
@@ -601,7 +601,7 @@ const DataService = (() => {
 
             return {
                 nombre: "Sin dato válido",
-                color: "#94a39c",
+                color: "#9aa6b6",
                 clase: "unknown"
             };
         }
@@ -620,7 +620,7 @@ const DataService = (() => {
 
             {
                 nombre: "Sin dato válido",
-                color: "#94a39c",
+                color: "#9aa6b6",
                 clase: "unknown"
             }
 

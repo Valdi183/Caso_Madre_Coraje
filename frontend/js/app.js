@@ -280,59 +280,39 @@ const App = (() => {
 
     function renderProfileNavigation() {
 
-        const profile = profiles[state.profile];
-
+        // Se muestran las vistas de los dos perfiles: así queda claro
+        // qué ve la delegada y qué ve el conductor, y se puede saltar
+        // de uno a otro desde el menú.
         setHTML(
-
             "profile-navigation",
-
-            profile.navigation.map(group => `
-
-                <span class="nav-label">
-
-                    ${group.label}
-
-                </span>
-
-                ${group.items.map(view => `
-
-                    <button type="button"
-
-                            class="nav-item ${
-                                state.view === view
-                                    ? "active"
-                                    : ""
-                            }"
-
-                            data-view="${view}"
-
-                            title="${views[view].title}"
-
-                            aria-label="${views[view].title}"
-
-                            ${state.view === view
-                                ? 'aria-current="page"'
-                                : ""}>
-
-                        <i data-lucide="${views[view].icon}"></i>
-
-                        <span>
-
-                            ${views[view].title}
-
-                        </span>
-
-                    </button>
-
-                `).join("")}
-
+            Object.entries(profiles).map(([key, profile]) => `
+                <div class="nav-group ${key === state.profile ? "is-current" : ""}"
+                     role="group"
+                     aria-label="${profile.name}">
+                    <span class="nav-label">
+                        <i data-lucide="${profile.icon}"></i>
+                        <span>${profile.name}</span>
+                    </span>
+                    ${profile.views.map(view => {
+                        const active = key === state.profile && state.view === view;
+                        return `
+                        <button type="button"
+                                class="nav-item ${active ? "active" : ""}"
+                                data-profile="${key}"
+                                data-view="${view}"
+                                title="${views[view].title}"
+                                ${active ? 'aria-current="page"' : ""}>
+                            <i data-lucide="${views[view].icon}"></i>
+                            <span>${views[view].title}</span>
+                        </button>`;
+                    }).join("")}
+                </div>
             `).join("")
-
         );
     }
 
 
-    function changeProfile(profileName) {
+    function changeProfile(profileName, view) {
 
         if (!profiles[profileName]) {
             return;
@@ -340,64 +320,26 @@ const App = (() => {
 
         const profile = profiles[profileName];
 
-        state.profile = profileName;
+        if (state.profile !== profileName) {
+            state.trip = "all";
+        }
 
-        state.trip = "all";
+        state.profile = profileName;
 
         document.body.dataset.profile = profileName;
 
-        $("profile-select").value = profileName;
+        document.querySelectorAll("#role-switch [data-profile]")
+            .forEach(button => {
+                const selected = button.dataset.profile === profileName;
+                button.setAttribute("aria-checked", String(selected));
+                button.tabIndex = selected ? 0 : -1;
+            });
 
-        setText(
+        setText("breadcrumb-profile", profile.name);
 
-            "sidebar-profile-name",
+        setText("page-eyebrow", profile.eyebrow);
 
-            profile.name
-
-        );
-
-        setText(
-
-            "sidebar-profile-description",
-
-            profile.description
-
-        );
-
-        setText(
-
-            "breadcrumb-profile",
-
-            profile.name
-
-        );
-
-        setText(
-
-            "page-eyebrow",
-
-            profile.eyebrow
-
-        );
-
-        setHTML(
-
-            "sidebar-profile-icon",
-
-            `<i data-lucide="${profile.icon}"></i>`
-
-        );
-
-        setHTML(
-
-            "topbar-profile-icon",
-
-            `<i data-lucide="${profile.icon}"></i>`
-
-        );
-
-        navigate(profile.defaultView);
-
+        navigate(view || profile.defaultView);
     }
 
 
@@ -440,6 +382,14 @@ const App = (() => {
             "page-title",
 
             views[view].title
+
+        );
+
+        setHTML(
+
+            "page-icon",
+
+            `<i data-lucide="${views[view].icon}"></i>`
 
         );
 
@@ -2470,15 +2420,24 @@ const App = (() => {
 
     function bindEvents() {
 
-        // Cambio de perfil.
+        // Cambio de perfil (control segmentado, también con las flechas).
 
-        $("profile-select").addEventListener(
+        const roleSwitch = $("role-switch");
 
-            "change",
+        roleSwitch.addEventListener("click", event => {
+            const button = event.target.closest("[data-profile]");
+            if (button) changeProfile(button.dataset.profile);
+        });
 
-            event => changeProfile(event.target.value)
-
-        );
+        roleSwitch.addEventListener("keydown", event => {
+            if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+            event.preventDefault();
+            const keys = Object.keys(profiles);
+            const step = event.key === "ArrowRight" ? 1 : -1;
+            const next = keys[(keys.indexOf(state.profile) + step + keys.length) % keys.length];
+            changeProfile(next);
+            roleSwitch.querySelector(`[data-profile="${next}"]`)?.focus();
+        });
 
 
         // Cambio de escenario.
@@ -2533,7 +2492,11 @@ const App = (() => {
 
                 if (!button) return;
 
-                navigate(button.dataset.view);
+                if (button.dataset.profile && button.dataset.profile !== state.profile) {
+                    changeProfile(button.dataset.profile, button.dataset.view);
+                } else {
+                    navigate(button.dataset.view);
+                }
 
             }
 
@@ -2722,11 +2685,7 @@ const App = (() => {
 
         bindEvents();
 
-        changeProfile(
-
-            $("profile-select").value
-
-        );
+        changeProfile(state.profile);
 
         await refreshData();
 

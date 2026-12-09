@@ -1,0 +1,149 @@
+/* ==========================================================
+   MADRE CORAJE | Gestión logística
+   tokens.css · Variables de diseño (colores, tipografía, medidas)
+
+   Todo el resto de hojas usa estas variables: para cambiar la
+   identidad visual basta con tocar este fichero.
+========================================================== */
+
+:root {
+
+    /* ---------- Marca (azul del logotipo: #084284) ---------- */
+    --brand-950: #06203f;
+    --brand-900: #0a2c55;
+    --brand-800: #0b376b;
+    --brand-700: #084284;
+    --brand-600: #1557a3;
+    --brand-500: #2f6fbd;
+    --brand-400: #5b8fd0;
+    --brand-300: #9ab9e4;
+    --brand-200: #c6d9f2;
+    --brand-100: #e2ecf9;
+    --brand-50:  #f1f6fd;
+
+    /* ---------- Neutros (fríos, a juego con el azul) ---------- */
+    --gray-950: #101b2b;
+    --gray-900: #16243a;
+    --gray-800: #26364d;
+    --gray-700: #3b4a60;
+    --gray-600: #56657b;
+    --gray-500: #637289;   /* mínimo para texto pequeño (AA sobre blanco) */
+    --gray-400: #8d9aad;
+    --gray-300: #c3ccd8;
+    --gray-200: #dde3ec;
+    --gray-150: #e7ecf2;
+    --gray-100: #eff3f7;
+    --gray-50:  #f6f8fb;
+
+    /* ---------- Semánticos ---------- */
+    --primary: var(--brand-700);
+    --primary-hover: var(--brand-800);
+    --primary-soft: var(--brand-100);
+    --primary-tint: var(--brand-50);
+
+    --background: #f3f6fa;
+    --surface: #ffffff;
+    --surface-muted: var(--gray-50);
+    --surface-sunken: var(--gray-100);
+
+    --text: var(--gray-900);
+    --text-secondary: var(--gray-600);
+    --text-muted: var(--gray-500);
+    --text-on-brand: #ffffff;
+
+    --border: var(--gray-200);
+    --border-subtle: var(--gray-150);
+    --border-strong: var(--gray-300);
+
+    /* Estados */
+    --success: #1f7a4d;
+    --success-soft: #e4f4ea;
+    --success-line: #bfe3cc;
+    --warning: #8a5d00;
+    --warning-soft: #fff4d6;
+    --warning-line: #f1d998;
+    --danger: #b42e2e;
+    --danger-soft: #fde8e8;
+    --danger-line: #f3c4c4;
+    --info: var(--brand-600);
+    --info-soft: var(--brand-100);
+    --info-line: var(--brand-200);
+
+    /* Nivel de llenado (verde < 50, amarillo 50–75, naranja 75–90, rojo ≥ 90) */
+    --level-low: #2f9e68;
+    --level-medium: #e5b82a;
+    --level-high: #ec8530;
+    --level-critical: #d63c3c;
+    --level-unknown: #9aa6b6;
+
+    /* Paleta de datos (gráficos y políticas) */
+    --data-1: var(--brand-700);
+    --data-2: #4f9fd1;
+    --data-3: #2a9d8f;
+    --data-4: #e0a93b;
+    --data-5: #8a7cc4;
+    --data-6: #9aa6b6;
+
+    /* Compatibilidad con los nombres antiguos */
+    --primary-dark: var(--primary-hover);
+    --primary-light: var(--primary-soft);
+    --sidebar-bg: var(--brand-900);
+    --blue: var(--brand-600);
+    --purple: #6f5fb3;
+    --cyan: #23849a;
+    --orange: #c46a1c;
+
+    /* ---------- Tipografía ---------- */
+    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-heading: "Manrope", "DM Sans", system-ui, sans-serif;
+
+    --text-2xs: 11px;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-md: 14px;
+    --text-lg: 16px;
+    --text-xl: 18px;
+    --text-2xl: 22px;
+    --text-3xl: 28px;
+    --text-display: clamp(26px, 2.4vw, 34px);
+
+    --leading-tight: 1.25;
+    --leading-normal: 1.55;
+
+    /* ---------- Espaciado (múltiplos de 4) ---------- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+
+    /* ---------- Estructura ---------- */
+    --sidebar-width: 252px;
+    --sidebar-collapsed: 76px;
+    --topbar-height: 64px;
+    --content-max: 1680px;
+
+    /* ---------- Bordes y sombras ---------- */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --radius-pill: 999px;
+
+    --shadow-xs: 0 1px 2px rgba(16, 36, 70, 0.05);
+    --shadow-sm: 0 1px 3px rgba(16, 36, 70, 0.06), 0 1px 2px rgba(16, 36, 70, 0.04);
+    --shadow-md: 0 6px 18px -6px rgba(16, 36, 70, 0.14), 0 2px 4px rgba(16, 36, 70, 0.04);
+    --shadow-lg: 0 18px 40px -12px rgba(16, 36, 70, 0.25);
+
+    --focus-ring: 0 0 0 3px rgba(21, 87, 163, 0.35);
+
+    /* ---------- Movimiento ---------- */
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --duration-fast: 140ms;
+    --duration: 220ms;
+    --transition: var(--duration) var(--ease);
+}
