@@ -8,6 +8,8 @@ Proyecto académico de optimización de rutas de recogida de textil y aceite par
 
 **Aplicación en vivo:** https://valdi183.github.io/Caso_Madre_Coraje/
 
+**Presentación:** https://valdi183.github.io/Caso_Madre_Coraje/presentacion/presentacion.html ([código fuente](presentacion/presentacion.html))
+
 ## Cómo se ejecuta
 
 ```bash
