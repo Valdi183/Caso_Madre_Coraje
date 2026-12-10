@@ -2006,6 +2006,67 @@ tr.highlight {
     padding: 12px 18px;
 }
 
+/* Primero la idea en palabras; la fórmula queda debajo, como apoyo. */
+
+.objective-terms.plain .objective-op {
+    font-size: 26px;
+    color: #b9c9e2;
+}
+
+.objective-terms.plain strong {
+    display: block;
+    font-size: 23px;
+    font-weight: 600;
+    color: white;
+}
+
+.objective-terms.plain .formula {
+    display: block;
+    margin-top: 4px;
+    font-size: 20px;
+    color: #b9c9e2;
+}
+
+.math-row.plain,
+.constraint-row.plain {
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+}
+
+.math-row.plain {
+    min-height: 62px;
+}
+
+.constraint-row.plain {
+    min-height: 52px;
+}
+
+.math-row.plain span:first-child,
+.constraint-row.plain span:first-child {
+    font-size: 19px;
+    color: var(--text);
+}
+
+.math-row.plain .formula,
+.constraint-row.plain .formula {
+    font-size: 18px;
+    color: var(--blue-medium);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.constraint-row.plain b {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 14px;
+}
+
 
 /* =====================================================
    DIAPOSITIVA 5 · ESCENARIO SIN SENSORES
@@ -3450,12 +3511,12 @@ tr.highlight {
         </span>
 
         <h2>
-            Optimización de rutas con múltiples viajes
+            ¿Qué ruta hace la furgoneta cada día?
         </h2>
 
         <p class="subtitle">
-            Vehicle Routing Problem con premios,
-            capacidad y ventanas temporales.
+            Elegir qué contenedores recoger y en qué orden,
+            al menor coste y cumpliendo las reglas de la jornada.
         </p>
 
     </header>
@@ -3465,52 +3526,36 @@ tr.highlight {
         <div class="objective reveal">
 
             <div class="objective-label">
-                Función objetivo
+                Lo que queremos que cueste lo mínimo
             </div>
 
-            <div class="objective-terms">
+            <div class="objective-terms plain">
 
-                <span style="font-size: 27px;">min</span>
+                <span class="objective-op">min</span>
 
                 <div>
-
+                    <strong>Kilómetros recorridos</strong>
                     <span class="formula">
-                        Σ<sub>k</sub>
-                        Σ<sub>i,j</sub>
-                        c<sub>km</sub>
-                        d<sub>ij</sub>
-                        x<sub>ijk</sub>
+                        Σ c<sub>km</sub> d<sub>ij</sub> x<sub>ijk</sub>
                     </span>
-
-                    <p>Coste de desplazamiento</p>
-
                 </div>
 
-                <span style="font-size: 26px;">+</span>
+                <span class="objective-op">+</span>
 
                 <div>
-
+                    <strong>Horas del conductor</strong>
                     <span class="formula">
-                        c<sub>h</sub>
-                        E<sub>|K|</sub>
+                        c<sub>h</sub> E<sub>|K|</sub>
                     </span>
-
-                    <p>Coste del conductor</p>
-
                 </div>
 
-                <span style="font-size: 26px;">+</span>
+                <span class="objective-op">+</span>
 
                 <div>
-
+                    <strong>Riesgo de los que se quedan</strong>
                     <span class="formula">
-                        Σ<sub>i</sub>
-                        π<sub>i</sub>
-                        z<sub>i</sub>
+                        Σ π<sub>i</sub> z<sub>i</sub>
                     </span>
-
-                    <p>Penalización por omisión</p>
-
                 </div>
 
             </div>
@@ -3522,79 +3567,41 @@ tr.highlight {
             <article class="card reveal"
                      style="--delay: 0.12s">
 
-                <h3>Variables de decisión</h3>
+                <h3>Qué decide el modelo</h3>
 
                 <div class="math-list">
 
-                    <div class="math-row">
-
-                        <span class="formula">
-                            x<sub>ijk</sub>
-                        </span>
-
-                        <span>
-                            Arco i → j utilizado en el viaje k.
-                        </span>
-
+                    <div class="math-row plain">
+                        <span>¿Por qué calles va en cada viaje?</span>
+                        <span class="formula">x<sub>ijk</sub></span>
                     </div>
 
-                    <div class="math-row">
-
-                        <span class="formula">
-                            y<sub>ik</sub>, z<sub>i</sub>
-                        </span>
-
-                        <span>
-                            Recogida u omisión del contenedor.
-                        </span>
-
+                    <div class="math-row plain">
+                        <span>¿Qué contenedores recoge y cuáles deja?</span>
+                        <span class="formula">y<sub>ik</sub>, z<sub>i</sub></span>
                     </div>
 
-                    <div class="math-row">
-
-                        <span class="formula">
-                            w<sub>k</sub>
-                        </span>
-
-                        <span>
-                            Indicador de viaje utilizado.
-                        </span>
-
+                    <div class="math-row plain">
+                        <span>¿Cuántos viajes hace?</span>
+                        <span class="formula">w<sub>k</sub></span>
                     </div>
 
-                    <div class="math-row">
-
-                        <span class="formula">
-                            t<sub>i</sub>,
-                            S<sub>k</sub>,
-                            E<sub>k</sub>
-                        </span>
-
-                        <span>
-                            Inicio de servicio, salida y fin.
-                        </span>
-
+                    <div class="math-row plain">
+                        <span>¿A qué hora pasa por cada sitio?</span>
+                        <span class="formula">t<sub>i</sub>, S<sub>k</sub>, E<sub>k</sub></span>
                     </div>
 
                 </div>
 
-                <p style="font-size: 16px; margin-top: 12px;">
-
-                    Variables binarias y tiempos no negativos.
-                    Si los tiempos están en minutos, el coste
-                    temporal se expresa en €/minuto.
-
-                </p>
-
                 <div class="tags"
-                     style="margin-top: 15px;">
+                     style="margin-top: 14px;">
 
                     <span class="tag">
-                        Textil · 1.400 kg
+                        Furgoneta textil · 1.400 kg
                     </span>
 
                     <span class="tag gold">
-                        Aceite · 600 kg
+                        Furgoneta aceite · 600 kg
                     </span>
 
                 </div>
@@ -3604,83 +3611,41 @@ tr.highlight {
             <article class="card reveal"
                      style="--delay: 0.25s">
 
-                <h3>Restricciones esenciales</h3>
+                <h3>Las reglas que tiene que cumplir</h3>
 
                 <div class="math-list">
 
-                    <div class="constraint-row">
-
-                        <span class="formula">
-                            Σ<sub>k</sub> y<sub>ik</sub>
-                            + z<sub>i</sub> = 1
-                        </span>
-
-                        <span>Recogida única</span>
-
+                    <div class="constraint-row plain">
+                        <span><b>1</b>Cada contenedor se recoge una vez o se deja</span>
+                        <span class="formula">Σ<sub>k</sub> y<sub>ik</sub> + z<sub>i</sub> = 1</span>
                     </div>
 
-                    <div class="constraint-row">
-
-                        <span class="formula">
-                            Σ<sub>j</sub> x<sub>ijk</sub>
-                            = Σ<sub>j</sub> x<sub>jik</sub>
-                            = y<sub>ik</sub>
-                        </span>
-
-                        <span>Conservación de flujo</span>
-
+                    <div class="constraint-row plain">
+                        <span><b>2</b>Si llega a un contenedor, sale de él</span>
+                        <span class="formula">Σ<sub>j</sub> x<sub>ijk</sub> = Σ<sub>j</sub> x<sub>jik</sub> = y<sub>ik</sub></span>
                     </div>
 
-                    <div class="constraint-row">
-
-                        <span class="formula">
-                            Σ<sub>i</sub>
-                            q<sub>i</sub> y<sub>ik</sub>
-                            ≤ Qw<sub>k</sub>
-                        </span>
-
-                        <span>Capacidad por viaje</span>
-
+                    <div class="constraint-row plain">
+                        <span><b>3</b>Lo que carga cabe en la furgoneta</span>
+                        <span class="formula">Σ<sub>i</sub> q<sub>i</sub> y<sub>ik</sub> ≤ Q w<sub>k</sub></span>
                     </div>
 
-                    <div class="constraint-row">
-
-                        <span class="formula">
-                            S<sub>k+1</sub> ≥ E<sub>k</sub>
-                        </span>
-
-                        <span>Viajes tras descarga</span>
-
+                    <div class="constraint-row plain">
+                        <span><b>4</b>Un viaje empieza tras descargar el anterior</span>
+                        <span class="formula">S<sub>k+1</sub> ≥ E<sub>k</sub></span>
                     </div>
 
-                    <div class="constraint-row">
-
-                        <span class="formula">
-                            E<sub>|K|</sub> ≤ 420
-                        </span>
-
-                        <span>Fin antes de las 15:00</span>
-
+                    <div class="constraint-row plain">
+                        <span><b>5</b>Termina la jornada antes de las 15:00</span>
+                        <span class="formula">E<sub>|K|</sub> ≤ 420 min</span>
                     </div>
 
-                    <div class="constraint-row">
-
-                        <span class="formula">
-                            t<sub>i</sub> + s ≤ 180
-                        </span>
-
-                        <span>Ventana de la zona centro</span>
-
+                    <div class="constraint-row plain">
+                        <span><b>6</b>El Centro se recoge antes de las 11:00</span>
+                        <span class="formula">t<sub>i</sub> + s ≤ 180 min</span>
                     </div>
 
                 </div>
-
-                <p style="font-size: 15px; margin-top: 10px;">
-
-                    Se incluyen también salida y regreso a base,
-                    precedencias temporales y visitas obligatorias.
-
-                </p>
 
             </article>
 
@@ -3693,18 +3658,18 @@ tr.highlight {
                 <strong>OR-Tools · 10 segundos</strong>
 
                 <p>
-                    Heurística de inserción y Guided Local Search.
+                    Construye una ruta y la va mejorando.
                 </p>
 
             </div>
 
             <div class="solver-item">
 
-                <strong>SCIP · 300 segundos</strong>
+                <strong>Método exacto (SCIP) · 5 minutos</strong>
 
                 <p>
-                    Misma solución encontrada,
-                    sin certificar la optimalidad global.
+                    Llega a la misma ruta, aunque no llega
+                    a demostrar que sea la mejor posible.
                 </p>
 
             </div>
